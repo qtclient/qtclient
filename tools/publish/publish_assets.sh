@@ -79,7 +79,10 @@ publish_things() {
     echo "[assets] WARN: no CIP minimap/ (or minimap.otmm) under $src — CipSoft starts with an empty map" >&2
   fi
 
-  # CIP satellite-/minimap-*.bmp.lzma chunks are not catalog assets and stay out.
+  # The map's satellite-/minimap-*.bmp.lzma chunks ship as in CipSoft's install
+  # (Resources/assets): they are not catalog assets, but map.dat names every one
+  # and the Cyclopedia map requests them; a missing one is the same "Update
+  # failed. Please reinstall" error as a missing catalog file.
   # Every catalog file ships (CipSoft's asset manager loads all of them; a missing
   # one is a broken install: "Update failed. Please reinstall"), including the
   # fullmap backdrop. Only the catalog's appearances ship (older ones linger after
@@ -95,7 +98,7 @@ publish_things() {
   cleanup_tree() { rm -rf "$tree"; }
   trap cleanup_tree RETURN
   # CipSoft: Resources/minimap is a sibling of Resources/assets (not nested under assets).
-  rsync -a --delete --exclude 'minimap-*.bmp.lzma' --exclude 'satellite-*.bmp.lzma' \
+  rsync -a --delete \
     --exclude 'sounds' --exclude 'graphics_resources.rcc' \
     --exclude 'minimap' --exclude 'minimap.otmm' \
     --include "$appearances" --exclude 'appearances-*' "$src/" "$assets_dir/"

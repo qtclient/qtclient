@@ -8,6 +8,7 @@
 #include "config/clientoptions.h"
 #include "input/gameaction.h"
 #include "input/gameactionhandlers.h"
+#include "platform/platform.h"
 
 #include "hashhelper.h"
 #include "randomnumbergenerator.h"
@@ -72,8 +73,7 @@ TCharacterSelectionController::TCharacterSelectionController(QQmlEngine* engine,
     }
     m_lastServerSaveCheck = uint(QDateTime::currentSecsSinceEpoch());
     m_recoverySetupComplete = false;
-    m_collator.setNumericMode(true);
-    m_collator.setCaseSensitivity(Qt::CaseInsensitive);
+    tibia::platform::configureNaturalCollator(m_collator);
     m_autocloseTimer.setSingleShot(true);
     m_autocloseTimer.setInterval(30000);
     connect(&m_autocloseTimer, &QTimer::timeout, this, &TCharacterSelectionController::onAutocloseTimer);

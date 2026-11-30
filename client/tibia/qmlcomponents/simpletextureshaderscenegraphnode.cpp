@@ -1,5 +1,7 @@
 #include "qmlcomponents/simpletextureshaderscenegraphnode.h"
 
+#include "renderer/wasnglsl.h"
+
 #include <QMatrix4x4>
 #include <QSGTexture>
 
@@ -9,8 +11,9 @@ namespace tibia::qmlcomponents {
 
 TSimpleTextureShader::TSimpleTextureShader()
 {
-    setShaderFileName(VertexStage, QStringLiteral(":/shaders/simple.vert.qsb"));
-    setShaderFileName(FragmentStage, QStringLiteral(":/shaders/simple.frag.qsb"));
+    // Host: WebGL2 keeps only GLSL ES 300 (renderer/wasnglsl.h); elsewhere the qsb as is.
+    setShader(VertexStage, tibia::renderer::loadIsolatedQsb(QStringLiteral(":/shaders/simple.vert.qsb")));
+    setShader(FragmentStage, tibia::renderer::loadIsolatedQsb(QStringLiteral(":/shaders/simple.frag.qsb")));
 }
 
 bool TSimpleTextureShader::updateUniformData(RenderState& state, QSGMaterial* newMaterial, QSGMaterial* oldMaterial)

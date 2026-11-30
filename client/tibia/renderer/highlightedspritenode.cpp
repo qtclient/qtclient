@@ -1,5 +1,7 @@
 #include "highlightedspritenode.h"
 
+#include "renderer/wasnglsl.h"
+
 #include <QMatrix4x4>
 #include <QSGTexture>
 
@@ -9,8 +11,9 @@ namespace tibia::renderer {
 
 TSpriteDrawCommandHighlightShader::TSpriteDrawCommandHighlightShader()
 {
-    setShaderFileName(VertexStage, QStringLiteral(":/shaders/worldmap-highlight.vert.qsb"));
-    setShaderFileName(FragmentStage, QStringLiteral(":/shaders/worldmap-highlight.frag.qsb"));
+    // Host: WebGL2 keeps only GLSL ES 300 (renderer/wasnglsl.h); elsewhere the qsb as is.
+    setShader(VertexStage, loadIsolatedQsb(QStringLiteral(":/shaders/worldmap-highlight.vert.qsb")));
+    setShader(FragmentStage, loadIsolatedQsb(QStringLiteral(":/shaders/worldmap-highlight.frag.qsb")));
 }
 
 bool TSpriteDrawCommandHighlightShader::updateUniformData(RenderState& state, QSGMaterial* newMaterial,

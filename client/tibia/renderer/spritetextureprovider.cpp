@@ -192,10 +192,18 @@ TSpriteTexture TSpriteTextureProvider::texture(const SpriteIdentifier& identifie
                                   : m_textureCreator->createNonAtlasTextureFromImage(image);
         texture.texture = texture.owner.get();
     }
-    if (!bypassCache && cacheable)
-        m_cache->insert(identifier, texture);
-    else
+    if (!bypassCache && cacheable) {
+        if (texture.texture || image.isNull()) {
+            // CIP: cache hits and "does not exist" (null image). A decoded image
+            // with no QSGTexture yet (scene graph not ready, atlas refuse, …) must
+            // stay uncached — a cached null is treated as missing forever.
+            m_cache->insert(identifier, texture);
+        } else {
+            m_cache->release(texture.owner);
+        }
+    } else {
         m_cache->release(texture.owner);
+    }
     return texture;
 }
 

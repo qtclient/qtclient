@@ -44,8 +44,8 @@ public:
     /// cleared with nothing left. `prioritized` tells where the asset came from.
     /// Without `wait` it returns false at once when nothing waits (host: browser build).
     bool takeNext(TAsset& asset, bool& prioritized, bool wait = true);
-    /// Moves a waiting spritesheet to the priority queue.
-    void prioritize(const sprites::TSpritesheetID& spritesheetId);
+    /// Moves a waiting spritesheet to the priority queue; false if it was not waiting.
+    bool prioritize(const sprites::TSpritesheetID& spritesheetId);
     /// Drops every waiting asset and wakes the workers.
     void clear();
     void addResult(TAssetLoadResult result);

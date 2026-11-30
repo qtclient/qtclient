@@ -50,6 +50,7 @@
 #include <initializer_list>
 #include <string>
 #include <sys/stat.h>
+#include <unordered_map>
 #include <unistd.h>
 #include <vector>
 
@@ -69,6 +70,10 @@ constexpr int kSlots = 64;
 // Longest a main-thread sync op spins before it suspends instead. Sync ops
 // complete in microseconds unless the Worker is mid-way through other work.
 constexpr double kMainSpinMs = 4.0;
+// How long a lookup that found nothing is remembered (a negative dentry, like
+// NFS's attribute-cache timeout): other /play tabs share the OPFS tree, so a
+// name one of them creates shows up here at the latest after this.
+constexpr double kNegativeLookupMs = 30000.0;
 
 enum Op : int32_t {
     OpChild = 1,
@@ -368,11 +373,28 @@ public:
     static constexpr int kRootNode = 1;
 
 private:
+    // WasmFS keeps found children in its dcache, but asks again for every
+    // name that is missing — CipSoft code and Qt probe the same missing paths
+    // over and over (sound files, QML import directories, resource roots), and
+    // each probe is an async op that suspends a main-thread caller. Like an
+    // OS's negative dentries, a miss is remembered until this directory
+    // changes that name or kNegativeLookupMs passes. WasmFS holds this
+    // directory's lock around every call below.
     std::shared_ptr<File> getChild(const std::string& name) override
     {
         if (m_createdHere)
             return nullptr;
+        const double now = emscripten_get_now();
+        if (const auto it = m_missing.find(name); it != m_missing.end()) {
+            if (now < it->second)
+                return nullptr;
+            m_missing.erase(it);
+        }
         const Result r = call(OpChild, {double(m_node), ptrArg(name.data()), double(name.size())});
+        if (asErr(r.r0) == -ENOENT) {
+            m_missing[name] = now + kNegativeLookupMs;
+            return nullptr;
+        }
         if (r.r0 < 0)
             return nullptr;
         const int id = static_cast<int>(r.r1);
@@ -383,6 +405,7 @@ private:
 
     std::shared_ptr<DataFile> insertDataFile(const std::string& name, mode_t mode) override
     {
+        m_missing.erase(name);
         const Result r = call(OpInsertFile, {double(m_node), ptrArg(name.data()), double(name.size())});
         if (r.r0 < 0)
             return nullptr;
@@ -391,6 +414,7 @@ private:
 
     std::shared_ptr<Directory> insertDirectory(const std::string& name, mode_t mode) override
     {
+        m_missing.erase(name);
         const Result r = call(OpInsertDir, {double(m_node), ptrArg(name.data()), double(name.size())});
         if (r.r0 < 0)
             return nullptr;
@@ -404,6 +428,7 @@ private:
 
     int insertMove(const std::string& name, std::shared_ptr<File> file) override
     {
+        m_missing.erase(name);
         int moved;
         if (auto f = file->dynCast<DataFile>())
             moved = std::static_pointer_cast<OpfsFile>(f)->nodeId();
@@ -452,6 +477,8 @@ private:
 
     const int m_node;
     const bool m_createdHere;
+    /// Negative lookups: name → expiry (emscripten_get_now ms).
+    std::unordered_map<std::string, double> m_missing;
 };
 
 class OpfsBackend final : public Backend {

@@ -236,9 +236,15 @@ QQuickItem* TGameWindowController::gameWindowChild(const QString& name) const
 std::unique_ptr<QObject> TGameWindowController::createGameWindow(QQmlEngine* engine)
 {
     QQmlComponent component(engine, QUrl(QStringLiteral("qrc:/qt/qml/qmlcomponents/qml/gamewindow.qml")));
+    if (component.isError()) {
+        qCritical().noquote() << "gamewindow.qml errors:" << component.errorString();
+        return nullptr;
+    }
     std::unique_ptr<QObject> object(component.create());
     auto* item = qobject_cast<QQuickItem*>(object.get());
     if (!item) {
+        if (component.isError())
+            qCritical().noquote() << "gamewindow.qml create errors:" << component.errorString();
         return nullptr;
     }
     item->setParentItem(m_container);

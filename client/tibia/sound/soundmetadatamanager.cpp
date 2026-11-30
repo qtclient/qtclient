@@ -1,5 +1,6 @@
 #include "sound/soundmetadatamanager.h"
 
+#include "platform/capabilities.h"
 #include "shared/tibiafilesystemhelper.h"
 
 #include <QDebug>
@@ -160,6 +161,14 @@ QString soundDisplayName(const TSoundMetadata& sound)
 void TSoundMetadataManager::assignLoadTypes()
 {
     for (auto& [id, sound] : m_sounds) {
+        if (!tibia::platform::kPreloadSoundBankAssets) {
+            // Stream from the package sounds dir (OPFS); skip the login preload
+            // of every loadType 1/2 file into the wasm heap.
+            sound.loadType = 0;
+            sound.cacheType = 0;
+            sound.keepLoaded = 0;
+            continue;
+        }
         switch (sound.memoryPriority) {
         case 0:
             qCDebug(lcSound) << "sound" << soundDisplayName(sound) << "has no memory priority";

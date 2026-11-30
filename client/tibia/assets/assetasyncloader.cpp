@@ -23,16 +23,33 @@ bool TAssetAsyncLoaderWorkQueue::add(const TAsset& asset, const bool prioritized
             m_assets[asset.file()] = asset;
         }
     } else {
-        m_prioritizedAssets.push_back(asset);
+        // Priority path used to allow duplicates: spritesheetMissing could fire
+        // every paint while a sheet was still decompressing, and each miss
+        // enqueued another OPFS open of the same file.
+        const auto sameFile = [&asset](const TAsset& queued) { return queued.file() == asset.file(); };
+        if (std::any_of(m_prioritizedAssets.begin(), m_prioritizedAssets.end(), sameFile)) {
+            added = false;
+        } else if (m_assets.contains(asset.file())) {
+            // Already bulk-queued: promote instead of dropping the priority ask.
+            m_prioritizedAssets.push_back(m_assets[asset.file()]);
+            m_assets.erase(asset.file());
+        } else {
+            m_prioritizedAssets.push_back(asset);
+        }
     }
-    m_assetsAvailable.wakeAll();
+    if (added)
+        m_assetsAvailable.wakeAll();
     return added;
 }
 
 bool TAssetAsyncLoaderWorkQueue::takeNext(TAsset& asset, bool& prioritized, const bool wait)
 {
     QMutexLocker lock(&m_assetsMutex);
-    if (m_assets.empty() && wait)
+    // Host: sleep only when neither queue holds work. CIP waits on the bulk
+    // queue alone, which on the desktop is never empty while sheets are
+    // requested (every sheet is preloaded); a priority request that arrives
+    // while the workers are busy would otherwise wait for an unrelated add.
+    if (m_assets.empty() && m_prioritizedAssets.empty() && wait)
         m_assetsAvailable.wait(&m_assetsMutex);
     if (m_prioritizedAssets.empty()) {
         if (m_assets.empty())
@@ -49,14 +66,15 @@ bool TAssetAsyncLoaderWorkQueue::takeNext(TAsset& asset, bool& prioritized, cons
     return true;
 }
 
-void TAssetAsyncLoaderWorkQueue::prioritize(const sprites::TSpritesheetID& spritesheetId)
+bool TAssetAsyncLoaderWorkQueue::prioritize(const sprites::TSpritesheetID& spritesheetId)
 {
     const QMutexLocker lock(&m_assetsMutex);
     const auto it = m_assets.find(spritesheetId);
     if (it == m_assets.end())
-        return;
+        return false;
     m_prioritizedAssets.push_back(it->second);
     m_assets.erase(it);
+    return true;
 }
 
 void TAssetAsyncLoaderWorkQueue::clear()
@@ -148,7 +166,10 @@ void TAssetAsyncLoader::onWorkerThreadAssetLoaded()
 
 void TAssetAsyncLoader::priorityLoadOfSpritesheet(const sprites::TSpritesheetID& spritesheetId)
 {
-    m_queue->prioritize(spritesheetId);
+    // Promote a waiting bulk-queued sheet, or enqueue it when the browser
+    // skipped catalog preload (kPreloadAllCatalogSprites).
+    if (!m_queue->prioritize(spritesheetId))
+        m_queue->add(TAsset(TAsset::Sprite, spritesheetId), true);
 }
 
 }

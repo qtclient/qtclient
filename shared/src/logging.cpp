@@ -44,10 +44,22 @@ spdlog::level::level_enum levelOf(const QtMsgType type)
 
 void setUpLogging(const QString& logFilePath, const std::size_t maxFileSize)
 {
+    auto consoleSink = std::make_shared<spdlog::sinks::stdout_color_sink_mt>(spdlog::color_mode::automatic);
+#if defined(EMSCRIPTEN)
+    // Browser OPFS SyncAccessHandles are exclusive per origin. A rotating file
+    // sink holds client.log for the whole session; a second /play tab (or a
+    // Worker still releasing after reload) blocks OPEN for seconds, then
+    // spdlog throws and the tip aborts as WebAssembly.Exception. Console is
+    // enough — play.diag already captures the stream. logFilePath / maxFileSize
+    // stay in the signature so desktop and tests keep one call site.
+    (void)logFilePath;
+    (void)maxFileSize;
+    g_logger = std::make_shared<spdlog::logger>("tibia", consoleSink);
+#else
     auto fileSink = std::make_shared<spdlog::sinks::rotating_file_sink_mt>(
         logFilePath.toStdString(), maxFileSize, MaxLogFiles, false);
-    auto consoleSink = std::make_shared<spdlog::sinks::stdout_color_sink_mt>(spdlog::color_mode::automatic);
     g_logger = std::make_shared<spdlog::logger>("tibia", spdlog::sinks_init_list{ fileSink, consoleSink });
+#endif
     g_logger->set_pattern(LogPattern, spdlog::pattern_time_type::local);
     g_logger->set_level(spdlog::level::trace);
     g_logger->flush_on(spdlog::level::trace);

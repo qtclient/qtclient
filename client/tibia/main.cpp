@@ -242,6 +242,11 @@ int main(int argc, char** argv)
 #else
     QGuiApplication application(argc, argv);
 #endif
+#if defined(Q_OS_WASM) || defined(__EMSCRIPTEN__)
+    // Prepend our GLSL ES 300 layer-compose qsbs over Qt's 100-es-only pack so
+    // Item layers (and any leftover map layer) link on WebGL2.
+    Q_INIT_RESOURCE(tibia_webgl_compose_shaders);
+#endif
     app::applyBundledMoltenVkIcd();
     // Runtime packs after QApp.
     if (!tibia::mods::ModLoader::skipLoad())

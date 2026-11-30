@@ -244,7 +244,7 @@ target_include_directories(tibia PRIVATE "${TIBIA_ROOT}/include")
 # implementation per platform; shared code carries no platform #ifdefs.
 target_sources(tibia PRIVATE platform/platform.h platform/capabilities.h)
 if(EMSCRIPTEN)
-  target_sources(tibia PRIVATE platform/platform_browser.cpp)
+  target_sources(tibia PRIVATE platform/platform_browser.cpp browser/sprite_stats.cpp)
 else()
   target_sources(tibia PRIVATE platform/platform_desktop.cpp)
   if(APPLE)
@@ -256,13 +256,37 @@ else()
   endif()
 endif()
 # Host build id for ModLoader / the host ABI — full SHA for artifact pinning.
-# Prefer CI/env (SOURCE_COMMIT / GITHUB_SHA / QTCLIENT_HOST_BUILD_ID), else git HEAD.
+# Prefer CI/env (SOURCE_COMMIT / GITHUB_SHA / QTCLIENT_HOST_BUILD_ID), else the
+# hostBuildId already stamped into linked packs (SDK CACHE can lag git HEAD —
+# a mismatch makes ModLoader skip the pack under QTCLIENT_MOD_STRICT_HOST),
+# else git HEAD.
 set(_qtclient_host_sha "$ENV{QTCLIENT_HOST_BUILD_ID}")
 if(NOT _qtclient_host_sha)
   set(_qtclient_host_sha "$ENV{SOURCE_COMMIT}")
 endif()
 if(NOT _qtclient_host_sha)
   set(_qtclient_host_sha "$ENV{GITHUB_SHA}")
+endif()
+if(NOT _qtclient_host_sha AND QTCLIENT_PACKS)
+  foreach(_pack_prefix IN LISTS QTCLIENT_PACKS)
+    if(NOT _pack_prefix)
+      continue()
+    endif()
+    file(GLOB _pack_mod_jsons "${_pack_prefix}/mods/*/mod.json")
+    foreach(_pack_mod_json IN LISTS _pack_mod_jsons)
+      file(READ "${_pack_mod_json}" _pack_mod_text)
+      string(JSON _pack_host_id ERROR_VARIABLE _pack_host_err
+        GET "${_pack_mod_text}" hostBuildId)
+      if(NOT _pack_host_err AND _pack_host_id AND NOT _pack_host_id STREQUAL "unknown")
+        set(_qtclient_host_sha "${_pack_host_id}")
+        message(STATUS "tibia: hostBuildId ← pack ${_pack_mod_json} (${_qtclient_host_sha})")
+        break()
+      endif()
+    endforeach()
+    if(_qtclient_host_sha)
+      break()
+    endif()
+  endforeach()
 endif()
 if(NOT _qtclient_host_sha)
   execute_process(
@@ -986,7 +1010,6 @@ if(CIPSOFT_KIND_A_DIR)
 else()
   set(_cip_data_base "${CIP_ROOT}/client/upstream")
 endif()
-file(GLOB cip_shaders CONFIGURE_DEPENDS "${CIPSOFT_SHADERS_DIR}/*.qsb")
 # CIP's bundled client settings (:/conf/config.ini). Host: a kind-A dump older
 # than the config.ini vendoring has none; the vendored copy stands in.
 set(_cip_config_ini "${CIPSOFT_CONF_DIR}/config.ini")
@@ -994,11 +1017,18 @@ if(NOT EXISTS "${_cip_config_ini}")
   set(_cip_config_ini "${CIP_ROOT}/client/upstream/conf/config.ini")
   set_source_files_properties("${_cip_config_ini}" PROPERTIES QT_RESOURCE_ALIAS "conf/config.ini")
 endif()
-qt_add_resources(tibia cip_data PREFIX / BASE "${_cip_data_base}" FILES
+# Desktop keeps CIP's multi-target qsbs. WebGL2 needs GLSL ES 300 in the pack —
+# CIP only ships 100 es, which Safari links as a version mismatch (black world).
+set(_cip_resource_files
   "${CIPSOFT_CONF_DIR}/clientoptions.json"
   "${_cip_config_ini}"
-  "${CIPSOFT_STRINGS_DIR}/client.en.qm"
-  ${cip_shaders})
+  "${CIPSOFT_STRINGS_DIR}/client.en.qm")
+if(NOT EMSCRIPTEN)
+  file(GLOB cip_shaders CONFIGURE_DEPENDS "${CIPSOFT_SHADERS_DIR}/*.qsb")
+  list(APPEND _cip_resource_files ${cip_shaders})
+endif()
+qt_add_resources(tibia cip_data PREFIX / BASE "${_cip_data_base}" FILES
+  ${_cip_resource_files})
 
 # Classic light-map multiply overlay (stock CIP lighting path).
 if(TIBIA_WITH_GAMECORE)
@@ -1014,6 +1044,29 @@ if(TIBIA_WITH_GAMECORE)
     FILES
       "${_stock_shader_base}/lightmap_overlay.frag"
       "${_stock_shader_base}/lightmap_overlay.vert")
+  if(EMSCRIPTEN)
+    # Same paths as CIP (:/shaders/…) so QSG materials keep working; BATCHABLE
+    # for scene-graph batching (_qt_order at location 7).
+    qt_add_shaders(tibia tibia_worldmap_shaders
+      PREFIX /shaders
+      BASE "${_stock_shader_base}"
+      BATCHABLE
+      GLSL "300 es"
+      FILES
+        "${_stock_shader_base}/simple.vert"
+        "${_stock_shader_base}/simple.frag"
+        "${_stock_shader_base}/worldmap-highlight.vert"
+        "${_stock_shader_base}/worldmap-highlight.frag")
+    # Override Qt's layer compose qsbs (no GLSL ES 300 in the stock pack).
+    # main() Q_INIT_RESOURCE's this after QGuiApplication so it prepends and wins.
+    qt_add_shaders(tibia tibia_webgl_compose_shaders
+      PREFIX /qt-project.org/gui/painting/shaders
+      BASE "${_stock_shader_base}"
+      GLSL "300 es"
+      FILES
+        "${_stock_shader_base}/backingstorecompose.vert"
+        "${_stock_shader_base}/backingstorecompose.frag")
+  endif()
 endif()
 
 # CIP's default hotkey presets. Spell table is CIP-native on disk after

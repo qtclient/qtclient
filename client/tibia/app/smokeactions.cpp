@@ -1,5 +1,8 @@
 #include "app/smokeactions.h"
 
+#include "client/const.h"
+#include "container/containerciptypes.h"
+#include "game/currentgamesession.h"
 #include "game/gameactionrouter.h"
 #include "input/gameaction.h"
 #include "store/storestorage.h"
@@ -88,6 +91,14 @@ void TSmokeActions::runStep(const std::size_t index)
             // The Cyclopedia on its bestiary tab (the ShowBestiary hotkey).
             qInfo().noquote() << "smoke: game action OPEN_CYCLOPEDIA (bestiary)";
             publish(std::make_shared<input::TGameActionOpenCyclopedia>(1));
+        } else if (action == EGameAction::OPEN) {
+            // The backpack in its inventory slot (a double-click on it).
+            const container::TInventoryContainer* inventory = game::currentInventoryContainer();
+            const int slot = tibia::client::InventorySlotBackpack;
+            const uint16_t typeId = inventory && inventory->hasSlot(slot) ? inventory->slotAt(slot).typeId : 0;
+            qInfo().noquote() << "smoke: game action OPEN (backpack, type" << typeId << ")";
+            if (typeId)
+                publish(input::makeObjectGameAction(EGameAction::OPEN, Position(0xFFFF, slot, 0), 0, typeId));
         } else if (action == EGameAction::TOGGLE_WIDGET) {
             // The boss tracker widget (TSidebarWidgetsManager::BossCooldowns).
             qInfo().noquote() << "smoke: game action TOGGLE_WIDGET (boss tracker)";

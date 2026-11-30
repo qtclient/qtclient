@@ -42,6 +42,11 @@ QString clientPackageName();
 /// Bytes of memory the process may use for caches: physical RAM on the desktop,
 /// the wasm heap ceiling in the browser (which exposes no RAM size).
 quint64 physicalMemory();
+/// Decoded spritesheet LRU capacity (sheet count). Desktop follows CIP (half of
+/// `physicalMemory`, ≤512 MB of 384² RGBA, ≥350 sheets). The browser returns a
+/// fixed smaller count: treating the wasm heap ceiling as RAM yielded 910 sheets
+/// (~512 MB) that the login mask fills, and Safari jetsams.
+quint32 defaultSpritesheetCacheCapacity();
 
 // ---- Graphics and text ---------------------------------------------------------
 

@@ -36,6 +36,9 @@ function(qtclient_browser_runtime target)
     # waiting on a pool doing OPFS I/O cannot starve Safari
     # (browser/main_thread_wait.cpp).
     "SHELL:-Wl,--wrap=emscripten_futex_wait"
+    # Pthreads wake the main thread with a message, never Atomics.waitAsync
+    # (Safari defers those until another task arrives).
+    "SHELL:--js-library=${_QTCLIENT_BROWSER_ROOT}/browser/qtclient-mailbox.js"
     # The engine's own OPFS Worker (started by qtclientMountOpfs).
     "SHELL:--post-js=${_QTCLIENT_BROWSER_ROOT}/browser/qtclient-fs.js"
     # Function names for /play crash stacks (<target>.js.symbols, not published).

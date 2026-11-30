@@ -42,5 +42,13 @@ inline constexpr bool kCheapFileLookups = !kBrowser;
 /// iPhone Safari jetsams a fresh module that fetches them, so the browser waits
 /// for account login.
 inline constexpr bool kStartScreenServicesBeforeLogin = !kBrowser;
+/// CIP queues every catalog spritesheet at startup. The browser defers those
+/// opens until first use: login-mask telemetry climbs hundreds of MB while
+/// `compressed` rises and `decodeOk` stays 0, so the preload itself is the cost.
+inline constexpr bool kPreloadAllCatalogSprites = !kBrowser;
+/// CIP preloads every sound-bank file with loadType 1/2 at login (~105MB ogg,
+/// plus PCM for effects). hotReads showed those paths dominating the
+/// post-appearances climb to ~850MB; the browser streams from OPFS instead.
+inline constexpr bool kPreloadSoundBankAssets = !kBrowser;
 
 } // namespace tibia::platform
