@@ -79,6 +79,7 @@ class TOutfitMemorialDialogController;
 class TPreyDialogController;
 class TQuestLogController;
 class TReportViolationController;
+class TRewardMonthDialogController;
 class TRewardWallDialogController;
 class TSelectObjectAmountDialogController;
 class TSelectOutfitDialogController;
@@ -823,6 +824,7 @@ private:
     std::unique_ptr<qmlcomponents::TLenshelpManager> m_pLenshelpManager;
     std::unique_ptr<gamewindow::TOutfitMemorialDialogController> m_pOutfitMemorialDialogController;
     std::unique_ptr<gamewindow::TRewardWallDialogController> m_pRewardWallDialogController;
+    std::shared_ptr<gamewindow::TRewardMonthDialogController> m_pRewardMonthDialogController;
     std::unique_ptr<gamewindow::TCreateAccountDialogController> m_pCreateAccountDialogController;
     std::unique_ptr<gamewindow::TCreateCharacterDialogController> m_pCreateCharacterDialogController;
     /// CIP: the quest log, the server's modal dialogs, the text windows, the

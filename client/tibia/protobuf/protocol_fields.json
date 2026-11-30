@@ -3467,9 +3467,15 @@
           "type": "uint32",
           "number": 26,
           "label": "optional"
+        },
+        {
+          "name": "reward_month_xp_bonus",
+          "type": "uint32",
+          "number": 27,
+          "label": "optional"
         }
       ],
-      "note": "u64; 7x u16; bool; 4x u32; u8 soul; 5x u16; 3x u32; u8 n x skill (magic level first); u8 n x (u8 element, s16); 2x u16."
+      "note": "u64; 7x u16; bool; 4x u32; u8 soul; 5x u16; 3x u32; u8 n x skill (magic level first); u8 n x (u8 element, s16); 3x u16."
     },
     "ProtocolCharacterInfoDeath": {
       "fields": [
@@ -4052,7 +4058,7 @@
           "label": "repeated"
         }
       ],
-      "note": "7 crit chance, 6 crit damage, 5 life leech, 5 mana leech, 4 onslaught doubles; cleave; 7 perfect shot + 3 flat damage u16; weapon block; lists."
+      "note": "7 crit chance, 6 crit damage, 5 life leech, 5 mana leech, 5 onslaught doubles; cleave; 7 perfect shot + 3 flat damage u16; weapon block; lists."
     },
     "ProtocolCharacterInfoDefenceStats": {
       "fields": [
@@ -4141,7 +4147,7 @@
           "label": "repeated"
         }
       ],
-      "note": "5 dodge doubles; u32; u16; double; 5x u16; u8; s16; u16; 5 mitigation doubles; u8 n x resistance."
+      "note": "6 dodge doubles; u32; u16; double; 5x u16; u8; s16; u16; 5 mitigation doubles; u8 n x resistance."
     },
     "ProtocolCharacterInfoMiscStats": {
       "fields": [
@@ -4206,7 +4212,7 @@
           "label": "repeated"
         }
       ],
-      "note": "5 momentum, 4 dodge, 3 reflection doubles; u8; u8; two u8 n x (u32, u32); three u8 n x augment."
+      "note": "6 momentum, 5 transcendence, 4 amplification doubles; u8; u8; two u8 n x (u32, u32); three u8 n x augment."
     },
     "ProtocolDailyRewardObject": {
       "fields": [
@@ -4262,15 +4268,9 @@
           "type": "uint32",
           "number": 5,
           "label": "optional"
-        },
-        {
-          "name": "bounty_reroll_tokens",
-          "type": "uint32",
-          "number": 6,
-          "label": "optional"
         }
       ],
-      "note": "u8 n x (u8 kind: 1 object; 2 u8 prey wildcards; 3 u16 minutes, u16 percent XP boost; 4 u8 cosmetic tokens; 5 u8 bounty reroll tokens)."
+      "note": "u8 n x (u8 kind: 1 object; 2 u8 prey wildcards; 3 u16 minutes, u16 percent XP boost; 4 u8 cosmetic tokens)."
     },
     "ProtocolDailyRewardDay": {
       "fields": [
@@ -4355,9 +4355,27 @@
           "type": "uint32",
           "number": 11,
           "label": "optional"
+        },
+        {
+          "name": "escalated",
+          "type": "bool",
+          "number": 12,
+          "label": "optional"
+        },
+        {
+          "name": "bestiary_completed",
+          "type": "bool",
+          "number": 13,
+          "label": "optional"
+        },
+        {
+          "name": "reward_elite_bounty_points",
+          "type": "uint32",
+          "number": 14,
+          "label": "optional"
         }
       ],
-      "note": "u8 index; u16 race; u16 required kills; u32 xp; u32 elite xp; u16 bounty points; u16 current kills; u8 claim state; u8 grade; bool elite; u16 dust."
+      "note": "u8 index; u16 race; u16 required kills; u32 xp; u32 elite xp; u16 bounty points; u16 current kills; u8 claim state; u8 grade; bool elite; u16 dust; bool escalated; bool bestiary completed; u16 elite bounty points."
     },
     "ProtocolBountyTalisman": {
       "fields": [
@@ -4436,9 +4454,27 @@
           "type": "ProtocolBountyPreferredSlot",
           "number": 5,
           "label": "repeated"
+        },
+        {
+          "name": "reroll_token_amount",
+          "type": "uint32",
+          "number": 6,
+          "label": "optional"
+        },
+        {
+          "name": "reroll_token_claim_state",
+          "type": "uint32",
+          "number": 7,
+          "label": "optional"
+        },
+        {
+          "name": "reroll_token_limit",
+          "type": "uint32",
+          "number": 8,
+          "label": "optional"
         }
       ],
-      "note": "u8 n x task; u8 difficulty; bool elite; 4 talismans; u8 n x preferred slot."
+      "note": "u8 n x task; u8 reroll token amount; u8 reroll token claim state; u8 difficulty; bool elite; 4 talismans; u8 n x preferred slot; u8 reroll token limit."
     },
     "ProtocolWeeklyKillTask": {
       "fields": [
@@ -4459,8 +4495,15 @@
           "type": "uint32",
           "number": 3,
           "label": "optional"
+        },
+        {
+          "name": "bestiary_completed",
+          "type": "bool",
+          "number": 4,
+          "label": "optional"
         }
-      ]
+      ],
+      "note": "u16 race; u16 total; u16 current; bool bestiary completed."
     },
     "ProtocolWeeklyDeliveryTask": {
       "fields": [
@@ -4590,7 +4633,7 @@
           "label": "optional"
         }
       ],
-      "note": "u16; u16; u8 n x (u16, u16, u16); u8 n x delivery; u8; u32; u32; u8; u8; u8; u8; u32; bool; u32; u32."
+      "note": "u16; u16; u8 n x (u16, u16, u16, bool); u8 n x delivery; u8; u32; u32; u8; u8; u8; u8; u32; bool; u32; u32."
     },
     "ProtocolTaskboardOffer": {
       "fields": [
@@ -4649,7 +4692,71 @@
           "label": "optional"
         }
       ],
-      "note": "u8 type; type 4: u16 purchased; else string name, string description, u32 id, outfit: u8 addons, double object: u32 second id; u32 price; u8 status."
+      "note": "u8 type; types other than 4-7: string name, string description, u32 id; types 4, 5: u16 purchased; outfit (2): u8 addons; bed (3): u32 second id; u32 price; u8 status."
+    },
+    "RewardMonthSingleReward": {
+      "fields": [
+        {
+          "name": "unit",
+          "type": "string",
+          "number": 1,
+          "label": "optional"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "number": 2,
+          "label": "optional"
+        },
+        {
+          "name": "value",
+          "type": "int32",
+          "number": 3,
+          "label": "optional"
+        },
+        {
+          "name": "reward_type",
+          "type": "uint32",
+          "number": 4,
+          "label": "optional"
+        }
+      ],
+      "note": "CIP RewardMonthSingleReward: s32 value; u8 unit (one character, '%' or 'x'); string name; u8 type."
+    },
+    "RewardMonthDay": {
+      "fields": [
+        {
+          "name": "rewards",
+          "type": "RewardMonthSingleReward",
+          "number": 1,
+          "label": "repeated"
+        },
+        {
+          "name": "claim_type",
+          "type": "uint32",
+          "number": 2,
+          "label": "optional"
+        },
+        {
+          "name": "claim_end_seconds",
+          "type": "uint32",
+          "number": 3,
+          "label": "optional"
+        },
+        {
+          "name": "current_day",
+          "type": "bool",
+          "number": 4,
+          "label": "optional"
+        },
+        {
+          "name": "replaces_active_bonus",
+          "type": "bool",
+          "number": 5,
+          "label": "optional"
+        }
+      ],
+      "note": "CIP RewardMonthDay: u8 n x reward; u8 claim type; u8 replaces the active bonus (1); u8 current day (non-zero); bool, u32 seconds until the claim ends when set."
     },
     "ProtocolCharmEntry": {
       "fields": [
@@ -7045,6 +7152,36 @@
       }
     ],
     "classic": "u8 type (0 bounty, 1 weekly, 2 shop); body by type",
+    "note": "CIP TProtobufServerMessageTranslator::v212."
+  },
+  "GameserverMessageRewardMonthDialog": {
+    "fields": [
+      {
+        "name": "days",
+        "type": "RewardMonthDay",
+        "number": 1,
+        "label": "repeated"
+      },
+      {
+        "name": "experience",
+        "type": "uint32",
+        "number": 2,
+        "label": "optional"
+      },
+      {
+        "name": "prey_wildcard_limit",
+        "type": "uint32",
+        "number": 3,
+        "label": "optional"
+      },
+      {
+        "name": "show_hint",
+        "type": "bool",
+        "number": 4,
+        "label": "optional"
+      }
+    ],
+    "classic": "u8 show hint (non-zero); u8 experience; u8 prey wildcard limit; u8 n x day",
     "note": "CIP TProtobufServerMessageTranslator::v211."
   },
   "GameserverMessageWeaponProficiencyNotification": {
@@ -8843,9 +8980,15 @@
         "type": "uint32",
         "number": 23,
         "label": "optional"
+      },
+      {
+        "name": "reward_month_xp_bonus",
+        "type": "uint32",
+        "number": 24,
+        "label": "optional"
       }
     ],
-    "classic": "u32 health, max health, free capacity; u64 experience; u16 level, level percent (hundredths); u16 base xp gain, low level bonus, store boost, stamina factor (percent); u32 mana, max mana; u8 soul; u16 stamina, base speed, regeneration, offline training, store boost time; bool store boost purchasable; u32 mana shield, max mana shield; u16 daily reward boost (percent), daily reward boost time",
+    "classic": "u32 health, max health, free capacity; u64 experience; u16 level, level percent (hundredths); u16 base xp gain, low level bonus, store boost, stamina factor (percent); u32 mana, max mana; u8 soul; u16 stamina, base speed, regeneration, offline training, store boost time; bool store boost purchasable; u32 mana shield, max mana shield; u16 daily reward boost (percent), daily reward boost time; u16 reward month (Anniversary Calendar) boost (percent)",
     "note": "CIP TProtobufServerMessageTranslator::v50."
   },
   "GameserverMessagePlayerSkills": {
@@ -11487,7 +11630,7 @@
         "label": "optional"
       }
     ],
-    "classic": "u8 type; s32 for types 30-33, 60, 80, 86-89, else u64",
+    "classic": "u8 type; s32 for types 30-33, 60, 80, 86-90, else u64",
     "note": "CIP TProtobufServerMessageTranslator::v156."
   },
   "GameserverMessageTibiaTime": {
@@ -13928,6 +14071,18 @@
       }
     ],
     "note": "CIP TProtobufClientMessageTranslator::v85."
+  },
+  "GameclientMessageRewardMonthClaim": {
+    "fields": [
+      {
+        "name": "day_index",
+        "type": "uint32",
+        "number": 1,
+        "label": "optional"
+      }
+    ],
+    "classic": "u8 day index",
+    "note": "CIP TProtobufClientMessageTranslator::v120."
   },
   "GameclientMessageCyclopediaMapAction": {
     "fields": [

@@ -7,19 +7,19 @@ BorderImage {
   property var fillPercentageTop: 0.0
   property var fillPercentageBottom: 0.0
 
-  property alias frameSource: frameBI.source
   property alias backgroundSource: backgroundI.source
 
   property alias fillSourceTop: fillBITop.source
   property alias fillSourceBottom: fillBIBottom.source
 
-  property alias frameBorder: frameBI.border
   property TibiaDirectionContainer fillOffset: TibiaDirectionContainer {}
 
   property bool vertical: false
 
   property bool rightToLeft: false
   property alias bottomToTop: frameBI.rightToLeft
+  property alias frameSource: frameBI.source
+  property alias frameBorder: frameBI.border
 
   horizontalTileMode: BorderImage.Repeat
   verticalTileMode: BorderImage.Repeat

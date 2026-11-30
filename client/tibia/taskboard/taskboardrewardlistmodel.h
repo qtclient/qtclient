@@ -11,6 +11,11 @@
 namespace tibia {
 namespace taskboard {
 
+/// The offer type as QML sees it: 1..7 as they are, anything else 0 (an object).
+int shopRewardTypeValue(EShopRewardType type);
+/// The elite promotion point, weekly talisman and reroll token limit offers.
+bool paidWithEliteBountyPoints(EShopRewardType type);
+
 /// The hunting task shop offers (TaskboardRewardShopDialogTab.qml): one row
 /// per offer of the shop storage.
 class TTaskboardRewardListModel final
@@ -32,6 +37,9 @@ public:
         CanBuyRole,
         NoBuyReasonStringRole,
         AlreadyOwnedRole,
+        /// The elite promotion point, weekly talisman and reroll token limit
+        /// offers cost elite bounty points instead of hunting task points.
+        PaidWithEliteBountyPointsRole,
         /// Host (pack ABI): the pack's TaskboardRewardShopDialogTab.qml binds
         /// `appearanceId` as a required property; same value as `id`.
         AppearanceIdRole,

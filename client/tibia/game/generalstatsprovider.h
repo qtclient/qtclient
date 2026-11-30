@@ -33,6 +33,7 @@ public:
         double lowLevelBonus = 0.0;
         double storeBoost = 0.0;
         double dailyRewardBoost = 0.0;
+        double rewardMonthBonus = 0.0;
         double staminaMultiplier = 0.0;
     };
     /// The current and the base speed.

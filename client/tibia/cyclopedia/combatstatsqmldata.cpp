@@ -175,6 +175,7 @@ QString sourceName(const int source)
         case 8: return qtTrId("charinfo_source_event_bonus");
         case 9: return qtTrId("charinfo_source_combat_tactics");
         case 10: return qtTrId("charinfo_source_defence");
+        case 11: return qtTrId("charinfo_source_reward_month");
         default: return QString();
     }
 }
@@ -187,6 +188,7 @@ QString sourceTooltip(const int source)
         case 2: return qtTrId("charinfo_source_tooltip_equipment");
         case 6: return qtTrId("charinfo_source_tooltip_skillwheel");
         case 9: return qtTrId("charinfo_source_tooltip_combat_tactics");
+        case 11: return qtTrId("charinfo_source_reward_month_tooltip");
         default: return QString();
     }
 }

@@ -1,5 +1,7 @@
 #include "taskboardhuntingtaskrewardpurchaseconfirmationdialogcontroller.h"
 
+#include "taskboard/taskboardrewardlistmodel.h"
+
 #include <QLocale>
 
 namespace tibia::gamewindow {
@@ -29,8 +31,12 @@ QString TTaskboardHuntingTaskRewardPurchaseConfirmationDialogController::cost() 
 
 QVariant TTaskboardHuntingTaskRewardPurchaseConfirmationDialogController::rewardType() const
 {
-    const int type = static_cast<int>(m_rewardToBuy.type);
-    return QVariant(static_cast<unsigned>(type - 1) < 4u ? type : 0);
+    return QVariant(taskboard::shopRewardTypeValue(m_rewardToBuy.type));
+}
+
+bool TTaskboardHuntingTaskRewardPurchaseConfirmationDialogController::paidWithEliteBountyPoints() const
+{
+    return taskboard::paidWithEliteBountyPoints(m_rewardToBuy.type);
 }
 
 bool TTaskboardHuntingTaskRewardPurchaseConfirmationDialogController::addOn1() const { return m_rewardToBuy.firstAddon; }

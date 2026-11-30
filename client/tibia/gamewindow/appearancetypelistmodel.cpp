@@ -213,6 +213,14 @@ QVariant TAppearanceTypeListModel::data(const QModelIndex& index, const int role
         return m_proficiencyStorage != nullptr ? static_cast<uint>(m_proficiencyStorage->decorationLevel(entry.typeId)) : 0u;
     case HasProficiencyMastery:
         return m_proficiencyStorage != nullptr && m_proficiencyStorage->hasMastery(entry.typeId);
+    case IsDeliveryTaskItem: {
+        const TAppearanceTypePtr type = tibia::appearances::TAppearanceInstanceFactory::installed()->appearanceType(ThingCategoryItem, entry.typeId);
+        return type != nullptr && type->isDeliveryTaskItem();
+    }
+    case IsImbuementIngredient: {
+        const TAppearanceTypePtr type = tibia::appearances::TAppearanceInstanceFactory::installed()->appearanceType(ThingCategoryItem, entry.typeId);
+        return type != nullptr && type->isImbuementIngredient();
+    }
     default:
         return {};
     }
@@ -243,6 +251,8 @@ QHash<int, QByteArray> TAppearanceTypeListModel::roleNames() const
         { ProficiencyXP, "proficiencyXP" },
         { ProficiencyLevel, "proficiencyLevel" },
         { HasProficiencyMastery, "hasProficiencyMastery" },
+        { IsDeliveryTaskItem, "isDeliveryTaskItem" },
+        { IsImbuementIngredient, "isImbuementIngredient" },
     };
 }
 
@@ -429,6 +439,8 @@ void TAppearanceTypeListModelSortFilterProxy::resetFilters()
     m_name = QString();
     m_filter = {};
     m_typeId = 0;
+    m_deliveryTaskItemFilter = Ignore;
+    m_imbuementIngredientFilter = Ignore;
     Q_EMIT filterChanged();
 }
 
@@ -554,6 +566,22 @@ void TAppearanceTypeListModelSortFilterProxy::setAcceptWithoutFilter(const bool 
     Q_EMIT filterChanged();
 }
 
+void TAppearanceTypeListModelSortFilterProxy::setDeliveryTaskItemFilter(const int filter)
+{
+    if (m_deliveryTaskItemFilter == filter)
+        return;
+    m_deliveryTaskItemFilter = filter;
+    Q_EMIT filterChanged();
+}
+
+void TAppearanceTypeListModelSortFilterProxy::setImbuementIngredientFilter(const int filter)
+{
+    if (m_imbuementIngredientFilter == filter)
+        return;
+    m_imbuementIngredientFilter = filter;
+    Q_EMIT filterChanged();
+}
+
 void TAppearanceTypeListModelSortFilterProxy::setSortMode(const int sortMode)
 {
     if (m_sortMode == sortMode)
@@ -638,7 +666,9 @@ bool TAppearanceTypeListModelSortFilterProxy::filterAcceptsRow(const int sourceR
     const QModelIndex index = sourceModel()->index(sourceRow, 0, sourceParent);
     if (!index.isValid() || sourceRow >= m_model.size())
         return false;
-    if (!m_acceptWithoutFilter && m_name.isEmpty() && m_category == -1 && m_typeIds.empty() && m_typeId == 0)
+    // A shown flag counts as a filter; a hidden one does not.
+    if (!m_acceptWithoutFilter && m_name.isEmpty() && m_category == -1 && m_typeIds.empty() && m_typeId == 0
+        && m_deliveryTaskItemFilter != Show && m_imbuementIngredientFilter != Show)
         return false;
     const TAppearanceTypeEntry& entry = m_model.entry(sourceRow);
 
@@ -658,7 +688,23 @@ bool TAppearanceTypeListModelSortFilterProxy::filterAcceptsRow(const int sourceR
     accepted = m_filter.accepts(entry, tier, m_playerData->level(), m_playerData->vocation()) && accepted;
     if (m_showLockerOnly)
         accepted = accepted && index.data(TAppearanceTypeListModel::TypeCount).toUInt() != 0;
-    return accepted;
+
+    // The flag filters: a hidden flag rejects the row; with any shown flag,
+    // the row needs one of the shown flags.
+    const TAppearanceTypePtr type = tibia::appearances::TAppearanceInstanceFactory::installed()->appearanceType(ThingCategoryItem, entry.typeId);
+    const bool deliveryTaskItem = type != nullptr && type->isDeliveryTaskItem();
+    const bool imbuementIngredient = type != nullptr && type->isImbuementIngredient();
+    if (m_deliveryTaskItemFilter == Hide && deliveryTaskItem)
+        return false;
+    bool showFilter = m_deliveryTaskItemFilter == Show;
+    bool shownFlag = showFilter && deliveryTaskItem;
+    if (m_imbuementIngredientFilter == Show) {
+        shownFlag = shownFlag || imbuementIngredient;
+        showFilter = true;
+    } else if (m_imbuementIngredientFilter == Hide && imbuementIngredient) {
+        return false;
+    }
+    return accepted && (shownFlag || !showFilter);
 }
 
 bool TAppearanceTypeListModelSortFilterProxy::lessThan(const QModelIndex& left, const QModelIndex& right) const

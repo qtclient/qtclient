@@ -43,7 +43,7 @@ constexpr int AllCategories = TAppearanceTypeListModelSortFilterProxy::AllCatego
 /// STASH_RETRIEVE offers at most this many of a type (CIP).
 constexpr uint32_t MaximumRetrieveCount = 100;
 constexpr uint32_t MaximumCumulativeRetrieveCount = 10000;
-/// DEPOT_SERACH_RETRIEVE's source (CIP: 1 depot, 2 inbox).
+/// DEPOT_SEARCH_RETRIEVE's source (CIP: 1 depot, 2 inbox).
 constexpr int RetrieveFromDepot = 1;
 constexpr int RetrieveFromInbox = 2;
 

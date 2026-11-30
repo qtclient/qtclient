@@ -271,6 +271,8 @@ TAppearanceType TAppearanceType::fromProtobuf(const EAppearanceCategory category
     type.m_reverseAddonsNorth = flags.has_reverse_addons_north() && flags.reverse_addons_north();
     type.m_reverseAddonsSouth = flags.has_reverse_addons_south() && flags.reverse_addons_south();
     type.m_decoKit = flags.has_deco_item_kit();
+    type.m_deliveryTaskItem = flags.is_delivery_task_item();
+    type.m_imbuementIngredient = flags.has_is_imbuement_ingredient();
     type.m_animateAlways = flags.animate_always();
 
     if (appearance.has_name())

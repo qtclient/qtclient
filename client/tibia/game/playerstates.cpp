@@ -67,6 +67,7 @@ QString stateTooltip(const int bit)
         case 27: return qtTrId("playerstatus_agony");
         case 28: return qtTrId("playerstatus_powerless");
         case 29: return qtTrId("playerstatus_monkvirtue");
+        case 30: return qtTrId("playerstatus_rewardmonthbonus");
         default: break;
     }
     if (bit < 21 || bit > 25)
@@ -119,8 +120,8 @@ QList<PlayerStateDisplayInfo> buildPlayerStates(const PlayerStatesInput& input, 
     if (input.inRestingArea)
         add({ SpecialCondition::Generic, SpecialCondition::RestingArea }, image("playerstate-flags-client", 0), input.restingAreaText);
 
-    const quint32 states = input.states & 0x3fffffffu;
-    for (int bit = 0; bit < 30; ++bit) {
+    const quint32 states = input.states & 0x7fffffffu;
+    for (int bit = 0; bit < 31; ++bit) {
         if ((states & (1u << bit)) == 0)
             continue;
         // A protection zone block implies the logout block; only the first shows.

@@ -12,9 +12,9 @@ Rectangle {
   property bool isValid: true
   property string dayOfMonthNumber: ""
   property alias eventModel: eventRepeater.model
+  property alias markerEventModel: markerEventRepeater.model
   property alias rightFrameVisible: rightFrame.visible
   property string tooltip: ""
-  property string seasonalTooltip: ""
   property bool isEntryOfCalendar: true
 
   color: {
@@ -46,13 +46,13 @@ Rectangle {
     spacing: TibiaStyle.marginNarrow
 
     RowLayout {
-      id: dateNumberSeasonalIcon
+      id: dateNumberMarkerIcon
       spacing: TibiaStyle.marginRelated
-      Layout.topMargin: (!root.isEntryOfCalendar && root.seasonalTooltip != "") ? TibiaStyle.marginNarrow : 0
-      Layout.bottomMargin: (!root.isEntryOfCalendar && root.seasonalTooltip != "") ? TibiaStyle.marginNarrow : 0
-      Layout.leftMargin: (!root.isEntryOfCalendar && root.seasonalTooltip != "") ? TibiaStyle.marginNarrow : 0
+      Layout.topMargin: (!root.isEntryOfCalendar && markerEventRepeater.count > 0) ? TibiaStyle.marginNarrow : 0
+      Layout.bottomMargin: (!root.isEntryOfCalendar && markerEventRepeater.count > 0) ? TibiaStyle.marginNarrow : 0
+      Layout.leftMargin: (!root.isEntryOfCalendar && markerEventRepeater.count > 0) ? TibiaStyle.marginNarrow : 0
 
-      visible: dateNumber.text.length > 0 || root.seasonalTooltip != ""
+      visible: dateNumber.text.length > 0 || markerEventRepeater.count > 0
 
       TibiaText {
         id: dateNumber
@@ -62,18 +62,23 @@ Rectangle {
         visible: text.length > 0
       } //TibiaText
 
-      Image {
-        id: seasonalIcon
-        source: "/images/news/icon-seasonalevent.png"
-        visible: root.seasonalTooltip != ""
+      Repeater {
+        id: markerEventRepeater
 
-        Tooltip {
-          anchors.fill: parent
-          useRichText: true
-          maxWidth: TibiaStyle.tooltipRestrictedWidth
-          text: root.seasonalTooltip
-        } // Tooltip
-      } //Image
+        Image {
+          id: markerIcon
+          required property var modelData
+
+          source: "/images/news/" + modelData.icon
+
+          Tooltip {
+            anchors.fill: parent
+            useRichText: true
+            maxWidth: TibiaStyle.tooltipRestrictedWidth
+            text: markerIcon.modelData.text
+          } // Tooltip
+        } //Image
+      }
     } // RowLayout
 
 
@@ -82,7 +87,7 @@ Rectangle {
       // root.height = available hight
       // add contentLayout.spacing to make devision easier as we can just ignore the fact that spacing is only used n-1 times for n elements
       property int maxVisibleEvents: Math.floor((root.height + contentLayout.spacing - contentLayout.anchors.topMargin
-                                                 - (dateNumberSeasonalIcon.visible ? (dateNumberSeasonalIcon.height + contentLayout.spacing) : 0))
+                                                 - (dateNumberMarkerIcon.visible ? (dateNumberMarkerIcon.height + contentLayout.spacing) : 0))
                                                 / (TibiaStyle.calendarEventEntryHeight + contentLayout.spacing))
 
       Rectangle {

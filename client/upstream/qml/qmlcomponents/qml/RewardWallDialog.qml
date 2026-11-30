@@ -42,219 +42,6 @@ TibiaDialog {
       spacing: TibiaStyle.marginUnrelated
 
       TibiaFrame2PixelUpFilledWithCaption {
-        id: restingAreaBonusesFrame
-        caption: qsTrId("rewardwall_resting_area_bonuses_header")
-        Layout.preferredWidth: 248
-        Layout.preferredHeight: dailyRewards.height
-
-        ColumnLayout {
-          id: restingBonusLayout
-          anchors.top: parent.top
-          anchors.left: parent.left
-          anchors.right: parent.right
-          anchors.bottom: parent.bottom
-          anchors.topMargin: parent.captionHeight
-
-          spacing: TibiaStyle.marginRelated
-
-          RowLayout {
-            Layout.fillWidth: true
-            Layout.topMargin: TibiaStyle.marginWide
-
-            Item {
-              Layout.fillWidth: true
-            }
-
-            RowLayout {
-              spacing: TibiaStyle.marginRelated
-
-              Item {
-                Layout.preferredWidth: TibiaStyle.rewardWallItemSize
-                Layout.preferredHeight: TibiaStyle.rewardWallItemSize
-
-                Image {
-                  anchors.centerIn: parent
-                  source: {
-                    if (controller != null) {
-                      if (controller.rewardStreakLength >= 100) {
-                        return "/images/dailyreward/icon-rewardstreak-gold.png";
-                      } else if (controller.rewardStreakLength >= 50) {
-                        return "/images/dailyreward/icon-rewardstreak-silver.png";
-                      } else if (controller.rewardStreakLength >= 25) {
-                        return "/images/dailyreward/icon-rewardstreak-bronze.png";
-                      }
-                    }
-                    return "/images/dailyreward/icon-rewardstreak-default.png";
-                  } //source
-
-                  TibiaText {
-                    x: 16
-                    y: 15
-                    width: 34
-                    height: 9
-                    verticalAlignment: Text.AlignVCenter
-                    horizontalAlignment: Text.AlignHCenter
-                    text: controller != null ? controller.rewardStreakLength : "-"
-                  } //TibiaText
-
-                  MouseArea {
-                    id: rewardStreakLengthHoverArea
-                    anchors.fill: parent
-                    z: -1
-                    hoverEnabled: dialogRoot.visible
-                  } //MouseArea
-                } //Image
-              }
-
-              ColumnLayout {
-
-                RowLayout {
-
-                  TibiaProgressBar {
-                    id: timeLeftKeepRewardStreak
-                    Layout.preferredWidth: TibiaStyle.rewardWallItemSize
-                    Layout.preferredHeight: TibiaStyle.progressBarLargeHeight
-
-                    property bool isRunning: controller != null && controller.dailyRewardStreakState == TibiaEnums.Running
-                    fillPercentage: controller != null ? controller.rewardStreakTimeLeftProgress : 0.0
-
-                    frameSource: "/images/1pixel-down-frame.png"
-                    backgroundSource: "/images/backdrop-dark-grey.png"
-                    fillSource: isRunning ? "/images/progressbar-orange-large.png" : "/images/progressbar-grey-large.png"
-
-                    frameBorder {
-                      left: 1
-                      right: 1
-                      top: 1
-                      bottom: 1
-                    }
-                    fillOffset {
-                      left: 1
-                      right: 1
-                      top: 1
-                      bottom: 1
-                    }
-
-                    TibiaText {
-                      anchors {
-                        left: parent.left
-                        right: parent.right
-                        verticalCenter: parent.verticalCenter
-                      }
-                      horizontalAlignment: Text.AlignHCenter
-                      styleType: "White"
-
-                      text: controller != null ? controller.rewardStreakTimeLeft : "00:00"
-                      visible: text != ""
-                    } //TibiaText
-
-                    Image {
-                      anchors.centerIn: parent
-                      source: {
-                        if (controller != null) {
-                          if (controller.dailyRewardStreakState == TibiaEnums.AlreadyCollected || controller.dailyRewardStreakState == TibiaEnums.NeverCollected) {
-                            return "/images/dailyreward/icon-checkmark.png";
-                          } else if (controller.dailyRewardStreakState == TibiaEnums.Frozen) {
-                            return "/images/icon-lock-red.png";
-                          }
-                        }
-                        return "";
-                      }
-
-                      visible: source != ""
-                    }
-
-                    MouseArea {
-                      id: rewardStreakExpiringHoverArea
-                      anchors.fill: parent
-                      z: -1
-                      hoverEnabled: dialogRoot.visible
-                    }
-                  }
-
-                  TibiaGuiHelp {
-                    useRichText: true
-                    text: controller.rewardStreakStateInfoText
-                  }
-                }
-
-                RowLayout {
-
-                  TibiaCurrencyView {
-                    Layout.preferredWidth: timeLeftKeepRewardStreak.width
-                    Layout.alignment: Qt.AlignTop
-
-                    iconId: "DailyRewardJoker"
-                    price: controller != null ? controller.jokersNeededForCollecting <= controller.maxDailyRewardJokerAmount ? controller.jokersNeededForCollecting : ">%1".arg(controller.maxDailyRewardJokerAmount) : "-"
-                    tooLowBalance: controller != null && controller.dailyRewardJokerAmount < controller.jokersNeededForCollecting
-
-                    MouseArea {
-                      id: jokersNeededCurrencyViewTextHoverArea
-                      anchors.fill: parent
-                      z: -1
-                      hoverEnabled: dialogRoot.visible
-                    } //MouseArea
-                  } //TibiaCurrencyView
-
-                  TibiaGuiHelp {
-                    useRichText: true
-                    text: controller.jokersNeededCurrencyViewhInfoText()
-                  }
-                } // RowLayout
-              } // Columnlayout
-            }
-
-            Item {
-              Layout.fillWidth: true
-            }
-          }
-
-          TibiaHorizontalSeparator {
-            Layout.margins: TibiaStyle.marginUnrelated
-          }
-
-          RowLayout {
-            Layout.leftMargin: TibiaStyle.marginUnrelated
-            Layout.rightMargin: TibiaStyle.marginUnrelated
-            Layout.fillWidth: true
-
-            TibiaText {
-              Layout.fillWidth: true
-              verticalAlignment: Text.AlignVCenter
-              wrapMode: Text.Wrap
-
-              text: controller.rewardStreakInfoText
-            } // TibiaText
-
-            TibiaGuiHelp {
-              useRichText: true
-              text: qsTrId("rewardwall_reward_streak")
-            } // TibiaGuiHelp
-          } // RowLayout
-
-          Item {
-            Layout.fillHeight: true
-          }
-        }
-
-        // Rectangle {
-        //   anchors.top: restingBonusLayout.top
-        //   anchors.left: restingBonusLayout.left
-        //   anchors.right: restingBonusLayout.right
-        //   anchors.bottom: restingBonusLayout.bottom
-
-        //   color: "transparent"
-        //   border.color: "red"
-        //   border.width: 1
-        // }
-      }
-
-      Image {
-        Layout.alignment: Qt.AlignVCenter
-        source: "/images/icon-arrow-rightlarge.png"
-      }
-
-      TibiaFrame2PixelUpFilledWithCaption {
         id: dailyRewards
         caption: qsTrId("rewardwall_daily_rewards_header")
         Layout.fillWidth: true
@@ -574,6 +361,219 @@ TibiaDialog {
           }
         }
       }
+
+      Image {
+        Layout.alignment: Qt.AlignVCenter
+        source: "/images/icon-arrow-rightlarge.png"
+      }
+
+      TibiaFrame2PixelUpFilledWithCaption {
+        id: restingAreaBonusesFrame
+        caption: qsTrId("rewardwall_resting_area_bonuses_header")
+        Layout.preferredWidth: 248
+        Layout.preferredHeight: dailyRewards.height
+
+        ColumnLayout {
+          id: restingBonusLayout
+          anchors.top: parent.top
+          anchors.left: parent.left
+          anchors.right: parent.right
+          anchors.bottom: parent.bottom
+          anchors.topMargin: parent.captionHeight
+
+          spacing: TibiaStyle.marginRelated
+
+          RowLayout {
+            Layout.fillWidth: true
+            Layout.topMargin: TibiaStyle.marginWide
+
+            Item {
+              Layout.fillWidth: true
+            }
+
+            RowLayout {
+              spacing: TibiaStyle.marginRelated
+
+              Item {
+                Layout.preferredWidth: TibiaStyle.rewardWallItemSize
+                Layout.preferredHeight: TibiaStyle.rewardWallItemSize
+
+                Image {
+                  anchors.centerIn: parent
+                  source: {
+                    if (controller != null) {
+                      if (controller.rewardStreakLength >= 100) {
+                        return "/images/dailyreward/icon-rewardstreak-gold.png";
+                      } else if (controller.rewardStreakLength >= 50) {
+                        return "/images/dailyreward/icon-rewardstreak-silver.png";
+                      } else if (controller.rewardStreakLength >= 25) {
+                        return "/images/dailyreward/icon-rewardstreak-bronze.png";
+                      }
+                    }
+                    return "/images/dailyreward/icon-rewardstreak-default.png";
+                  } //source
+
+                  TibiaText {
+                    x: 16
+                    y: 15
+                    width: 34
+                    height: 9
+                    verticalAlignment: Text.AlignVCenter
+                    horizontalAlignment: Text.AlignHCenter
+                    text: controller != null ? controller.rewardStreakLength : "-"
+                  } //TibiaText
+
+                  MouseArea {
+                    id: rewardStreakLengthHoverArea
+                    anchors.fill: parent
+                    z: -1
+                    hoverEnabled: dialogRoot.visible
+                  } //MouseArea
+                } //Image
+              }
+
+              ColumnLayout {
+
+                RowLayout {
+
+                  TibiaProgressBar {
+                    id: timeLeftKeepRewardStreak
+                    Layout.preferredWidth: TibiaStyle.rewardWallItemSize
+                    Layout.preferredHeight: TibiaStyle.progressBarLargeHeight
+
+                    property bool isRunning: controller != null && controller.dailyRewardStreakState == TibiaEnums.Running
+                    fillPercentage: controller != null ? controller.rewardStreakTimeLeftProgress : 0.0
+
+                    frameSource: "/images/1pixel-down-frame.png"
+                    backgroundSource: "/images/backdrop-dark-grey.png"
+                    fillSource: isRunning ? "/images/progressbar-orange-large.png" : "/images/progressbar-grey-large.png"
+
+                    frameBorder {
+                      left: 1
+                      right: 1
+                      top: 1
+                      bottom: 1
+                    }
+                    fillOffset {
+                      left: 1
+                      right: 1
+                      top: 1
+                      bottom: 1
+                    }
+
+                    TibiaText {
+                      anchors {
+                        left: parent.left
+                        right: parent.right
+                        verticalCenter: parent.verticalCenter
+                      }
+                      horizontalAlignment: Text.AlignHCenter
+                      styleType: "White"
+
+                      text: controller != null ? controller.rewardStreakTimeLeft : "00:00"
+                      visible: text != ""
+                    } //TibiaText
+
+                    Image {
+                      anchors.centerIn: parent
+                      source: {
+                        if (controller != null) {
+                          if (controller.dailyRewardStreakState == TibiaEnums.AlreadyCollected || controller.dailyRewardStreakState == TibiaEnums.NeverCollected) {
+                            return "/images/dailyreward/icon-checkmark.png";
+                          } else if (controller.dailyRewardStreakState == TibiaEnums.Frozen) {
+                            return "/images/icon-lock-red.png";
+                          }
+                        }
+                        return "";
+                      }
+
+                      visible: source != ""
+                    }
+
+                    MouseArea {
+                      id: rewardStreakExpiringHoverArea
+                      anchors.fill: parent
+                      z: -1
+                      hoverEnabled: dialogRoot.visible
+                    }
+                  }
+
+                  TibiaGuiHelp {
+                    useRichText: true
+                    text: controller.rewardStreakStateInfoText
+                  }
+                }
+
+                RowLayout {
+
+                  TibiaCurrencyView {
+                    Layout.preferredWidth: timeLeftKeepRewardStreak.width
+                    Layout.alignment: Qt.AlignTop
+
+                    iconId: "DailyRewardJoker"
+                    price: controller != null ? controller.jokersNeededForCollecting <= controller.maxDailyRewardJokerAmount ? controller.jokersNeededForCollecting : ">%1".arg(controller.maxDailyRewardJokerAmount) : "-"
+                    tooLowBalance: controller != null && controller.dailyRewardJokerAmount < controller.jokersNeededForCollecting
+
+                    MouseArea {
+                      id: jokersNeededCurrencyViewTextHoverArea
+                      anchors.fill: parent
+                      z: -1
+                      hoverEnabled: dialogRoot.visible
+                    } //MouseArea
+                  } //TibiaCurrencyView
+
+                  TibiaGuiHelp {
+                    useRichText: true
+                    text: controller.jokersNeededCurrencyViewhInfoText()
+                  }
+                } // RowLayout
+              } // Columnlayout
+            }
+
+            Item {
+              Layout.fillWidth: true
+            }
+          }
+
+          TibiaHorizontalSeparator {
+            Layout.margins: TibiaStyle.marginUnrelated
+          }
+
+          RowLayout {
+            Layout.leftMargin: TibiaStyle.marginUnrelated
+            Layout.rightMargin: TibiaStyle.marginUnrelated
+            Layout.fillWidth: true
+
+            TibiaText {
+              Layout.fillWidth: true
+              verticalAlignment: Text.AlignVCenter
+              wrapMode: Text.Wrap
+
+              text: controller.rewardStreakInfoText
+            } // TibiaText
+
+            TibiaGuiHelp {
+              useRichText: true
+              text: qsTrId("rewardwall_reward_streak")
+            } // TibiaGuiHelp
+          } // RowLayout
+
+          Item {
+            Layout.fillHeight: true
+          }
+        }
+
+        // Rectangle {
+        //   anchors.top: restingBonusLayout.top
+        //   anchors.left: restingBonusLayout.left
+        //   anchors.right: restingBonusLayout.right
+        //   anchors.bottom: restingBonusLayout.bottom
+
+        //   color: "transparent"
+        //   border.color: "red"
+        //   border.width: 1
+        // }
+      }
     }
 
     TibiaFrame2PixelUpFilledWithCaption {
@@ -690,13 +690,6 @@ TibiaDialog {
         rightAligned: true
         balance: controller != null ? controller.cosmeticTokenCount : "-"
         iconId: "CosmeticToken"
-      } //TibiaCurrencyView
-
-      TibiaCurrencyView {
-        Layout.preferredWidth: TibiaStyle.currencyViewWidthShort
-        rightAligned: true
-        balance: controller != null ? controller.bountyTaskRerollTokenCount : "-"
-        iconId: "TaskReroll"
       } //TibiaCurrencyView
 
       TibiaCurrencyView {

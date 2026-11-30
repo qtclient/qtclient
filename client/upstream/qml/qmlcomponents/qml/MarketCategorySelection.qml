@@ -492,7 +492,7 @@ ColumnLayout {
       } // TibiaText
 
       TibiaFrame1PixelDown {
-        id: serachFieldFrame
+        id: searchFieldFrame
         Layout.fillWidth: true
         Layout.preferredHeight: TibiaStyle.textFieldHeight
 
@@ -555,10 +555,10 @@ ColumnLayout {
           } // TibiaTextField
 
           TibiaButton {
-            Layout.topMargin: serachFieldFrame.borderWidth
-            Layout.bottomMargin: serachFieldFrame.borderWidth
-            Layout.rightMargin: serachFieldFrame.borderWidth
-            Layout.leftMargin: -serachFieldFrame.borderWidth
+            Layout.topMargin: searchFieldFrame.borderWidth
+            Layout.bottomMargin: searchFieldFrame.borderWidth
+            Layout.rightMargin: searchFieldFrame.borderWidth
+            Layout.leftMargin: -searchFieldFrame.borderWidth
             Layout.fillHeight: true
             Layout.preferredWidth: height
             imageSource: "/images/icon-erase-small.png"

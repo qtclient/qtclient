@@ -159,7 +159,7 @@ const char* namedLabel(const A type)
     case A::REVOKE_PARTY_INVITATION: return "context_revoke_party_invitation";
     case A::PASS_PARTY_LEADERSHIP: return "context_pass_party_leadership";
     case A::OPEN_MESSAGE_TO_CHAT_CHANNEL: return "context_message_to";
-    case A::SELECT_CHAT_CHANNEL_AS_SECONDARY: return "context_select_as_secondary_chat";
+    case A::SELECT_CHAT_CHANNEL_AS_SECONDARY: return "show_something";
     case A::ADD_NEW_VIP: return "context_add_player_to_vip";
     case A::REMOVE_VIP: return "context_remove_vip";
     case A::OPEN_EDIT_VIP_DIALOG: return "context_edit_vip";

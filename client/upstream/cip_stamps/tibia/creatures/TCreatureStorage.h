@@ -7,31 +7,31 @@ namespace tibia {
   namespace creatures {
     class TCreatureStorage {
     public:
-      // b1/9f04cb715b79103c @ 0x100a40490
+      // b1/d8c5fdf2a1a95cc3 @ 0x100a53fc0
       void v12();
-      // b1/60b5fa3780f329a8 @ 0x100a40520
+      // b1/c54b3f652b0e66ac @ 0x100a54050
       void v13();
-      // b1/20d670c7bffb64d9 @ 0x100a40660
+      // b1/a504ec242d940dd2 @ 0x100a54190
       void v14();
-      // b1/7a59bb859b80a4f3 @ 0x100a408e0
+      // b1/81e93fc9f2f2610d @ 0x100a54410
       void v18();
-      // b1/4e19d6f7b9a454e8 @ 0x100a40ad0
+      // b1/e851820656a6fcdf @ 0x100a54600
       void v19();
-      // b1/c2b06d6e9f4f5df2 @ 0x100a40c30
+      // b1/a5e97fc202b6cb3a @ 0x100a54760
       void v21();
-      // b1/c0262bbe5487a481 @ 0x100a40de0
+      // b1/0d0596677dc70673 @ 0x100a54910
       void v23();
-      // b1/b61566eb5a7e2489 @ 0x100a40fb0
+      // b1/2347c8c0123d4a50 @ 0x100a54ae0
       void v26();
-      // b1/aa6b5640c8a0c34f @ 0x100a41030
+      // b1/46997dca6467004d @ 0x100a54b60
       void v27();
-      // b1/91362962cf008e15 @ 0x100a410b0
+      // b1/91362962cf008e15 @ 0x100a54be0
       void v28();
-      // b1/ea2832f43e6964e7 @ 0x100a41110
+      // b1/f7a29d413fbc1a52 @ 0x100a54c40
       void v29();
-      // b1/ed7e00aeec8b4120 @ 0x100a41170
+      // b1/9d6c25f0c19f40eb @ 0x100a54ca0
       void v30();
-      // b1/46df4662d59d6031 @ 0x100a411d0
+      // b1/f684a13034122bf8 @ 0x100a54d00
       void v31();
     };
   } // namespace creatures

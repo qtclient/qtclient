@@ -2656,14 +2656,14 @@ private:
     std::optional<uint8_t> m_tier;
 };
 
-/// CIP input::TGameActionDepotSearchRetrieve (DEPOT_SERACH_RETRIEVE): the type,
+/// CIP input::TGameActionDepotSearchRetrieve (DEPOT_SEARCH_RETRIEVE): the type,
 /// tier and where it is taken from.
 class TGameActionDepotSearchRetrieve final : public gameactions::TGameActionSimple
 {
 public:
     /// The tier only for a classified type.
     TGameActionDepotSearchRetrieve(uint16_t typeId, std::optional<uint8_t> tier, int location)
-        : TGameActionSimple(EGameAction::DEPOT_SERACH_RETRIEVE)
+        : TGameActionSimple(EGameAction::DEPOT_SEARCH_RETRIEVE)
         , m_typeId(typeId)
         , m_tier(tier)
         , m_location(location)

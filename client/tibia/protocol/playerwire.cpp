@@ -153,13 +153,14 @@ size_t fillPlayerMessage(GameserverMessage& msg, const int opcode, ClassicReader
         uint64_t experience = 0;
         uint16_t level = 0, levelPercent = 0, baseXp = 0, lowLevel = 0, storeBoost = 0, staminaFactor = 0;
         uint16_t stamina = 0, baseSpeed = 0, regeneration = 0, training = 0, storeBoostTime = 0;
-        uint16_t dailyRewardBoost = 0, dailyRewardBoostTime = 0;
+        uint16_t dailyRewardBoost = 0, dailyRewardBoostTime = 0, rewardMonthBoost = 0;
         uint8_t soul = 0, purchasable = 0;
         if (!r.u32(health) || !r.u32(maxHealth) || !r.u32(freeCapacity) || !r.u64(experience) || !r.u16(level)
             || !r.u16(levelPercent) || !r.u16(baseXp) || !r.u16(lowLevel) || !r.u16(storeBoost) || !r.u16(staminaFactor)
             || !r.u32(mana) || !r.u32(maxMana) || !r.u8(soul) || !r.u16(stamina) || !r.u16(baseSpeed)
             || !r.u16(regeneration) || !r.u16(training) || !r.u16(storeBoostTime) || !r.u8(purchasable)
-            || !r.u32(manaShield) || !r.u32(maxManaShield) || !r.u16(dailyRewardBoost) || !r.u16(dailyRewardBoostTime))
+            || !r.u32(manaShield) || !r.u32(maxManaShield) || !r.u16(dailyRewardBoost) || !r.u16(dailyRewardBoostTime)
+            || !r.u16(rewardMonthBoost))
             return 0;
         m->set_health(health);
         m->set_max_health(maxHealth);
@@ -184,6 +185,7 @@ size_t fillPlayerMessage(GameserverMessage& msg, const int opcode, ClassicReader
         m->set_max_mana_shield(maxManaShield);
         m->set_daily_reward_xp_boost(dailyRewardBoost);
         m->set_daily_reward_xp_boost_seconds(dailyRewardBoostTime);
+        m->set_reward_month_xp_bonus(rewardMonthBoost);
         return r.i;
     }
     case 161:

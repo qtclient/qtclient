@@ -7,13 +7,13 @@ namespace tibia {
   namespace qmlcomponents {
     class TSingleObjectAppearanceInstanceRenderer {
     public:
-      // b1/21a2993044a46e15 @ 0x1010c41e0
+      // b1/93ced89fbeeb3df1 @ 0x1010e7e40
       void componentComplete();
-      // b1/e8b0cd3459d4c8b8 @ 0x1010c4180
+      // b1/e8b0cd3459d4c8b8 @ 0x1010e7de0
       void v0_10();
-      // b1/fc96faa1c48c7072 @ 0x1010c41b0
+      // b1/57b9c607f27bccd6 @ 0x1010e7e10
       void v1_10();
-      // b1/3b155a5a1e54b7c4 @ 0x1010c4240
+      // b1/0c12e2e6e61ea820 @ 0x1010e7ea0
       void v3_10();
     };
   } // namespace qmlcomponents

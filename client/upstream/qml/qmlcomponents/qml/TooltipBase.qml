@@ -1,6 +1,6 @@
 import QtQuick
-import QtQuick.Controls
 import QtQuick.Layouts
+import QtQuick.Templates as T
 
 import qmlcomponents
 
@@ -17,68 +17,24 @@ Item {
     property point lastHoverPosition: Qt.point(NaN, NaN)
     property bool enabled: true
     property bool mouseContained: false
-    // By default the tooltip is shown in the window's content item, which is below all popups. Set this for tooltips
-    // inside a popup (e.g. combo box entries), so the tooltip is shown in the popup overlay instead of behind the popup.
-    property bool showAbovePopups: false
 
-    function tooltipLayer() {
-      if (showAbovePopups && root.Overlay.overlay) {
-        return root.Overlay.overlay;
-      }
-      return TooltipHelper.findWindowContentItemForQuickItem(delegateLoader);
-    }
+    // The watcher object for the current registration, if any. Replaces
+    // tooltipHelperConnections.target - plain property bookkeeping instead
+    // of a QML Connections element's target. Connections.connectSignalsToMethods()
+    // crashes when repeatedly retargeted to fresh JavaScript-owned objects
+    // over the item's lifetime (see the minidump analysis that led to this
+    // change); plain signal.connect()/disconnect(), used below, goes through
+    // a different, unaffected code path and does not have that failure mode.
+    property QtObject _currentWatcher: null
 
-    Connections {
-      id: tooltipHelperConnections
-      property bool lastContained: false
-      target: null
-
-      function onHoverRefresh() {
-        const watcher = target;
-        if (!watcher) {
-          return;
-        }
-
-        const contained =
-            root.enabled &&
-            watcher.contained(root) &&
-            TooltipHelper.inWindow();
-
-        if (!contained) {
-          watcher.unregister();
-          return;
-        }
-
-        root.mouseContained = true;
-        root.lastHoverPosition = watcher.hoverPosition(root);
-
-        root.containsCheck(root.lastHoverPosition, true);
-
-        // The external handler may have removed or unregistered the tooltip.
-        if (!root ||
-            !tooltipHelperConnections ||
-            tooltipHelperConnections.target !== watcher) {
-          return;
-        }
-
-        root.callCaculatePositionCallbackCaller(root.lastHoverPosition, true);
-      }
-
-      function onUnregistered() {
-        const wasContained = root.mouseContained;
-
-        target = null;
-        root.mouseContained = false;
-
-        // Notify external handlers after clearing the internal state.
-        if (wasContained) {
-          root.hoverLeave();
-        }
-      }
-
-      function onMouseButtonPressed() {
-        root.mouseButtonPressed();
-      }
+    // Where the popup actually lives. A tooltip triggered by an item that is
+    // itself inside an open Popup (e.g. a ComboBox's dropdown delegate) must
+    // render in that same overlay layer too, or it paints below the popup
+    // regardless of z, since window.contentItem() sits underneath
+    // Overlay.overlay entirely. Falls back to the plain content item when no
+    // overlay exists for this window (e.g. no popup-capable controls used).
+    function tooltipHostItem() {
+      return T.Overlay.overlay || TooltipHelper.findWindowContentItemForQuickItem(root);
     }
 
     function callCaculatePositionCallbackCaller(point, contained) {
@@ -113,7 +69,7 @@ Item {
         return;
       }
 
-      const window = tooltipRoot.tooltipLayer();
+      const window = tooltipRoot.tooltipHostItem();
       if (!window) {
         return;
       }
@@ -144,15 +100,20 @@ Item {
     }
 
     function showTooltip() {
-      let window = tooltipLayer();
+      let window = root.tooltipHostItem();
       if (!window) {
         return;
       }
       if (item == null) {
         delegateLoader.sourceComponent = delegate;
         delegateLoader.parent = window;
-        // Stay above the popups that share the overlay.
-        delegateLoader.z = showAbovePopups ? 1000000 : 0;
+      }
+      if (delegateLoader.item) {
+        // Within the overlay, ordinary z comparisons among its children
+        // apply normally, so give the tooltip a high z to also render above
+        // other overlay content (e.g. the open popup itself), not just
+        // above the control that triggered it.
+        delegateLoader.z = 1000;
       }
       callCaculatePositionCallbackCaller(root.lastHoverPosition, true);
     }
@@ -164,7 +125,7 @@ Item {
     }
 
     function recalculatePointToFitDelegateIntoWindow(point) {
-      let window = tooltipLayer();
+      let window = root.tooltipHostItem();
       if (!window) {
         return point;
       }
@@ -186,7 +147,7 @@ Item {
 
     onEnabledChanged: {
       if (!root.enabled) {
-        const watcher = tooltipHelperConnections.target;
+        const watcher = root._currentWatcher;
 
         hideTooltip();
 
@@ -195,7 +156,7 @@ Item {
         }
       }
     }
-    
+
     Loader {
       id: delegateLoader
     }
@@ -204,7 +165,7 @@ Item {
       id: mouseRoot
       anchors.fill: parent
       hoverEnabled: root.enabled
-      acceptedButtons: Qt.NoButton 
+      acceptedButtons: Qt.NoButton
       preventStealing: true
 
       onEntered: () => {
@@ -213,7 +174,74 @@ Item {
           return;
         }
 
-        tooltipHelperConnections.target = watcher;
+        // Each watcher gets its own closures, bound to that specific
+        // instance by capture rather than by a rebindable shared "target" -
+        // this is the part that replaces the old Connections element.
+        const handleHoverRefresh = () => {
+          const contained =
+              root.enabled &&
+              watcher.contained(root) &&
+              TooltipHelper.inWindow();
+
+          if (!contained) {
+            watcher.unregister();
+            return;
+          }
+
+          root.mouseContained = true;
+          root.lastHoverPosition = watcher.hoverPosition(root);
+
+          root.containsCheck(root.lastHoverPosition, true);
+
+          // The external handler may have removed/replaced the tooltip, or
+          // a newer watcher may already have superseded this one.
+          if (!root || root._currentWatcher !== watcher) {
+            return;
+          }
+
+          root.callCaculatePositionCallbackCaller(root.lastHoverPosition, true);
+        };
+
+        const handleMouseButtonPressed = () => {
+          root.mouseButtonPressed();
+        };
+
+        const handleUnregistered = () => {
+          watcher.hoverRefresh.disconnect(handleHoverRefresh);
+          watcher.unregistered.disconnect(handleUnregistered);
+          watcher.mouseButtonPressed.disconnect(handleMouseButtonPressed);
+
+          // root itself may already be destroyed by the time this fires -
+          // e.g. the item was torn down and its queued
+          // "destroyed -> watcher.unregister()" connection is only now
+          // being processed. Nothing further to clean up on a dead item.
+          if (!root) {
+            return;
+          }
+
+          // A newer watcher may already have taken over - only this
+          // watcher's own signals get disconnected above; shared root
+          // state is only touched if this watcher is still the current one.
+          if (root._currentWatcher !== watcher) {
+            return;
+          }
+
+          const wasContained = root.mouseContained;
+
+          root._currentWatcher = null;
+          root.mouseContained = false;
+
+          // Notify external handlers after clearing the internal state.
+          if (wasContained) {
+            root.hoverLeave();
+          }
+        };
+
+        watcher.hoverRefresh.connect(handleHoverRefresh);
+        watcher.unregistered.connect(handleUnregistered);
+        watcher.mouseButtonPressed.connect(handleMouseButtonPressed);
+
+        root._currentWatcher = watcher;
         lastHoverPosition = watcher.hoverPosition(root);
         mouseContained = true;
 

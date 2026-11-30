@@ -7,7 +7,7 @@ namespace tibia {
   namespace gamewindow {
     class TDragAndDropControllerEventFilter {
     public:
-      // b1/40ad4c07e43a53c1 @ 0x100bcd9e0
+      // b1/5b41678a347ffdf9 @ 0x100be2290
       void eventFilter();
     };
   } // namespace gamewindow

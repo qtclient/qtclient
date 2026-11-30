@@ -12,12 +12,14 @@
 namespace tibia {
 namespace taskboard {
 
-/// A weekly kill task: a race, its required and its current kills.
+/// A weekly kill task: a race, its required and its current kills, and
+/// whether the race's bestiary is completed.
 struct TWeeklyKillTask
 {
     uint16_t raceId = 0;
     uint16_t requiredKills = 0;
     uint16_t currentKills = 0;
+    bool bestiaryCompleted = false;
 };
 
 /// A weekly delivery task (state 0 open, 1 delivered).

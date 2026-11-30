@@ -405,20 +405,18 @@ Color compareColor(const qint64 value, const qint64 reference, const bool zero)
     return Color::DEFAULT;
 }
 
-/// CIP : "%1%" of (base + low level + store boost + daily reward boost) x stamina.
+/// CIP : "%1%" of (base + low level + store boost + daily reward boost + reward
+/// month bonus) x stamina.
 void fillExperienceGain(SkillsWidgetEntry& entry)
 {
-    const auto rate = [&](const tibia::client::ExperienceRate_t type) {
-        return player().experienceRate(type) / 100.0;
-    };
-    const double base = player().experienceRate(tibia::client::EXP_BASE) ? rate(tibia::client::EXP_BASE) : 1.0;
-    const double lowLevel = rate(tibia::client::EXP_LOWLEVEL);
-    const double storeBoost = rate(tibia::client::EXP_XPBOOST);
-    const double dailyRewardBoost = rate(tibia::client::EXP_DAILYREWARD);
-    const double stamina = player().experienceRate(tibia::client::EXP_STANINAMULTIPLIER)
-                               ? rate(tibia::client::EXP_STANINAMULTIPLIER)
-                               : 1.0;
-    const double gain = (base + lowLevel + storeBoost + dailyRewardBoost) * stamina * 100.0;
+    const TExperienceGainRates& rates = player().experienceGainRates();
+    const double base = rates.base;
+    const double lowLevel = rates.lowLevelBonus;
+    const double storeBoost = rates.storeBoost;
+    const double dailyRewardBoost = rates.dailyRewardBoost;
+    const double rewardMonthBonus = rates.rewardMonthBonus;
+    const double stamina = rates.staminaFactor;
+    const double gain = (base + lowLevel + storeBoost + dailyRewardBoost + rewardMonthBonus) * stamina * 100.0;
     constexpr double defaultGain = 100.0;
 
     entry.valueString = QStringLiteral("%1%").arg(gain, 0, 'g', -1);
@@ -449,6 +447,8 @@ void fillExperienceGain(SkillsWidgetEntry& entry)
             tooltip += qtTrId("xp_gain_dailyrewardboost_paused_tooltip")
                            .arg(static_cast<int>(dailyRewardBoost * 100.0 + 0.5));
     }
+    if (rewardMonthBonus > 0.0)
+        tooltip += qtTrId("xp_gain_reward_month_tooltip").arg(rewardMonthBonus * 100.0, 0, 'g', -1);
     if (stamina > 1.0)
         tooltip += qtTrId("xp_gain_hunting_bonus_tooltip")
                        .arg(stamina, 0, 'g', 2)

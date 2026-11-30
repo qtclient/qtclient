@@ -196,7 +196,6 @@ void TPreyRenderInfo::onMonsterListChanged()
 void TPreyRenderInfo::onMonsterRaceListChanged()
 {
     m_bestiary.setRaces(m_data->raceList());
-    Q_EMIT bestiarySelectionDataChanged();
 }
 
 uint TPreyRenderInfo::preyId() const { return m_data->preyId(); }

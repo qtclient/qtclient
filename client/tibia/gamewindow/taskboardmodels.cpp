@@ -46,6 +46,8 @@ QVariant TBountyTasksListModel::itemData(const TBountyTask& task, const int role
         return uint(task.rewardDust);
     case RewardDustRole:
         return task.elite ? uint(task.rewardDust) : 0u;
+    case RewardEliteBountyPointsRole:
+        return task.elite ? uint(task.rewardEliteBountyPoints) : 0u;
     case CanAcceptRole:
         return task.claimState == EBountyTaskClaimState::Available;
     case CanClaimRole:
@@ -65,6 +67,10 @@ QVariant TBountyTasksListModel::itemData(const TBountyTask& task, const int role
         }
     case IsEliteIconSourceRole:
         return task.elite ? QStringLiteral("/images/taskboard/icon-difficulty.png") : QString();
+    case IsEscalatedRole:
+        return task.escalated;
+    case IsBestiaryCompletedRole:
+        return task.bestiaryCompleted;
     default:
         return {};
     }
@@ -81,11 +87,14 @@ QHash<int, QByteArray> TBountyTasksListModel::roleNames() const
         { RewardBountyPointsRole, "rewardBountyPoints" },
         { RewardDustEliteRole, "rewardDustElite" },
         { RewardDustRole, "rewardDust" },
+        { RewardEliteBountyPointsRole, "rewardEliteBountyPoints" },
         { CanAcceptRole, "canAccept" },
         { CanClaimRole, "canClaim" },
         { TaskTierImageSourceRole, "taskTierImageSource" },
         { TaskTierIconSourceRole, "taskTierIconSource" },
         { IsEliteIconSourceRole, "isEliteIconSource" },
+        { IsEscalatedRole, "isEscalated" },
+        { IsBestiaryCompletedRole, "isBestiaryCompleted" },
     };
 }
 
@@ -115,6 +124,8 @@ QVariant TMonsterKillTasksListModel::data(const QModelIndex& index, const int ro
         return row.currentKillAmount;
     case RequiredAmountRole:
         return row.requiredAmount;
+    case IsBestiaryCompletedRole:
+        return row.isBestiaryCompleted;
     default:
         return {};
     }
@@ -127,6 +138,7 @@ QHash<int, QByteArray> TMonsterKillTasksListModel::roleNames() const
         { CaptionRole, "caption" },
         { CurrentKillAmountRole, "currentKillAmount" },
         { RequiredAmountRole, "requiredAmount" },
+        { IsBestiaryCompletedRole, "isBestiaryCompleted" },
     };
 }
 

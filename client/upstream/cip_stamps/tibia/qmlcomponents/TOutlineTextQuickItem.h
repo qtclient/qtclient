@@ -7,15 +7,15 @@ namespace tibia {
   namespace qmlcomponents {
     class TOutlineTextQuickItem {
     public:
-      // b1/6d476fd79c3af4ba @ 0x1010d9a90
+      // b1/472012e5bfa8e769 @ 0x1010fd6f0
       void componentComplete();
-      // b1/d7e1bdc4480fe823 @ 0x1010d9660
+      // b1/028d5060eb06e35b @ 0x1010fd2c0
       void geometryChange();
-      // b1/fc6a4154e6424dec @ 0x1010852a0
+      // b1/f815398b386483b2 @ 0x1010a8dd0
       void v0_10();
-      // b1/73fe75a4ee9a949e @ 0x101085300
+      // b1/6def22dd9b3e60b0 @ 0x1010a8e30
       void v1_10();
-      // b1/84f118643c70560c @ 0x1010d9ad0
+      // b1/1961238db373a818 @ 0x1010fd730
       void v3_10();
     };
   } // namespace qmlcomponents

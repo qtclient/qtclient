@@ -7,9 +7,9 @@ namespace tibia {
   namespace qmlcomponents {
     class TTargetSelectionQuickItem {
     public:
-      // b1/946192a7e7b907f7 @ 0x1010a4440
+      // b1/7f7f41b218b1b004 @ 0x1010c8080
       void v0_10();
-      // b1/4883548c9045414d @ 0x1010a4470
+      // b1/0f5f3ae7803130ff @ 0x1010c80b0
       void v1_10();
     };
   } // namespace qmlcomponents

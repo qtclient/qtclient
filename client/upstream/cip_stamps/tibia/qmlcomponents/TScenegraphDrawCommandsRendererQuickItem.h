@@ -7,11 +7,11 @@ namespace tibia {
   namespace qmlcomponents {
     class TScenegraphDrawCommandsRendererQuickItem {
     public:
-      // b1/580e2a09c396ea09 @ 0x1010bd2e0
+      // b1/18c56e50aa8e23da @ 0x1010e0f20
       void updatePaintNode();
-      // b1/712f8135dc4b5939 @ 0x1010bd2b0
+      // b1/712f8135dc4b5939 @ 0x1010e0ef0
       void v0_10();
-      // b1/712f8135dc4b5939 @ 0x1010bd2d0
+      // b1/712f8135dc4b5939 @ 0x1010e0f10
       void v1_10();
     };
   } // namespace qmlcomponents

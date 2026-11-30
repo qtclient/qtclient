@@ -550,8 +550,11 @@ void TStoreDialogController::onCharacterWorldTransferWorldRequested(const int of
         return;
     m_messageDialog->dialog()->close();
     m_buyWithCosmeticTokens = buyWithCosmeticTokens;
+    // The transfer dialog names the own creature; without it nothing opens.
     const std::shared_ptr<creatures::TCreature> player = session->playerCreature().lock();
-    m_worldTransferDialog->showDialog(offerId, player ? player->name() : QString(), worldTransferInformation);
+    if (!player)
+        return;
+    m_worldTransferDialog->showDialog(offerId, player->name(), worldTransferInformation);
 }
 
 void TStoreDialogController::onMainCharChangeRequested(const int offerId,

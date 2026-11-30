@@ -242,8 +242,8 @@ void TGenericGameActionHandler::handleRequestResourceBalanceAction(const TGameAc
 {
     // The protocol's resource types are the client's; a type it does not know
     // is a programming error.
-    static constexpr std::array<int, 26> ProtocolResourceTypes{ 0,  1,  2,  10, 20, 21, 30, 31, 32, 33, 50, 60, 70,
-                                                                71, 72, 73, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89 };
+    static constexpr std::array<int, 27> ProtocolResourceTypes{ 0,  1,  2,  10, 20, 21, 30, 31, 32, 33, 50, 60, 70,
+                                                                71, 72, 73, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90 };
     const int resourceType = static_cast<int>(action.resourceType());
     if (std::find(ProtocolResourceTypes.begin(), ProtocolResourceTypes.end(), resourceType) == ProtocolResourceTypes.end())
         throw std::runtime_error("unhandled enum value");

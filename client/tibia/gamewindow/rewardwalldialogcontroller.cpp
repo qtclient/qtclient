@@ -152,7 +152,6 @@ void TRewardWallDialogController::connectToGameSession(const std::shared_ptr<gam
     add(connect(m_storage, &Storage::dailyRewardHistoryChanged, this, &Self::onDailyRewardHistoryChanged));
     add(connect(m_storage, &Storage::dailyRewardJokerAmountChanged, this, &Self::dailyRewardJokerAmountChanged));
     add(connect(m_storage, &Storage::cosmeticTokenCountChanged, this, &Self::cosmeticTokenCountChanged));
-    add(connect(m_storage, &Storage::bountyTaskRerollTokenCountChanged, this, &Self::bountyTaskRerollTokenCountChanged));
     add(connect(m_storage, &Storage::jokersNeededForCollectingChanged, this, &Self::jokersNeededForCollectingChanged));
     add(connect(m_storage, &Storage::dailyRewardStreakStateChanged, this, &Self::timeChanged));
     add(connect(m_storage, &Storage::dailyRewardStreakStateChanged, this, &Self::dailyRewardStreakStateChanged));
@@ -181,7 +180,6 @@ bool TRewardWallDialogController::isPremium() const { return m_premiumTimeStorag
 uint TRewardWallDialogController::instantRewardAccessAmount() const { return m_storage ? m_storage->instantRewardAccessAmount() : 0; }
 uint TRewardWallDialogController::dailyRewardJokerAmount() const { return m_storage ? m_storage->dailyRewardJokerAmount() : 0; }
 uint TRewardWallDialogController::cosmeticTokenCount() const { return m_storage ? m_storage->cosmeticTokenCount() : 0; }
-uint TRewardWallDialogController::bountyTaskRerollTokenCount() const { return m_storage ? m_storage->bountyTaskRerollTokenCount() : 0; }
 uint TRewardWallDialogController::rewardStreakLength() const { return m_storage ? m_storage->rewardStreakLength() : 0; }
 
 QString TRewardWallDialogController::rewardStreakInfoText() const
@@ -535,8 +533,6 @@ QString TRewardWallDialogController::dailyRewardDetails(const std::shared_ptr<TD
             line += qtTrId("rewardwall_daily_reward_premium_teaser").arg(QStringLiteral("%1%").arg(premiumItems->xpBoostPercent()));
         text += bulletPoint(line);
     }
-    if (reward.bountyRerollTokens() != 0)
-        text += bulletPoint(qtTrId("rewardwall_daily_bounty_task_reroll_token"));
     return text;
 }
 

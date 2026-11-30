@@ -163,11 +163,13 @@ PassiveAbilityList 1.0 PassiveAbilityList.qml
 PlayerGuideWidget 1.0 PlayerGuideWidget.qml
 PremiumPanel 1.0 PremiumPanel.qml
 ProgressWidget 1.0 ProgressWidget.qml
+ProgressBarWithSplits 1.0 ProgressBarWithSplits.qml
 QuestlogDialog 1.0 QuestlogDialog.qml
 RaceAppearanceInstanceRenderer 1.0 RaceAppearanceInstanceRenderer.qml
 RecordKeyboardShortcutDialog 1.0 RecordKeyboardShortcutDialog.qml
 ReportViolationDialog 1.0 ReportViolationDialog.qml
 ReturnerRewardNotificationDialog 1.0 ReturnerRewardNotificationDialog.qml
+RewardMonthDialog 1.0 RewardMonthDialog.qml
 RewardWallDialog 1.0 RewardWallDialog.qml
 ScalableObjectDisplay 1.0 ScalableObjectDisplay.qml
 SelectBossView 1.0 SelectBossView.qml

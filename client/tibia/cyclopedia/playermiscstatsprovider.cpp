@@ -63,6 +63,7 @@ std::optional<double> TPlayerMiscStatsProvider::momentum(const ECombatStatSource
         case ECombatStatSource::Amplification: return nonZero(m_stats.momentumBonus);
         case ECombatStatSource::SkillWheel: return nonZero(m_stats.momentumWheel);
         case ECombatStatSource::EventBonus: return nonZero(m_stats.momentumEventBonus);
+        case ECombatStatSource::RewardMonth: return nonZero(m_stats.momentumRewardMonth);
         default: return std::nullopt;
     }
 }
@@ -75,6 +76,7 @@ std::optional<double> TPlayerMiscStatsProvider::transcendence(const ECombatStatS
         case ECombatStatSource::Amplification: return nonZero(m_stats.dodgeBase);
         case ECombatStatSource::Equipment: return nonZero(m_stats.dodgeBonus);
         case ECombatStatSource::EventBonus: return nonZero(m_stats.dodgeWheel);
+        case ECombatStatSource::RewardMonth: return nonZero(m_stats.dodgeRewardMonth);
         default: return std::nullopt;
     }
 }
@@ -86,6 +88,7 @@ std::optional<double> TPlayerMiscStatsProvider::amplification(const ECombatStatS
     switch (source) {
         case ECombatStatSource::Equipment: return nonZero(m_stats.damageReflectionBase);
         case ECombatStatSource::EventBonus: return nonZero(m_stats.damageReflectionBonus);
+        case ECombatStatSource::RewardMonth: return nonZero(m_stats.damageReflectionRewardMonth);
         default: return std::nullopt;
     }
 }

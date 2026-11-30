@@ -27,13 +27,16 @@ public:
     TTaskboardShopController(QQmlEngine* engine, QQuickItem* dialogParentItem, QObject* parent = nullptr);
 
     /// Takes the session: its shop offers refill the list, its hunting task
-    /// points notify huntingTaskPoints.
+    /// points notify huntingTaskPoints and its elite bounty points
+    /// eliteBountyPoints.
     void connectToGameSession(const std::shared_ptr<game::IGameSession>& GameSession);
 
     /// The session's hunting task points; 0 without a session.
     int huntingTaskPoints() const override;
+    /// The session's elite bounty points; 0 without a session.
+    int eliteBountyPoints() const override;
     QObject* rewardList() const override;
-    /// The player's outfit colours; white without a player outfit.
+    /// The player's outfit colours (playerOutfitColor 0..3).
     QColor headColor() const override;
     QColor torsoColor() const override;
     QColor legsColor() const override;
@@ -50,7 +53,8 @@ public Q_SLOTS:
     void requestBuyOffer(int Index) override;
 
 private:
-    /// The player's outfit colour of `part` (0 head, 1 torso, 2 legs, 3 detail).
+    /// The player's outfit colour of `part` (0 head, 1 torso, 2 legs, 3
+    /// detail); white without a player outfit.
     QColor playerOutfitColor(int part) const;
     /// The purchase was confirmed: buys the remembered offer.
     void onPurchaseConfirmed();

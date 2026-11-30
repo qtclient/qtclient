@@ -47,7 +47,6 @@ BasicTableView {
     property var model
 
     readonly property int rowCount: __listView.count
-    property alias currentRow: root.__currentRow
 
     signal activated(int row)
     signal clicked(int row)
@@ -64,20 +63,14 @@ BasicTableView {
     }
 
     readonly property alias selection: selectionObject
+    property alias currentRow: root.__currentRow
 
     // Internal stuff. Do not look
 
-       onModelChanged: {
-        Qt.callLater(function() {
-            if (rowCount > 0) {
-               currentRow = 0
-               root.selection.__selectOne(0)
-            } else {
-               root.selection.clear()
-               currentRow = -1;
-            }
-        })
-       }
+    onModelChanged: {
+        selection.clear()
+        currentRow = -1;
+    }
 
        onCurrentRowChanged: {
                if (currentRow !== -1 && selection.count === 0)

@@ -11,6 +11,7 @@
 #include <QUrl>
 
 #include <memory>
+#include <optional>
 #include <vector>
 
 namespace tibia::shared {
@@ -32,7 +33,7 @@ struct TEventInformation
     QColor colorLight;
     QColor colorDark;
     int displayPriority = 0;
-    bool isSeasonal = false;
+    std::optional<int> markerType;
 };
 
 /// CIP: the `eventlist` of an eventschedule reply; malformed entries are skipped.

@@ -7,9 +7,9 @@ namespace tibia {
   namespace taskboard {
     class TMonsterListModelSortFilterProxy {
     public:
-      // b1/0db5ce77b1106117 @ 0x10102e5e0
+      // b1/9cdd49e9c2c910c8 @ 0x101051cb0
       void filterAcceptsRow();
-      // b1/6695b884b2c86fd2 @ 0x10102e7d0
+      // b1/20d7acd8744fed8f @ 0x101051ea0
       void lessThan();
     };
   } // namespace taskboard

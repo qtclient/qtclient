@@ -242,20 +242,7 @@ namespace client {
         // CipSoft Winter 2026 (External client switch @ with IRA/jokers).
         RESOURCE_BOUNTY_TASK_REROLL_TOKENS = 88, // 0x58
         RESOURCE_COSMETIC_TOKENS = 89, // 0x59
-        RESOURE_COIN_NORMAL = 90, // 0x5A
-        RESOURE_COIN_TRANSFERRABLE = 91, // 0x5B
-        RESOURE_COIN_AUCTION = 92, // 0x5C
-        RESOURE_COIN_TOURNAMENT = 93, // 0x5D
-    };
-
-    enum ExperienceRate_t : uint8_t
-    {
-        EXP_BASE = 0,
-        EXP_VOUCHER = 1,
-        EXP_LOWLEVEL = 2,
-        EXP_XPBOOST = 3,
-        EXP_STANINAMULTIPLIER = 4,
-        EXP_DAILYREWARD = 5
+        RESOURCE_ELITE_BOUNTY_POINTS = 90, // 0x5A
     };
 
     enum MarketItemDescription : uint8_t

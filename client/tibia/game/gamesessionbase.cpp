@@ -97,6 +97,8 @@
 #include "quickloot/managedcontainerstorage.h"
 #include "quickloot/quicklootblackwhiteliststorage.h"
 #include "quickloot/quicklootciptypes.h"
+#include "rewardmonth/rewardmonthprotocolmessagehandler.h"
+#include "rewardmonth/rewardmonthstorage.h"
 #include "spells/spellsciptypes.h"
 #include "taskboard/taskboardbountytasksstorage.h"
 #include "taskboard/taskboardciptypes.h"
@@ -293,6 +295,7 @@ void TGameSessionBase::createStorages()
     m_taskboardBountyTasksStorage = std::make_shared<taskboard::TTaskboardBountyTasksStorage>();
     m_taskboardWeeklyTasksStorage = std::make_shared<taskboard::TTaskboardWeeklyTasksStorage>();
     m_taskboardShopStorage = std::make_shared<taskboard::TTaskboardShopStorage>();
+    m_rewardMonthStorage = std::make_shared<rewardmonth::TRewardMonthStorage>();
     // The session keeps as many sounds as the sound system's settings allow;
     // 100 without a sound system.
     int maxSoundCount = 100;
@@ -419,6 +422,7 @@ void TGameSessionBase::createProtocolMessageHandlers()
     m_taskboardProtocolMessageHandler = std::make_unique<taskboard::TTaskboardProtocolMessageHandler>(
         m_taskboardCurrenciesStorage, m_taskboardWeeklyTasksStorage, m_taskboardBountyTasksStorage, m_taskboardShopStorage);
     m_bossDifficultySelectionProtocolMessageHandler = std::make_unique<TBossDifficultySelectionProtocolMessageHandler>();
+    m_rewardMonthProtocolMessageHandler = std::make_unique<rewardmonth::TRewardMonthProtocolMessageHandler>(m_rewardMonthStorage);
 }
 
 network::TNetworkLatency TGameSessionBase::latency() const
@@ -1210,6 +1214,12 @@ void TGameSessionBase::connectProtocolMessageHandlers()
     link(&Queue::receivedBossDifficultySelectionMessage, m_bossDifficultySelectionProtocolMessageHandler.get(),
          &TBossDifficultySelectionProtocolMessageHandler::handleBossDifficultySelectionMessage);
 
+    // The reward month dialog arrives through the queue; the claims go out through it.
+    using rewardmonth::TRewardMonthProtocolMessageHandler;
+    auto* rewardMonth = m_rewardMonthProtocolMessageHandler.get();
+    link(&Queue::receivedRewardMonthDialogMessage, rewardMonth, &TRewardMonthProtocolMessageHandler::handleRewardMonthDialogMessage);
+    m_queueConnections.push_back(
+        connect(rewardMonth, &TRewardMonthProtocolMessageHandler::sendRewardMonthClaim, queue, &Queue::sendRewardMonthClaim));
 }
 
 void TGameSessionBase::releaseStorages()
@@ -1250,9 +1260,11 @@ void TGameSessionBase::releaseStorages()
     m_skillWheelGameActionHandler.reset();
     m_spellsProtocolMessageHandler.reset();
     m_proficiencyProtocolMessageHandler.reset();
+    m_rewardMonthProtocolMessageHandler.reset();
     m_bossDifficultySelectionProtocolMessageHandler.reset();
     m_taskboardProtocolMessageHandler.reset();
     m_skillWheelProtocolMessageHandler.reset();
+    m_rewardMonthStorage.reset();
     m_taskboardShopStorage.reset();
     m_taskboardWeeklyTasksStorage.reset();
     m_taskboardBountyTasksStorage.reset();

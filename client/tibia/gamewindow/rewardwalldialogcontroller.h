@@ -77,7 +77,6 @@ public:
     ::cip::tibia::qmlcomponents::enums::EDailyRewardStreakState dailyRewardStreakState() const override;
     uint maxDailyRewardJokerAmount() const override;
     uint cosmeticTokenCount() const override;
-    uint bountyTaskRerollTokenCount() const override;
 
     bool handleGameAction(const input::IGameAction& action);
 

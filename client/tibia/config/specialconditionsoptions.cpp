@@ -61,6 +61,7 @@ QSet<SpecialCondition> parseSet(const QJsonArray& array)
 const QList<SpecialCondition>& SpecialConditionsOptions::known()
 {
     static const QList<SpecialCondition> list = {
+        { C::PlayerStateFlag, 30 },
         { C::PlayerStateFlag, 0 },  { C::PlayerStateFlag, 1 },  { C::PlayerStateFlag, 2 },  { C::PlayerStateFlag, 15 },
         { C::PlayerStateFlag, 27 }, { C::PlayerStateFlag, 28 }, { C::PlayerStateFlag, 19 }, { C::PlayerStateFlag, 20 },
         { C::PlayerStateFlag, 3 },  { C::Generic, C::ManaShield }, { C::PlayerStateFlag, 29 }, { C::PlayerStateFlag, 5 },

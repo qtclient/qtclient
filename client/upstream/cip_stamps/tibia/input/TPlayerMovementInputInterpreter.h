@@ -7,31 +7,31 @@ namespace tibia {
   namespace input {
     class TPlayerMovementInputInterpreter {
     public:
-      // b1/277347e79c4398c4 @ 0x100e68040
+      // b1/b288314156d452e2 @ 0x100e83cb0
       void v12();
-      // b1/c79ca61e8acd7e03 @ 0x100e680a0
+      // b1/b4d53cf67a5b107e @ 0x100e83d10
       void v13();
-      // b1/0af231bdb31da9c3 @ 0x100e68140
+      // b1/3569bf6628a774c3 @ 0x100e83db0
       void v14();
-      // b1/680545c89df29b08 @ 0x100e681e0
+      // b1/e0e9e04bed307f81 @ 0x100e83e50
       void v15();
-      // b1/a4fecaab5dbe98a8 @ 0x100e68280
+      // b1/4b313b2b384eec00 @ 0x100e83ef0
       void v16();
-      // b1/e2aac28cdf1fd9fd @ 0x100e68320
+      // b1/d0571ff01f42f2d3 @ 0x100e83f90
       void v17();
-      // b1/05bc9dadf89ba5d0 @ 0x100e683c0
+      // b1/97a624f621265bab @ 0x100e84030
       void v18();
-      // b1/7d03d061b26ec8f4 @ 0x100e68460
+      // b1/5c4b54688885d433 @ 0x100e840d0
       void v19();
-      // b1/3625b875ed376a26 @ 0x100e68500
+      // b1/48eeb03c3f0c6058 @ 0x100e84170
       void v20();
-      // b1/4924b937e14f0b4c @ 0x100e685a0
+      // b1/faf78ed57716ae48 @ 0x100e84210
       void v21();
-      // b1/a9129cddb2d32e10 @ 0x100e687f0
+      // b1/4750c725d684208d @ 0x100e84460
       void v22();
-      // b1/4ab4a0611b600ffb @ 0x100e68880
+      // b1/f310078643c99238 @ 0x100e844f0
       void v23();
-      // b1/74a4330e12b4be16 @ 0x100e68910
+      // b1/ab0286e635bc5460 @ 0x100e84580
       void v24();
     };
   } // namespace input

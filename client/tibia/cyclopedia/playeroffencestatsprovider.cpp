@@ -177,6 +177,7 @@ std::optional<double> TPlayerOffenceStatsProvider::onslaught(const ECombatStatSo
         case ECombatStatSource::Equipment: return nonZero(m_stats.onslaughtBase);
         case ECombatStatSource::Amplification: return nonZero(m_stats.onslaughtBonus);
         case ECombatStatSource::EventBonus: return nonZero(m_stats.onslaughtEventBonus);
+        case ECombatStatSource::RewardMonth: return nonZero(m_stats.onslaughtRewardMonth);
         default: return std::nullopt;
     }
 }

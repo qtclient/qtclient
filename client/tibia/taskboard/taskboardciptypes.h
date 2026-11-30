@@ -46,6 +46,8 @@ public:
     /// The difficulty 0..3 and the elite flag travel together.
     void setBountyTaskDifficulty(int difficulty, bool elite);
     void rerollBountyTasks();
+    /// Claims the bounty task reroll token the player may take.
+    void claimRerollToken();
     void acceptBountyTask(int taskIndex);
     void claimBountyReward();
     void upgradeBountyTalisman(int talismanIndex);

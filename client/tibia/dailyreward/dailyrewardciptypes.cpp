@@ -32,13 +32,12 @@ int dailyRewardEnumValue(const uint32_t protocolValue)
 // TDailyRewardFixedItems
 
 TDailyRewardFixedItems::TDailyRewardFixedItems(const int preyWildcards, const qint64 xpBoostMinutes, const int xpBoostPercent,
-                                               std::vector<TItem> items, const int cosmeticTokens, const int bountyRerollTokens)
+                                               std::vector<TItem> items, const int cosmeticTokens)
     : m_preyWildcards(preyWildcards)
     , m_xpBoostMinutes(xpBoostMinutes)
     , m_xpBoostPercent(xpBoostPercent)
     , m_items(std::move(items))
     , m_cosmeticTokens(cosmeticTokens)
-    , m_bountyRerollTokens(bountyRerollTokens)
 {}
 
 // ---------------------------------------------------------------------------
@@ -73,14 +72,6 @@ void TDailyRewardStorage::setCosmeticTokenCount(const int count)
         return;
     m_cosmeticTokenCount = count;
     Q_EMIT cosmeticTokenCountChanged();
-}
-
-void TDailyRewardStorage::setBountyTaskRerollTokenCount(const int count)
-{
-    if (m_bountyTaskRerollTokenCount == count)
-        return;
-    m_bountyTaskRerollTokenCount = count;
-    Q_EMIT bountyTaskRerollTokenCountChanged();
 }
 
 void TDailyRewardStorage::clearRewardStreakBonuses()
@@ -135,11 +126,11 @@ void TDailyRewardStorage::finishAddReward()
 }
 
 void TDailyRewardStorage::addFixedItemsReward(const bool premium, const int preyWildcards, const qint64 xpBoostMinutes,
-                                              const int xpBoostPercent, const int cosmeticTokens, const int bountyRerollTokens,
+                                              const int xpBoostPercent, const int cosmeticTokens,
                                               std::vector<TDailyRewardFixedItems::TItem> items)
 {
     auto reward = std::make_shared<TDailyRewardFixedItems>(preyWildcards, xpBoostMinutes, xpBoostPercent, std::move(items),
-                                                           cosmeticTokens, bountyRerollTokens);
+                                                           cosmeticTokens);
     if (premium)
         m_pendingReward.second = std::move(reward);
     else
@@ -267,7 +258,7 @@ void addReward(TDailyRewardStorage& storage, container::TObjectAppearanceInstanc
     }
     storage.addFixedItemsReward(premium, static_cast<int>(content.prey_wildcards()), content.xp_boost_minutes(),
                                 static_cast<int>(content.xp_boost_percent()), static_cast<int>(content.cosmetic_tokens()),
-                                static_cast<int>(content.bounty_reroll_tokens()), std::move(items));
+                                std::move(items));
 }
 
 } // namespace
@@ -293,6 +284,9 @@ void TDailyRewardProtocolMessageHandler::requestDailyRewardHistory()
 
 void TDailyRewardProtocolMessageHandler::collectDailyReward(const bool fromShrine)
 {
+    if (m_collectRequestPending)
+        return;
+    m_collectRequestPending = true;
     GameclientMessageCollectDailyReward message;
     message.set_from_shrine(fromShrine);
     Q_EMIT sendCollectDailyReward(message);
@@ -305,6 +299,7 @@ void TDailyRewardProtocolMessageHandler::handleRestingAreaStateMessage(const Gam
 
 void TDailyRewardProtocolMessageHandler::handleOpenRewardWallMessage(const GameserverMessageOpenRewardWall& message)
 {
+    m_collectRequestPending = false;
     TDailyRewardStorage& storage = *m_storage;
     storage.setNextDailyRewardPosition(static_cast<uint8_t>(message.day_streak_day()));
     storage.setNextRewardTime(message.next_reward_time());
@@ -344,17 +339,14 @@ void TDailyRewardProtocolMessageHandler::handleResourceBalanceMessage(const Game
 {
     TDailyRewardStorage& storage = *m_storage;
     switch (message.resource_type()) {
-    case tibia::client::RESOURCE_DAILYREWARD_STREAK:
-        storage.setInstantRewardAccessAmount(static_cast<int>(message.value()));
+    case tibia::client::RESOURCE_COSMETIC_TOKENS:
+        storage.setCosmeticTokenCount(message.small_value());
         break;
     case tibia::client::RESOURCE_DAILYREWARD_JOKERS:
         storage.setDailyRewardJokerAmount(static_cast<uint16_t>(message.value()));
         break;
-    case tibia::client::RESOURCE_BOUNTY_TASK_REROLL_TOKENS:
-        storage.setBountyTaskRerollTokenCount(message.small_value());
-        break;
-    case tibia::client::RESOURCE_COSMETIC_TOKENS:
-        storage.setCosmeticTokenCount(message.small_value());
+    case tibia::client::RESOURCE_DAILYREWARD_STREAK:
+        storage.setInstantRewardAccessAmount(static_cast<int>(message.value()));
         break;
     default:
         break;

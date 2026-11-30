@@ -81,7 +81,7 @@ TibiaDialog {
 
         TibiaPanel2PixelUpFilledWithCaption {
           Layout.fillWidth: true
-          Layout.preferredHeight: 130 + 2*marginsToContent
+          Layout.preferredHeight: 130
 
           caption: qsTrId("skill_wheel_mod_reshape_dialog_caption_current")
 
@@ -118,7 +118,7 @@ TibiaDialog {
 
         TibiaPanel2PixelUpFilledWithCaption {
           Layout.fillWidth: true
-          Layout.preferredHeight: 130 + 2*marginsToContent
+          Layout.preferredHeight: 130
 
           caption: qsTrId("skill_wheel_mod_reshape_dialog_caption_new")
 

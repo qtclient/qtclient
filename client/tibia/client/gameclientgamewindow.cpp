@@ -104,6 +104,7 @@
 #include "minimap/minimapmarkerstorage.h"
 #include "gamewindow/edittextcontroller.h"
 #include "gamewindow/reportviolationcontroller.h"
+#include "gamewindow/rewardmonthdialogcontroller.h"
 #include "gamewindow/rewardwalldialogcontroller.h"
 #include "gamewindow/selectobjectamountdialogcontroller.h"
 #include "gamewindow/sidebarmanager.h"
@@ -720,6 +721,8 @@ bool TGameClient::createGameWindow(const TGameWindowSetup& setup)
     g.tutorialShell = std::make_unique<gamewindow::TTutorialShell>(engine, g.dialogPlaceholder, mapWindowPane,
                                                                    cyclopediaMapStaticDataStorage());
     connect(g.tutorialShell.get(), &gamewindow::TTutorialShell::tutorialFinished, this, &TGameClient::finishTutorialCinematic);
+    // CIP: the reward month dialog.
+    m_pRewardMonthDialogController = std::make_shared<gamewindow::TRewardMonthDialogController>(engine, dialogParentItem);
     m_pInfoBannerController = std::make_unique<gamewindow::TInfoBannerController>(clientOptions(), engine, mapWindowPane, mapWindowPane);
     m_pMultiOfflineTrainingDialogController =
         std::make_unique<gamewindow::TMultiOfflineTrainingDialogController>(engine, dialogParentItem);
@@ -860,7 +863,7 @@ bool TGameClient::createGameWindow(const TGameWindowSetup& setup)
                                                                       [this] { return sidebarOptions(); });
     // CIP: the stash follows the market and the loot container dialogs closing.
     connect(m_pMarketController.get(), &cip::tibia::gamewindow::TDialogControllerBase::dialogClosed,
-            m_pStashDialogController.get(), &gamewindow::TStashDialogController::onMarketDialogDialogClosed);
+            m_pStashDialogController.get(), &gamewindow::TStashDialogController::onMarketDialogClosed);
     connect(g.manageLootDialog.get(), &cip::tibia::gamewindow::TDialogControllerBase::dialogClosed,
             m_pStashDialogController.get(), &gamewindow::TStashDialogController::onManageLootContainerDialogClosed);
 
@@ -1367,6 +1370,8 @@ void TGameClient::connectGameWindowControllersToGameSession(const std::shared_pt
         g->socialDialog->connectToGameSession(GameSession);
         g->socialDialog->setPremiumTimeStorage(m_pPremiumTimeStorage.get());
     }
+    if (m_pRewardMonthDialogController)
+        m_pRewardMonthDialogController->connectToGameSession(GameSession);
     if (m_pShowSpellBookDialogController)
         m_pShowSpellBookDialogController->connectToGameSession(GameSession);
     if (m_pStashDialogController)

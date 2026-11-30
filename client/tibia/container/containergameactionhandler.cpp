@@ -119,7 +119,7 @@ void TContainerGameActionHandler::handleGameAction(const input::IGameActionPtr& 
     case A::STASH_REQUEST_REOPEN:
         handleReqeustReopenStash();
         break;
-    case A::DEPOT_SERACH_RETRIEVE:
+    case A::DEPOT_SEARCH_RETRIEVE:
         handleDepotSearchRetrieveGameAction(std::dynamic_pointer_cast<const input::TGameActionDepotSearchRetrieve>(pGameAction));
         break;
     case A::TRY_TO_EQUIP:

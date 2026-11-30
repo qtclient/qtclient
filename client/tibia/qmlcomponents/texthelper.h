@@ -50,6 +50,7 @@ public:
     QString formatSecondsToUltraShortDaysOrHoursOrMinsOrSecondsTimeString(qlonglong Seconds) override;
     QString formatSecondsToCompactHoursMinutesTimeString(qlonglong Seconds) override;
     QString formatSecondsToMinutesTimeString(qlonglong Seconds) override;
+    QString formatSecondsToShortHoursMinutesTimeString(qlonglong Seconds) override;
     QString capitalizeEachWordInString(const QString& Text) override;
     QString replaceColorCodingsWithHtmlTags(const QString& TextWithColorCodings) override;
     QString formatDateTime(int Timestamp, bool WithSeconds) override;

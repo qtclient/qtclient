@@ -7,6 +7,8 @@
 #include <cip_gen.h>
 
 #include <QDate>
+#include <QMap>
+#include <QVariantList>
 #include <QVariantMap>
 
 #include <memory>
@@ -24,8 +26,8 @@ class IClockService;
 namespace gamewindow {
 
 /// CalendarDialog.qml (CIP: TCalendarDialogController): the event schedule of
-/// the client's events storage, one list of TEventQMLEntry per day. Seasonal
-/// events only show in the seasonal tooltip.
+/// the client's events storage, one list of TEventQMLEntry per day. Events
+/// with a marker type only show as marker icons with a tooltip.
 class TCalendarDialogController final : public TDialogController<cip::tibia::gamewindow::TCalendarDialogController>
 {
     Q_OBJECT
@@ -46,7 +48,7 @@ public:
     void closeDialog() override;
     void closeButtonClicked() override;
     QString getTooltipForDay(const QString& DateString) override;
-    QString getSeasonalTooltipForDay(const QString& DateString) override;
+    QVariantList getMarkerEventsForDay(const QString& DateString) override;
     void handleGameAction(const input::IGameAction& action);
 
 private:
@@ -56,7 +58,8 @@ private:
 
     std::shared_ptr<shared::IClockService> m_pClockService;
     std::shared_ptr<news::TEventsStorage> m_pEventsStorage;
-    QVariantMap m_seasonalEventsMap;
+    /// The marker icons of each day ("yyyy-MM-dd").
+    QMap<QString, QVariantList> m_markerEventsMap;
 
 public Q_SLOTS:
     /// The router's game actions (CIP: handleGameAction; connected to

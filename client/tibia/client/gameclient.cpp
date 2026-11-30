@@ -69,6 +69,7 @@
 #include "gamewindow/marketcontroller.h"
 #include "gamewindow/naggingmessagedialogcontroller.h"
 #include "gamewindow/reportviolationcontroller.h"
+#include "gamewindow/rewardmonthdialogcontroller.h"
 #include "gamewindow/rewardwalldialogcontroller.h"
 #include "gamewindow/selectobjectamountdialogcontroller.h"
 #include "gamewindow/storedialogcontroller.h"
@@ -692,6 +693,7 @@ TGameClient::~TGameClient()
     m_pQuestLogController.reset();
     m_pCreateCharacterDialogController.reset();
     m_pCreateAccountDialogController.reset();
+    m_pRewardMonthDialogController.reset();
     m_pRewardWallDialogController.reset();
     m_pOutfitMemorialDialogController.reset();
     m_pLenshelpManager.reset();
@@ -1745,9 +1747,7 @@ void TGameClient::initializeCreatureMarkOptions()
 
 void TGameClient::setClientWindowTitle(QObject* ClientWindow)
 {
-    // Host: the release title, the product's application name (CipSoft's
-    // pinned test-server build shows its test-server client title here).
-    ClientWindow->setProperty("windowTitle", QCoreApplication::applicationName());
+    ClientWindow->setProperty("windowTitle", qtTrId("startscreen_client_title_regular"));
 }
 
 void TGameClient::onControlOrLootSchemeOptionsChanged()

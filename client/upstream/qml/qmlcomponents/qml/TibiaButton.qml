@@ -13,7 +13,6 @@ T.Button {
   property string sourceDown: "/images/skin/classic/button-" + color + "-down.png"
   property string sourceUp:  "/images/skin/classic/button-" + color + "-up.png"
   property string imageSourceUp: ""
-  property alias  imageSource: button.imageSourceUp
   property string imageSourceDown: ""
   property string imageSourceDisabled: button.imageSource
   property alias  imageMirrored: image.mirror
@@ -30,6 +29,8 @@ T.Button {
   property int    textYOffset: 0
   property int    rightTextXOffset : 0
   property bool   wrapText: false
+
+  property alias  imageSource: button.imageSourceUp
 
   property bool hide: false
   opacity: hide ? 0 : 1

@@ -259,6 +259,7 @@ public Q_SLOTS:
     void onLoginFailedDueToMissingLoginConfirmation(QString ConfirmationToken, bool HasPendingCode);
     void onPlayerLevelUp();
     void onPlayerDataChanged();
+    void onSMSServiceDisabled();
     void onSolveCloudflareChallengeStateEntered();
     void onShowCloudflareChallengeFailedStateEntered();
     void onCloudflareSolverSuccess(tibia::authentication::TCloudflareChallengeClearanceInfo CloudflareClearanceInfo);

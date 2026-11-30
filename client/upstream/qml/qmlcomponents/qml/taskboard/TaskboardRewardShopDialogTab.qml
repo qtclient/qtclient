@@ -117,7 +117,8 @@ TibiaFrame2PixelUpFilled {
                   text: qsTrId("buy")
                   Layout.preferredWidth: 64
                   Layout.preferredHeight: 20
-                  enabled: controller != null && (controller.huntingTaskPoints >= model.cost) && model.canBuy
+                  enabled: controller != null && model.canBuy
+                           && ((model.paidWithEliteBountyPoints ? controller.eliteBountyPoints : controller.huntingTaskPoints) >= model.cost)
                   visible: !model.alreadyOwned
                   tooltipText: model.noBuyReasonString
                 
@@ -155,7 +156,7 @@ TibiaFrame2PixelUpFilled {
                   Layout.preferredHeight: 20
                   balance: model.costString
                   rightAligned: true
-                  iconId: "PreyHuntingTaskTokens"
+                  iconId: model.paidWithEliteBountyPoints ? "EliteBountyPoints" : "PreyHuntingTaskTokens"
                 } // TibiaCurrencyView
                 
                 Item {
@@ -165,7 +166,10 @@ TibiaFrame2PixelUpFilled {
                 Image {
                   source: (model.rewardType == TaskboardRewardListModel.Outfit) ? "/images/taskboard/backdrop_huntingtaskpoint_shop_outfit.png" 
                            : ( model.rewardType == TaskboardRewardListModel.Mount ? "/images/taskboard/backdrop_huntingtaskpoint_shop_Mount.png" 
-                           : ( model.rewardType == TaskboardRewardListModel.PromotionPoint ? "/images/taskboard/backdrop_huntingtaskpoint_shop_boost.png" :
+                           : ( (model.rewardType == TaskboardRewardListModel.PromotionPoint
+                                || model.rewardType == TaskboardRewardListModel.ElitePromotionPoint
+                                || model.rewardType == TaskboardRewardListModel.WeeklyTasksTalisman
+                                || model.rewardType == TaskboardRewardListModel.RerollTokenLimit) ? "/images/taskboard/backdrop_huntingtaskpoint_shop_boost.png" :
                            "/images/taskboard/backdrop_huntingtaskpoint_shop_decoration.png")) 
                   Layout.alignment: Qt.AlignRight
                   

@@ -234,7 +234,7 @@ void TPlayerData::setOfflineTrainingMinutes(const qint64 minutes)
     }
 }
 
-void TPlayerData::setStates(const std::bitset<30> flags, const std::optional<int> counter)
+void TPlayerData::setStates(const TPlayerStateFlags flags, const std::optional<int> counter)
 {
     if (m_states.flags == flags && m_states.counter == counter)
         return;
@@ -649,21 +649,6 @@ void TPlayerData::updateSoul(const uint8_t soul)
     setSoul(soul);
 }
 
-uint16_t TPlayerData::experienceRate(const tibia::client::ExperienceRate_t type) const
-{
-    const TExperienceGainRates& rates = m_experienceGainRates;
-    double rate = 0.0;
-    switch (type) {
-        case tibia::client::EXP_BASE: rate = rates.base; break;
-        case tibia::client::EXP_LOWLEVEL: rate = rates.lowLevelBonus; break;
-        case tibia::client::EXP_XPBOOST: rate = rates.storeBoost; break;
-        case tibia::client::EXP_DAILYREWARD: rate = rates.dailyRewardBoost; break;
-        case tibia::client::EXP_STANINAMULTIPLIER: rate = rates.staminaFactor; break;
-        default: break;
-    }
-    return static_cast<uint16_t>(qRound(rate * 100.0));
-}
-
 uint16_t TPlayerData::magicLevel() const { return wholeOf(skill(MagicLevelSkill).level); }
 
 uint16_t TPlayerData::magicLevelPercent() const { return wholeOf(skill(MagicLevelSkill).percent); }
@@ -702,23 +687,6 @@ void TPlayerData::updateSkill(const int skillType, const double level, const dou
                               const double percent)
 {
     setSkill(skillType, level, baseLevel, loyalty, percent);
-}
-
-void TPlayerData::setExperienceRate(const tibia::client::ExperienceRate_t type, const uint16_t value)
-{
-    TExperienceGainRates rates = m_experienceGainRates;
-    const double rate = value / 100.0;
-    switch (type) {
-        case tibia::client::EXP_BASE: rates.base = rate; break;
-        case tibia::client::EXP_LOWLEVEL: rates.lowLevelBonus = rate; break;
-        case tibia::client::EXP_XPBOOST: rates.storeBoost = rate; break;
-        case tibia::client::EXP_DAILYREWARD: rates.dailyRewardBoost = rate; break;
-        case tibia::client::EXP_STANINAMULTIPLIER: rates.staminaFactor = rate; break;
-        default: return;
-    }
-    if (rates == m_experienceGainRates)
-        return;
-    setExperienceGainRates(rates);
 }
 
 void TPlayerData::updateBaseSpeed(const uint16_t baseSpeed)

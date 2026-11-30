@@ -59,14 +59,13 @@ public:
     };
 
     TDailyRewardFixedItems(int preyWildcards, qint64 xpBoostMinutes, int xpBoostPercent, std::vector<TItem> items,
-                           int cosmeticTokens, int bountyRerollTokens);
+                           int cosmeticTokens);
 
     int preyWildcards() const { return m_preyWildcards; }
     qint64 xpBoostMinutes() const { return m_xpBoostMinutes; }
     int xpBoostPercent() const { return m_xpBoostPercent; }
     const std::vector<TItem>& items() const { return m_items; }
     int cosmeticTokens() const { return m_cosmeticTokens; }
-    int bountyRerollTokens() const { return m_bountyRerollTokens; }
 
 private:
     int m_preyWildcards = 0;
@@ -74,7 +73,6 @@ private:
     int m_xpBoostPercent = 0;
     std::vector<TItem> m_items;
     int m_cosmeticTokens = 0;
-    int m_bountyRerollTokens = 0;
 };
 
 /// One line of the reward history (CIP: TDailyRewardStorage's 0x28-byte
@@ -100,41 +98,39 @@ public:
     explicit TDailyRewardStorage(QObject* parent = nullptr);
     ~TDailyRewardStorage() override;
 
-    /// Slots 12 to 19: the currencies.
+    /// Slots 12 to 17: the currencies.
     void setInstantRewardAccessAmount(int amount);
     int instantRewardAccessAmount() const { return m_instantRewardAccessAmount; }
     void setDailyRewardJokerAmount(uint16_t amount);
     uint16_t dailyRewardJokerAmount() const { return m_dailyRewardJokerAmount; }
     void setCosmeticTokenCount(int count);
     int cosmeticTokenCount() const { return m_cosmeticTokenCount; }
-    void setBountyTaskRerollTokenCount(int count);
-    int bountyTaskRerollTokenCount() const { return m_bountyTaskRerollTokenCount; }
 
-    /// Slots 20 to 22: the bonus of every reward streak length.
+    /// Slots 18 to 20: the bonus of every reward streak length.
     void clearRewardStreakBonuses();
     int currentRewardStreakBonus() const;
     void addRewardStreakBonus(int bonus);
 
-    /// Slots 23 to 26.
+    /// Slots 21 to 24.
     void setRewardStreakLength(uint16_t length);
     uint16_t rewardStreakLength() const { return m_rewardStreakLength; }
     /// When the running streak ends (seconds since the epoch).
     void setRewardStreakEndTime(uint32_t time) { m_rewardStreakEndTime = time; }
     uint32_t rewardStreakEndTime() const { return m_rewardStreakEndTime; }
 
-    /// Slots 27 to 31: the days' rewards, added free then premium per day.
+    /// Slots 25 to 29: the days' rewards, added free then premium per day.
     void clearRewards();
     std::vector<TRewardPair> rewards() const { return m_rewards; }
     void clearPendingReward();
     void finishAddReward();
     void addFixedItemsReward(bool premium, int preyWildcards, qint64 xpBoostMinutes, int xpBoostPercent, int cosmeticTokens,
-                             int bountyRerollTokens, std::vector<TDailyRewardFixedItems::TItem> items);
+                             std::vector<TDailyRewardFixedItems::TItem> items);
 
-    /// Slots 32, 33.
+    /// Slots 30, 31.
     void setHistory(std::vector<TDailyRewardHistoryEntry> history);
     std::vector<TDailyRewardHistoryEntry> history() const { return m_history; }
 
-    /// Slots 34 to 42 (no signals).
+    /// Slots 32 to 40 (no signals).
     void setNextDailyRewardPosition(uint8_t position) { m_nextDailyRewardPosition = position; }
     uint8_t nextDailyRewardPosition() const { return m_nextDailyRewardPosition; }
     /// When the next reward unlocks (seconds since the epoch).
@@ -148,7 +144,7 @@ public:
     int collectState() const { return m_collectState; }
     QString collectMessage() const { return m_collectMessage; }
 
-    /// Slots 43 to 48.
+    /// Slots 41 to 46.
     void setJokersNeededForCollecting(uint16_t jokers);
     uint16_t jokersNeededForCollecting() const { return m_jokersNeededForCollecting; }
     void setDailyRewardStreakState(int state);
@@ -156,14 +152,13 @@ public:
     void setDailyRewardReadyToPickUp(bool ready);
     bool dailyRewardReadyToPickUp() const { return m_dailyRewardReadyToPickUp; }
 
-    /// Slot 49: the current reward streak bonus.
+    /// Slot 47: the current reward streak bonus.
     QString rewardStreakInfoText() const;
 
 private:
     int m_instantRewardAccessAmount = 0;
     uint16_t m_dailyRewardJokerAmount = 0;
     int m_cosmeticTokenCount = 0;
-    int m_bountyTaskRerollTokenCount = 0;
     std::vector<int> m_rewardStreakBonuses;
     std::vector<TRewardPair> m_rewards;
     TRewardPair m_pendingReward;
@@ -233,8 +228,7 @@ public:
     /// collect state ends the message there (CIP throws).
     void handleOpenRewardWallMessage(const ::tibia::protobuf::protocol::GameserverMessageOpenRewardWall& message);
     void handleCloseRewardWallMessage(const ::tibia::protobuf::protocol::GameserverMessageCloseRewardWall&);
-    /// Instant Reward Access (20), jokers (21), bounty reroll (88) and cosmetic
-    /// tokens (89).
+    /// Cosmetic tokens (89), jokers (21) and Instant Reward Access (20).
     void handleResourceBalanceMessage(const ::tibia::protobuf::protocol::GameserverMessageResourceBalance& message);
     /// The streak bonuses, every day's free and premium reward, then the
     /// reward streak length.
@@ -249,6 +243,7 @@ public:
     /// the fixed items (from the shrine or with an Instant Reward Access).
     void requestOpenRewardWall();
     void requestDailyRewardHistory();
+    /// Sent once until the next OpenRewardWall message.
     void collectDailyReward(bool fromShrine);
 
 Q_SIGNALS:
@@ -259,6 +254,8 @@ Q_SIGNALS:
 private:
     TDailyRewardStorage* m_storage;
     std::shared_ptr<container::TObjectAppearanceInstanceInfoStorage> m_objectInfoStorage;
+    /// A collect request is out; the next OpenRewardWall message clears it.
+    bool m_collectRequestPending = false;
 };
 
 }

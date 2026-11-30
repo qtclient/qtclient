@@ -13,7 +13,8 @@
 namespace tibia {
 namespace taskboard {
 
-/// The hunting task shop offer kinds (the server's 0..4).
+/// The hunting task shop offer kinds (the server's 0..7). 5..7 are paid with
+/// elite bounty points.
 enum class EShopRewardType : int
 {
     Object = 0,
@@ -21,6 +22,9 @@ enum class EShopRewardType : int
     Outfit = 2,
     TwoObjects = 3,
     PromotionPoint = 4,
+    ElitePromotionPoint = 5,
+    WeeklyTasksTalisman = 6,
+    RerollTokenLimit = 7,
 };
 
 /// The offer state (the server's 0..4; 4 is bought).

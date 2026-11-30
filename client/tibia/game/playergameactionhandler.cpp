@@ -114,7 +114,7 @@ void TPlayerGameActionHandler::unmountPlayer()
 void TPlayerGameActionHandler::toggleMounted()
 {
     const std::shared_ptr<creatures::TCreature> player = m_creatureStorage ? m_creatureStorage->player() : nullptr;
-    // Host: qtclient's hotkeys can fire before the player creature is known.
+    // Nothing happens before the player creature is known.
     if (!player)
         return;
     if (!player->isMounted())

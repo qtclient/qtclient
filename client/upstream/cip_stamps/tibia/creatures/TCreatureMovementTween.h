@@ -7,27 +7,27 @@ namespace tibia {
   namespace creatures {
     class TCreatureMovementTween {
     public:
-      // b1/0523a38d652a10e5 @ 0x100a43c00
+      // b1/a7a79053d99a22e8 @ 0x100a57720
       void v0();
-      // b1/7a49def222d05949 @ 0x100a43bc0
+      // b1/7a49def222d05949 @ 0x100a576e0
       void v12();
-      // b1/eb9587b32693ddf5 @ 0x100a43d50
+      // b1/d99abbf4f93fcc37 @ 0x100a57870
       void v14();
-      // b1/4e10a3bec7487aad @ 0x100a43d80
+      // b1/f41758210859b4bb @ 0x100a578a0
       void v15();
-      // b1/8dcdf28a73bddbec @ 0x100a43db0
+      // b1/93d8ae91949a1b0b @ 0x100a578d0
       void v16();
-      // b1/5896300dca50417b @ 0x100a43e00
+      // b1/de7165fce92a58ab @ 0x100a57920
       void v17();
-      // b1/8e68e58376ed8bee @ 0x100a43ef0
+      // b1/db1556d2a10b6430 @ 0x100a57a10
       void v18();
-      // b1/1bea3ef4debe62ea @ 0x100a43fb0
+      // b1/340f8b1df0dc868e @ 0x100a57ad0
       void v19();
-      // b1/b395477b141274b0 @ 0x100a43b00
+      // b1/535a0ce7cb3d43f4 @ 0x100a57620
       void v4();
-      // b1/7cee78c0d627f27e @ 0x100a43b80
+      // b1/7cee78c0d627f27e @ 0x100a576a0
       void v5();
-      // b1/ab0e747d6e202115 @ 0x100a43790
+      // b1/0f3614ef47a9973f @ 0x100a572b0
       void v9();
     };
   } // namespace creatures

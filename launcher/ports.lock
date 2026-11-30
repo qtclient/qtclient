@@ -65,7 +65,7 @@ shared::QNetworkReplyWrapper::v14	128b51c6e47e5553	ported	shared/src/qnetworkrep
 shared::QNetworkReplyWrapper::v15	9ebdd4e7e9c9e6b7	ported	shared/src/qnetworkreplywrapper.cpp:QNetworkReplyWrapper::url
 shared::QNetworkReplyWrapper::~QNetworkReplyWrapper	a828334c687ee441	skip	generated: compiler-generated destructor
 shared::QTextBrowserWithNetwork::heightForWidth	65bd8bfeb9a6981c	ported	shared/src/textbrowserwithnetwork.cpp:QTextBrowserWithNetwork::heightForWidth
-shared::QTextBrowserWithNetwork::onDownloadFailed	789607e2798e3550	ported	shared/src/textbrowserwithnetwork.cpp:QTextBrowserWithNetwork::onDownloadFailed
+shared::QTextBrowserWithNetwork::onDownloadFailed	85788ed0554addb6	ported	shared/src/textbrowserwithnetwork.cpp:QTextBrowserWithNetwork::onDownloadFailed
 shared::QTextBrowserWithNetwork::onDownloadFinished	fcb2d93a989a0f51	ported	shared/src/textbrowserwithnetwork.cpp:QTextBrowserWithNetwork::onDownloadFinished
 shared::QTextBrowserWithNetwork::sizeHint	8028440766b5f4a2	ported	shared/src/textbrowserwithnetwork.cpp:QTextBrowserWithNetwork::sizeHint
 shared::QTextBrowserWithNetwork::v0@10	09a627f4cda02cb8	skip	generated: compiler-generated destructor and its secondary-base thunks
@@ -96,7 +96,7 @@ shared::TCoordinate::v1	e9caf669ab302182	skip	generated: compiler-generated dest
 shared::TCoordinate::v2	be5c33954d406be4	tested	shared/src/coordinate.h:TCoordinate::operator+	test=tests/client/coordinate_test.cpp
 shared::TCrashHandler::v0	097457dc45e86dd8	skip	generated: compiler-generated destructor (handler, annotations, log messages, provider)
 shared::TCrashHandler::v1	79674512666b34e2	skip	generated: compiler-generated destructor (handler, annotations, log messages, provider)
-shared::TCrashReportSender::onCrashReportSendingFinished	7ac74d90feaeb515	ported	shared/src/crashreportsender.cpp:TCrashReportSender::onCrashReportSendingFinished
+shared::TCrashReportSender::onCrashReportSendingFinished	9708a3b35f79b39e	ported	shared/src/crashreportsender.cpp:TCrashReportSender::onCrashReportSendingFinished
 shared::TCrashReportSender::~TCrashReportSender	097457dc45e86dd8	skip	generated: compiler-generated destructor (multipart, annotations, paths, manager)
 shared::TDecompressionError::v0	b3f40dd4fff3f23d	tested	shared/src/decompressionerror.cpp:TDecompressionError::~TDecompressionError	test=tests/client/sharedio_test.cpp
 shared::TDecompressionError::v1	ab6f53b036dbb081	tested	shared/src/decompressionerror.cpp:TDecompressionError::~TDecompressionError	test=tests/client/sharedio_test.cpp
@@ -122,7 +122,7 @@ shared::TFileSystemHelper::v14	104928e83e6a25de	ported	shared/src/filesystemhelp
 shared::TFileSystemHelper::v15	3ad1715f30576818	ported	shared/src/filesystemhelper.cpp:TFileSystemHelper::joinPaths
 shared::TFileSystemHelper::v16	5cb59ef6b3d98d87	ported	shared/src/filesystemhelper.cpp:TFileSystemHelper::getOrCreateSubdirectory
 shared::TFileSystemHelper::v17	5221ba1f2a76f82e	ported	shared/src/filesystemhelper.cpp:TFileSystemHelper::openSettings
-shared::TFileSystemHelper::v18	07addf832c5a4a5a	ported	shared/src/filesystemhelper.cpp:TFileSystemHelper::readJsonFileAsQJsonDocument
+shared::TFileSystemHelper::v18	060490519cc643eb	ported	shared/src/filesystemhelper.cpp:TFileSystemHelper::readJsonFileAsQJsonDocument
 shared::TFileSystemHelper::v19	5b3bcfa2ff64a363	ported	shared/src/filesystemhelper.cpp:TFileSystemHelper::readImage
 shared::TFileSystemHelper::v2	8fe0ed3781988b54	tested	shared/src/filesystemhelper.cpp:TFileSystemHelper::openReadOnlyMemoryBlob	test=tests/client/sharedio_test.cpp
 shared::TFileSystemHelper::v20	5d8caa0bd1eab72b	ported	shared/src/filesystemhelper.cpp:TFileSystemHelper::writeImage
@@ -183,11 +183,11 @@ shared::TRPCServiceServer::~TRPCServiceServer	9c9e36e15eca41fe	skip	generated: c
 shared::TRandomNumberGenerator::v0	872d4faac408f6d5	skip	generated: compiler-generated destructor
 shared::TRandomNumberGenerator::v1	e9caf669ab302182	skip	generated: compiler-generated destructor
 shared::TRandomNumberGenerator::v2	02eaeea4e8207ae8	tested	shared/src/randomnumbergenerator.cpp:TRandomNumberGenerator::getRandomNumber	test=tests/client/sharedio_test.cpp
-shared::TRandomNumberGenerator::v3	61f54ee7b563b795	tested	shared/src/randomnumbergenerator.cpp:TRandomNumberGenerator::getRandomInt	test=tests/client/sharedio_test.cpp
-shared::TRandomNumberGenerator::v4	74b41c536ffff1af	tested	shared/src/randomnumbergenerator.cpp:TRandomNumberGenerator::getRandomUnsignedLong	test=tests/client/sharedio_test.cpp
-shared::TRandomNumberGenerator::v5	61d512651431d03c	tested	shared/src/randomnumbergenerator.cpp:TRandomNumberGenerator::getRandomFloat	test=tests/client/sharedio_test.cpp
-shared::TRandomNumberGenerator::v6	7ed2dcf1ee4a79f1	tested	shared/src/randomnumbergenerator.cpp:TRandomNumberGenerator::getRandomLongLong	test=tests/client/sharedio_test.cpp
-shared::TRandomNumberGenerator::v7	7ed2dcf1ee4a79f1	tested	shared/src/randomnumbergenerator.cpp:TRandomNumberGenerator::getRandomLong	test=tests/client/sharedio_test.cpp
+shared::TRandomNumberGenerator::v3	060d74b44017124b	tested	shared/src/randomnumbergenerator.cpp:TRandomNumberGenerator::getRandomInt	test=tests/client/sharedio_test.cpp
+shared::TRandomNumberGenerator::v4	e8f16a7ebb4ea4a1	tested	shared/src/randomnumbergenerator.cpp:TRandomNumberGenerator::getRandomUnsignedLong	test=tests/client/sharedio_test.cpp
+shared::TRandomNumberGenerator::v5	fc3df1b21b9f80b0	tested	shared/src/randomnumbergenerator.cpp:TRandomNumberGenerator::getRandomFloat	test=tests/client/sharedio_test.cpp
+shared::TRandomNumberGenerator::v6	1380552e4e48faa2	tested	shared/src/randomnumbergenerator.cpp:TRandomNumberGenerator::getRandomLongLong	test=tests/client/sharedio_test.cpp
+shared::TRandomNumberGenerator::v7	1380552e4e48faa2	tested	shared/src/randomnumbergenerator.cpp:TRandomNumberGenerator::getRandomLong	test=tests/client/sharedio_test.cpp
 shared::TReadOnlyMemoryBlob::v0	097457dc45e86dd8	skip	generated: compiler-generated destructor (QString path, QByteArray data)
 shared::TReadOnlyMemoryBlob::v1	79674512666b34e2	skip	generated: compiler-generated destructor (QString path, QByteArray data)
 shared::TReadOnlyMemoryBlob::v2	fbb7941ae6b564d1	tested	shared/src/readonlymemoryblob.cpp:TReadOnlyMemoryBlob::getData	test=tests/client/sharedio_test.cpp
@@ -914,7 +914,7 @@ sub_a858118f4c4a	a858118f4c4af28d	skip	library: r-lyeh bundle: unpack/is_packed/
 sub_a860552ff931	a860552ff93152e8	skip	library: std::lower_bound over TFileInPackage by localfile
 sub_a87f47464ecb	a87f47464ecb07fa	tested	shared/src/paginationproxymodel.cpp:TPaginationProxyModel::onRowsRemoved	test=tests/client/sharednet_test.cpp
 sub_a887bdce82ce	a887bdce82ce4455	skip	dead: no call site in the decompiled corpus and no pointer to its address in index/fixups.txt
-sub_a89d061d0d73	a89d061d0d734db7	ported	shared/src/downloadpool.cpp:TDownloadPool::startDownload
+sub_a89d061d0d73	412f1151aef389cd	ported	shared/src/downloadpool.cpp:TDownloadPool::startDownload
 sub_a8bdcc53857d	a8bdcc53857d58e2	skip	library: r-lyeh bundle codecs: miniz tinfl, LZIP (lzlib), LZMA SDK LzmaDec, ZPAQ (libzpaq + JIT), CSC, Crush decoders and their allocators
 sub_a91de195e07b	a91de195e07b190c	tested	shared/src/jsonvalidator.cpp:TJsonValueValidator::isString	test=tests/client/jsonvalidator_test.cpp
 sub_a9a792699e46	a9a792699e4623f3	tested	shared/src/localfileinfo.cpp:TLocalFileInfo::TLocalFileInfo	test=tests/client/sharedio_test.cpp
@@ -1106,7 +1106,7 @@ sub_d1d2fbb2a3a3	d1d2fbb2a3a3ef1d	skip	dead: unreferenced: no call in the decomp
 sub_d2c0b262bc22	d2c0b262bc2255ed	ported	systemsurvey/systemsurveytojsonconverter.cpp:TSystemSurveyToJsonConverter::gpusToJson
 sub_d3f8843375ce	d3f8843375cec425	skip	dead: unreferenced time/number formatting helpers: no call in the decompiled corpus outside this set, no pointer fixup (index/fixups.txt)
 sub_d42f7abfd6ef	d42f7abfd6ef8339	ported	shared/src/crashhandler.cpp:TCrashHandler::setPassExceptionOn
-sub_d440ed7fe720	d440ed7fe72080fb	ported	shared/src/randomhints.cpp:parseHints
+sub_d440ed7fe720	9bb91bf7e58f58c7	ported	shared/src/randomhints.cpp:parseHints
 sub_d52448b6c3e0	d52448b6c3e03512	skip	library: libc++ std::sort (introsort/heap/insertion) instantiation over TFileInPackage
 sub_d5271152b195	d5271152b195ca48	skip	library: r-lyeh bundle: unpack/is_packed/vlebit and the codec dispatch (RAW, miniz, LZIP, LZMA SDK, ZPAQ, CSC, Crush) plus std::string internals; replaced by shared/src/bundle.cpp
 sub_d52c0f437e50	d52c0f437e50d6f8	skip	library: QFuture / QFutureWatcher template
@@ -1120,7 +1120,7 @@ sub_d7863b1d5d9b	d7863b1d5d9ba53d	ported	systemsurvey/systemsurveyasjsondocument
 sub_d7863b1d5d9b#2	d7863b1d5d9ba53d	ported	systemsurvey/systemsurveyasjsondocumentcreator.cpp:TSystemSurveyAsJsonDocumentCreator::TSystemSurveyAsJsonDocumentCreator
 sub_d7a0edf4f0fb	d7a0edf4f0fb72e1	tested	shared/src/crashreportsender.cpp:TCrashReportSender::send	test=tests/client/sharednet_test.cpp
 sub_d7a7a0f965b9#2	d7a7a0f965b9294c	skip	generated: shared_ptr release / Qt slot object
-sub_d82acfd0735a	d82acfd0735aa306	ported	shared/src/rpcserviceconnection.cpp:TRPCServiceConnection::onDataReady
+sub_d82acfd0735a	68291a8d89f1e711	ported	shared/src/rpcserviceconnection.cpp:TRPCServiceConnection::onDataReady
 sub_d86bbada087a	d86bbada087a10aa	tested	shared/src/coordinate.h:TCoordinate::operator<	test=tests/client/coordinate_test.cpp
 sub_d8754dab1f8a	d8754dab1f8a514f	skip	library: QList<QNetworkInterface> / QList<QHostAddress> template code
 sub_d8754dab1f8a#2	d8754dab1f8a514f	skip	library: QList<QNetworkInterface> / QList<QHostAddress> template code
@@ -1207,7 +1207,7 @@ sub_ef1591d52e61	ef1591d52e614f57	ported	launcherselfupdater.cpp:TLauncherSelfUp
 sub_efdc25ad1a06	efdc25ad1a06291a	ported	systemsurvey/systemsurveytojsonconverter.cpp:TSystemSurveyToJsonConverter::openGLToJson
 sub_efe4deb86027	efe4deb860278073	tested	shared/src/crashhandler.cpp:TCrashHandler::initialize	test=tests/client/sharednet_test.cpp
 sub_f0aebbe73ffa	f0aebbe73ffae967	skip	library: r-lyeh bundle codecs: miniz tinfl, LZIP (lzlib), LZMA SDK LzmaDec, ZPAQ (libzpaq + JIT), CSC, Crush decoders and their allocators
-sub_f221f6c4a758	f221f6c4a7580589	ported	shared/src/launcherutils.cpp:TLauncherUtils::hasLocalIPv4
+sub_f221f6c4a758	cc48f2b891f446d9	ported	shared/src/launcherutils.cpp:TLauncherUtils::hasLocalIPv4
 sub_f2302aedfcc3	f2302aedfcc37819	tested	package.cpp:resolveConfigurationUrl	test=tests/launcher/package_test.cpp
 sub_f23eb3024ce5	f23eb3024ce596b3	skip	generated: moc signal bodies paginationDataChanged / sourceModelChanged
 sub_f24c68f08e00	f24c68f08e00c152	inlined	launcherconfigurationhandler.cpp:TLauncherConfigurationHandler::downloadPackageConfigurations

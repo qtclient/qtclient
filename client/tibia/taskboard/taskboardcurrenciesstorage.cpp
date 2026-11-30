@@ -30,12 +30,12 @@ void TTaskboardCurrenciesStorage::setSoulSealsAmount(const int value)
     Q_EMIT soulSealsAmountChanged();
 }
 
-void TTaskboardCurrenciesStorage::setBountyTaskRerollTokens(const int value)
+void TTaskboardCurrenciesStorage::setEliteBountyPoints(const int value)
 {
-    if (m_bountyTaskRerollTokens == value)
+    if (m_eliteBountyPoints == value)
         return;
-    m_bountyTaskRerollTokens = value;
-    Q_EMIT bountyTaskRerollTokensChanged();
+    m_eliteBountyPoints = value;
+    Q_EMIT eliteBountyPointsChanged();
 }
 
 }

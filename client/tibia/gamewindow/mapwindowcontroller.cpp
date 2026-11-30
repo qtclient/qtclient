@@ -31,6 +31,7 @@
 #include <QQuickWindow>
 #include <QTouchEvent>
 #include <cmath>
+#include <optional>
 #include "protocol/clientmessages.h"
 #include <utility>
 
@@ -561,16 +562,31 @@ void TMapWindowController::handleGameAction(const input::IGameActionPtr& pGameAc
     }
 }
 
-QPointF TMapWindowController::mouseCursorPosition(bool& onMap) const
+std::optional<QPointF> TMapWindowController::mouseCursorPosition() const
 {
     // Off the map, or under a dialog, nothing is at the mouse cursor.
-    onMap = false;
     TDialogStackController* dialogs = TDialogStackController::instance();
-    if (!m_provider || !m_viewport || !m_mapWindow || !m_mapWindow->window() || (dialogs && !dialogs->isEmpty()))
-        return {};
+    if (!m_mapWindow || !m_mapWindow->window() || (dialogs && !dialogs->isEmpty()))
+        return std::nullopt;
     const QPointF point = m_mapWindow->mapFromScene(m_mapWindow->window()->mapFromGlobal(QCursor::pos()).toPointF());
-    onMap = m_mapWindow->contains(point);
+    if (!m_mapWindow->contains(point))
+        return std::nullopt;
     return point;
+}
+
+std::optional<Position> TMapWindowController::mouseCursorCoordinate() const
+{
+    const auto* session = dynamic_cast<const game::TGameSessionBase*>(m_gameSession.get());
+    if (!session || !m_provider)
+        return std::nullopt;
+    const std::optional<QPointF> point = mouseCursorPosition();
+    if (!point)
+        return std::nullopt;
+    // The field under the mouse on the player's floor.
+    const Position player = session->localPlayerPosition();
+    if (!player.isValid())
+        return std::nullopt;
+    return worldmap::TWorldMapPicker::coordinateAt(*m_provider, toMapPixel(*point), player.z);
 }
 
 void TMapWindowController::handleGameActionAtMouseCursor(const std::shared_ptr<const input::TGameActionUseAtMouseCursor>& action)
@@ -581,9 +597,8 @@ void TMapWindowController::handleGameActionAtMouseCursor(const std::shared_ptr<c
     if (!cursor || cursor->topRegion() != TMouseCursorController::MapWindow)
         return;
     // Over the map the map window takes it, with or without a target there.
-    bool onMap = false;
-    const QPointF point = mouseCursorPosition(onMap);
-    const input::TTargetSelectedPtr target = onMap ? targetAt(point) : nullptr;
+    const std::optional<QPointF> point = mouseCursorPosition();
+    const input::TTargetSelectedPtr target = point && m_gameSession ? targetAt(*point) : nullptr;
     if (!target) {
         action->setHandled();
         return;
@@ -602,18 +617,14 @@ void TMapWindowController::handleGameActionCastSpellAtMouseCursor(const input::T
     TMouseCursorController* cursor = TMouseCursorController::instance();
     if (!cursor || cursor->topRegion() != TMouseCursorController::MapWindow)
         return;
-    bool onMap = false;
-    const QPointF point = mouseCursorPosition(onMap);
-    if (!onMap)
+    const std::optional<Position> coordinate = mouseCursorCoordinate();
+    if (!coordinate)
         return;
     // The spell's talk aimed (2) at the field under the mouse.
-    const worldmap::TWorldMapPick pick = worldmap::TWorldMapPicker::pick(*m_provider, *m_viewport, toMapPixel(point));
-    if (!pick.isValid() || action.words().isEmpty())
-        return;
     auto* session = dynamic_cast<game::TGameSessionBase*>(m_gameSession.get());
     if (!session)
         return;
-    session->setNextTalkAim(pick.position);
+    session->setNextTalkAim(*coordinate);
     session->setNextTalkAimMode(2);
     tibia::protocol::gameclient::sendTalk(static_cast<uint32_t>(action.talkMode()), 0, "", action.words().toStdString());
 }

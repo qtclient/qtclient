@@ -59,7 +59,7 @@ struct TAppearanceTypeEntry
 };
 
 /// Object types with their counts (CIP: TAppearanceTypeListModel, data
-/// with roles 0x101..0x116, roleNames).
+/// with roles 0x101..0x118, roleNames).
 class TAppearanceTypeListModel final : public shared::TSortedVectorListModel<cip::tibia::gamewindow::TAppearanceTypeListModel>
 {
     Q_OBJECT
@@ -87,6 +87,8 @@ public:
         ProficiencyXP,
         ProficiencyLevel,
         HasProficiencyMastery,
+        IsDeliveryTaskItem,
+        IsImbuementIngredient,
     };
 
     using CountProvider = std::function<int(uint16_t typeId, uint8_t tier)>;
@@ -224,7 +226,16 @@ public:
     /// CIP .
     static bool isHandWeaponCategory(int category);
 
-    /// The orders of the list (CIP +0x1ac); anything else sorts like
+    /// A flag filter (CIP: qmlcomponents::EFlagFilter): rows with the flag
+    /// pass regardless, only rows with a shown flag pass, or rows with the
+    /// flag are hidden.
+    enum EFlagFilter {
+        Ignore = 0,
+        Show = 1,
+        Hide = 2,
+    };
+
+    /// The orders of the list (CIP +0x1b4); anything else sorts like
     /// NameAscending.
     enum ESortMode {
         NameAscending = 1,
@@ -265,7 +276,7 @@ public:
     bool onlyOneHandWeapons() const override { return m_filter.onlyOneHandWeapons; }
     bool onlyTwoHandWeapons() const override { return m_filter.onlyTwoHandWeapons; }
 
-    /// Clears category, type set, name, buttons and type.
+    /// Clears category, type set, name, buttons, type and the flag filters.
     void resetFilters();
     /// The category (or -1) with the buttons; the other filters are reset
     /// when anything changes.
@@ -285,6 +296,10 @@ public:
     void setTypeId(uint16_t typeId);
     void setTypeIds(const std::set<int>& typeIds);
     void setShowLockerOnly(bool showLockerOnly);
+    /// The EFlagFilter of the delivery task items.
+    void setDeliveryTaskItemFilter(int filter);
+    /// The EFlagFilter of the imbuement ingredients.
+    void setImbuementIngredientFilter(int filter);
     /// Rows pass without any filter set (otherwise the list is empty then).
     void setAcceptWithoutFilter(bool accept);
     void setSortMode(int sortMode);
@@ -301,6 +316,8 @@ public:
     uint16_t typeId() const { return m_typeId; }
     const TAppearanceTypeFilter& filter() const { return m_filter; }
     bool showLockerOnly() const { return m_showLockerOnly; }
+    int deliveryTaskItemFilter() const { return m_deliveryTaskItemFilter; }
+    int imbuementIngredientFilter() const { return m_imbuementIngredientFilter; }
 
     /// The row of the type and tier, or -1.
     int rowOf(uint16_t typeId, uint8_t tier) const;
@@ -326,6 +343,8 @@ private:
     TAppearanceTypeFilter m_filter;
     bool m_acceptWithoutFilter = false;
     bool m_showLockerOnly = false;
+    int m_deliveryTaskItemFilter = Ignore;
+    int m_imbuementIngredientFilter = Ignore;
     int m_sortMode = NameAscending;
 };
 

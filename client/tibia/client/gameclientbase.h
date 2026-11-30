@@ -112,7 +112,7 @@ public:
     virtual void initialize();
 
     /// The client version the assets and the login are made for.
-    static constexpr int ClientVersion = 1533;
+    static constexpr int ClientVersion = 1540;
     /// CIP: the window the client is shown in. With a window the sprite
     /// texture provider manager is made, the client's parts connect to the
     /// game action router and `mainWindowInitialized` follows.

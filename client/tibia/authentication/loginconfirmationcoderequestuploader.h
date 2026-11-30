@@ -24,6 +24,7 @@ public:
         ErrorTooManyLoginConfirmationCodeRequests = 13,
         ErrorAlreadyRequestedLoginConfirmationCodeRecently = 14,
         ErrorInvalidLoginConfirmationToken = 15,
+        ErrorSmsServiceDisabled = 17,
     };
 
     TLoginConfirmationCodeRequestUploader(const QUrl& Url, std::shared_ptr<shared::TJsonDocumentHttpPostSender> Sender);
@@ -43,6 +44,7 @@ Q_SIGNALS:
     void alreadyRequestedLoginConfirmationCodeRecently();
     void invalidLoginConfirmationToken();
     void loginConfirmationCodeRequestSuccessful(bool Value);
+    void smsServiceDisabled();
 
 public Q_SLOTS:
     void onFinished(bool UploadSuccessful, QJsonDocument ReplyFromServerJD);

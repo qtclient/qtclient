@@ -1627,7 +1627,7 @@ Item {
 
         footer: Item {
           height: TibiaStyle.containerSlotsMargin
-        } //header: Item
+        } //footer: Item
 
         model: itemSummary
 

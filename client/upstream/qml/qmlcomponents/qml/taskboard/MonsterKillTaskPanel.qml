@@ -44,6 +44,7 @@ TibiaFrame2PixelUpFilledWithCaption {
         captionText: model.caption 
         currentKillAmount: model.currentKillAmount
         requiredAmount: model.requiredAmount
+        isBestiaryCompleted: model.isBestiaryCompleted
       }
     }
 

@@ -121,7 +121,6 @@ ComboBox {
       anchors.fill: parent
       text: root.itemTooltipText(itemDelegate.index)
       enabled: text !== ""
-      showAbovePopups: true
     }
   } //delegate
 

@@ -54,7 +54,8 @@ TibiaDialog {
   
     
     TibiaText {
-      text: qsTrId("taskboard_shop_purchase_confirmation").arg(rewardName).arg(rewardCost)
+      text: (controller.paidWithEliteBountyPoints ? qsTrId("taskboard_shop_purchase_confirmation_elite_bounty_points")
+                                                  : qsTrId("taskboard_shop_purchase_confirmation")).arg(rewardName).arg(rewardCost)
       Layout.fillWidth: true
       Layout.alignment: Qt.AlignHCenter
       wrapMode: Text.Wrap
