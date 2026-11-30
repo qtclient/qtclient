@@ -7,17 +7,17 @@ namespace tibia {
   namespace qmlcomponents {
     class TCachedOutlineTextQuickItem {
     public:
-      // b1/c0f6322bdd0601fc @ 0x1010d6340
+      // b1/571fb084b113aa01 @ 0x1010f9fa0
       void componentComplete();
-      // b1/a19be90977b27574 @ 0x1010d65f0
+      // b1/90a044337990c38b @ 0x1010fa250
       void updatePaintNode();
-      // b1/9502c0382021c54b @ 0x1010d5ac0
+      // b1/63427396572d3132 @ 0x1010f9720
       void updatePolish();
-      // b1/9e3279316d7c6ea4 @ 0x1010d5a60
+      // b1/9e3279316d7c6ea4 @ 0x1010f96c0
       void v0_10();
-      // b1/0cdfd2965803325a @ 0x1010d5a90
+      // b1/e465a893ee89f448 @ 0x1010f96f0
       void v1_10();
-      // b1/f69c97e94e8ab8f8 @ 0x1010d6540
+      // b1/f69c97e94e8ab8f8 @ 0x1010fa1a0
       void v3_10();
     };
   } // namespace qmlcomponents

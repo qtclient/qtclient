@@ -660,11 +660,12 @@ bool readCharacterGeneralStats(ClassicReader& r, ProtocolCharacterInfoGeneralSta
         entry->set_element(element);
         entry->set_value(value);
     }
-    uint16_t first = 0, second = 0;
-    if (!r.u16(first) || !r.u16(second))
+    uint16_t first = 0, second = 0, rewardMonthBonus = 0;
+    if (!r.u16(first) || !r.u16(second) || !r.u16(rewardMonthBonus))
         return false;
     g->set_trailing_first(first);
     g->set_trailing_second(second);
+    g->set_reward_month_xp_bonus(rewardMonthBonus);
     return true;
 }
 
@@ -673,7 +674,7 @@ bool readCharacterOffenceStats(ClassicReader& r, ProtocolCharacterInfoOffenceSta
     double cleave = 0;
     if (!readDoubles(r, o->mutable_crit_chance(), 7) || !readDoubles(r, o->mutable_crit_damage(), 6)
         || !readDoubles(r, o->mutable_life_leech(), 5) || !readDoubles(r, o->mutable_mana_leech(), 5)
-        || !readDoubles(r, o->mutable_onslaught(), 4) || !r.readDouble(cleave)
+        || !readDoubles(r, o->mutable_onslaught(), 5) || !r.readDouble(cleave)
         || !readU16Values(r, o->mutable_perfect_shot(), 7) || !readU16Values(r, o->mutable_flat_damage(), 3))
         return false;
     o->set_cleave(cleave);
@@ -737,7 +738,7 @@ bool readCharacterDefenceStats(ClassicReader& r, ProtocolCharacterInfoDefenceSta
     double shieldPercent = 0;
     uint8_t skillType = 0, count = 0;
     int16_t shielding = 0;
-    if (!readDoubles(r, d->mutable_dodge(), 5) || !r.u32(shield) || !r.u16(shieldFlat) || !r.readDouble(shieldPercent)
+    if (!readDoubles(r, d->mutable_dodge(), 6) || !r.u32(shield) || !r.u16(shieldFlat) || !r.readDouble(shieldPercent)
         || !r.u16(reflect) || !r.u16(armor) || !r.u16(mantra) || !r.u16(defence) || !r.u16(equipment) || !r.u8(skillType)
         || !r.s16(shielding) || !r.u16(wheel) || !readDoubles(r, d->mutable_mitigation(), 5) || !r.u8(count))
         return false;
@@ -768,8 +769,8 @@ bool readCharacterDefenceStats(ClassicReader& r, ProtocolCharacterInfoDefenceSta
 bool readCharacterMiscStats(ClassicReader& r, ProtocolCharacterInfoMiscStats* m)
 {
     uint8_t blessings = 0, total = 0;
-    if (!readDoubles(r, m->mutable_momentum(), 5) || !readDoubles(r, m->mutable_dodge(), 4)
-        || !readDoubles(r, m->mutable_damage_reflection(), 3) || !r.u8(blessings) || !r.u8(total))
+    if (!readDoubles(r, m->mutable_momentum(), 6) || !readDoubles(r, m->mutable_dodge(), 5)
+        || !readDoubles(r, m->mutable_damage_reflection(), 4) || !r.u8(blessings) || !r.u8(total))
         return false;
     m->set_blessings(blessings);
     m->set_total_blessings(total);
@@ -987,17 +988,14 @@ bool readDailyRewardContent(ClassicReader& r, ProtocolDailyRewardContent* c)
             break;
         }
         case 2:
-        case 4:
-        case 5: {
+        case 4: {
             uint8_t value = 0;
             if (!r.u8(value))
                 return false;
             if (kind == 2)
                 c->set_prey_wildcards(c->prey_wildcards() + value);
-            else if (kind == 4)
-                c->set_cosmetic_tokens(c->cosmetic_tokens() + value);
             else
-                c->set_bounty_reroll_tokens(c->bounty_reroll_tokens() + value);
+                c->set_cosmetic_tokens(c->cosmetic_tokens() + value);
             break;
         }
         case 3: {
@@ -1024,11 +1022,12 @@ bool readTaskboardBounty(ClassicReader& r, ProtocolTaskboardBounty* b)
     for (uint8_t i = 0; i < count; ++i) {
         ProtocolBountyTask* task = b->add_tasks();
         uint8_t index = 0, claim = 0, grade = 0;
-        uint16_t race = 0, required = 0, points = 0, current = 0, dust = 0;
+        uint16_t race = 0, required = 0, points = 0, current = 0, dust = 0, elitePoints = 0;
         uint32_t xp = 0, eliteXp = 0;
-        bool elite = false;
+        bool elite = false, escalated = false, bestiaryCompleted = false;
         if (!r.u8(index) || !r.u16(race) || !r.u16(required) || !r.u32(xp) || !r.u32(eliteXp) || !r.u16(points) || !r.u16(current)
-            || !r.u8(claim) || !r.u8(grade) || !readBool(r, elite) || !r.u16(dust))
+            || !r.u8(claim) || !r.u8(grade) || !readBool(r, elite) || !r.u16(dust) || !readBool(r, escalated)
+            || !readBool(r, bestiaryCompleted) || !r.u16(elitePoints))
             return false;
         task->set_task_index(index);
         task->set_race_id(race);
@@ -1041,11 +1040,16 @@ bool readTaskboardBounty(ClassicReader& r, ProtocolTaskboardBounty* b)
         task->set_grade(grade);
         task->set_elite(elite);
         task->set_reward_dust(dust);
+        task->set_escalated(escalated);
+        task->set_bestiary_completed(bestiaryCompleted);
+        task->set_reward_elite_bounty_points(elitePoints);
     }
-    uint8_t difficulty = 0;
+    uint8_t rerollTokenAmount = 0, rerollTokenClaimState = 0, difficulty = 0;
     bool elite = false;
-    if (!r.u8(difficulty) || !readBool(r, elite))
+    if (!r.u8(rerollTokenAmount) || !r.u8(rerollTokenClaimState) || !r.u8(difficulty) || !readBool(r, elite))
         return false;
+    b->set_reroll_token_amount(rerollTokenAmount);
+    b->set_reroll_token_claim_state(rerollTokenClaimState);
     b->set_difficulty(difficulty);
     b->set_elite_enabled(elite);
     for (int i = 0; i < 4; ++i) {
@@ -1071,6 +1075,10 @@ bool readTaskboardBounty(ClassicReader& r, ProtocolTaskboardBounty* b)
         slot->set_preferred_race_id(preferred);
         slot->set_avoided_race_id(avoided);
     }
+    uint8_t rerollTokenLimit = 0;
+    if (!r.u8(rerollTokenLimit))
+        return false;
+    b->set_reroll_token_limit(rerollTokenLimit);
     return true;
 }
 
@@ -1085,11 +1093,13 @@ bool readTaskboardWeekly(ClassicReader& r, ProtocolTaskboardWeekly* w)
     for (uint8_t i = 0; i < kills; ++i) {
         ProtocolWeeklyKillTask* task = w->add_kill_tasks();
         uint16_t race = 0, taskTotal = 0, taskCurrent = 0;
-        if (!r.u16(race) || !r.u16(taskTotal) || !r.u16(taskCurrent))
+        bool bestiaryCompleted = false;
+        if (!r.u16(race) || !r.u16(taskTotal) || !r.u16(taskCurrent) || !readBool(r, bestiaryCompleted))
             return false;
         task->set_race_id(race);
         task->set_total(taskTotal);
         task->set_current(taskCurrent);
+        task->set_bestiary_completed(bestiaryCompleted);
     }
     uint8_t deliveries = 0;
     if (!r.u8(deliveries))
@@ -1138,27 +1148,29 @@ bool readTaskboardOffers(ClassicReader& r, List* out)
         if (!r.u8(type))
             return false;
         offer->set_offer_type(type);
-        if (type == 4) { // bonus promotion
-            uint16_t purchased = 0;
-            if (!r.u16(purchased))
-                return false;
-            offer->set_purchased(purchased);
-        } else {
+        // The promotion points, the weekly tasks talisman and the reroll token
+        // limit (4-7) have no name, description or appearance.
+        if ((type & ~3u) != 4) {
             uint32_t id = 0;
             if (!r.string(*offer->mutable_name()) || !r.string(*offer->mutable_description()) || !r.u32(id))
                 return false;
             offer->set_appearance_id(id);
-            if (type == 2) { // outfit
-                uint8_t addons = 0;
-                if (!r.u8(addons))
-                    return false;
-                offer->set_addons(addons);
-            } else if (type == 3) { // two objects
-                uint32_t second = 0;
-                if (!r.u32(second))
-                    return false;
-                offer->set_second_object_id(second);
-            }
+        }
+        if (type == 4 || type == 5) { // bonus promotion, elite bonus promotion
+            uint16_t purchased = 0;
+            if (!r.u16(purchased))
+                return false;
+            offer->set_purchased(purchased);
+        } else if (type == 2) { // outfit
+            uint8_t addons = 0;
+            if (!r.u8(addons))
+                return false;
+            offer->set_addons(addons);
+        } else if (type == 3) { // two objects
+            uint32_t second = 0;
+            if (!r.u32(second))
+                return false;
+            offer->set_second_object_id(second);
         }
         uint32_t price = 0;
         uint8_t status = 0;
@@ -1401,6 +1413,7 @@ bool isFeatureMessage(const int opcode)
     case 116: // FriendSystemData
     case 99: // ClientCheck
     case 216: // MonsterCyclopediaBonusEffects
+    case 90: // RewardMonthDialog
     case 91: // Taskboard
     case 186: // SoulSealsDialog
     case 228: // DailyRewardBasic
@@ -3076,6 +3089,46 @@ size_t fillFeatureMessage(GameserverMessage& msg, const int opcode, ClassicReade
             return 0;
         return r.i;
     }
+    case 90: {
+        auto* m = msg.MutableExtension(GameserverMessageRewardMonthDialog::gameserver_message_reward_month_dialog);
+        uint8_t showHint = 0, experience = 0, preyWildcardLimit = 0, days = 0;
+        if (!r.u8(showHint) || !r.u8(experience) || !r.u8(preyWildcardLimit) || !r.u8(days))
+            return 0;
+        m->set_show_hint(showHint != 0);
+        m->set_experience(experience);
+        m->set_prey_wildcard_limit(preyWildcardLimit);
+        for (uint8_t i = 0; i < days; ++i) {
+            RewardMonthDay* day = m->add_days();
+            uint8_t rewards = 0;
+            if (!r.u8(rewards))
+                return 0;
+            for (uint8_t k = 0; k < rewards; ++k) {
+                RewardMonthSingleReward* reward = day->add_rewards();
+                uint32_t value = 0;
+                uint8_t unit = 0, type = 0;
+                if (!r.u32(value) || !r.u8(unit) || !r.string(*reward->mutable_name()) || !r.u8(type))
+                    return 0;
+                reward->set_value(static_cast<int32_t>(value));
+                // The unit is one character ('%' or 'x').
+                reward->set_unit(std::string(1, static_cast<char>(unit)));
+                reward->set_reward_type(type);
+            }
+            uint8_t claimType = 0, replacesActiveBonus = 0, currentDay = 0;
+            bool hasClaimEnd = false;
+            if (!r.u8(claimType) || !r.u8(replacesActiveBonus) || !r.u8(currentDay) || !readBool(r, hasClaimEnd))
+                return 0;
+            day->set_claim_type(claimType);
+            day->set_replaces_active_bonus(replacesActiveBonus == 1);
+            day->set_current_day(currentDay != 0);
+            if (hasClaimEnd) {
+                uint32_t seconds = 0;
+                if (!r.u32(seconds))
+                    return 0;
+                day->set_claim_end_seconds(seconds);
+            }
+        }
+        return r.i;
+    }
     case 91: {
         auto* m = msg.MutableExtension(GameserverMessageTaskboard::gameserver_message_taskboard);
         uint8_t type = 0;
@@ -3086,7 +3139,9 @@ size_t fillFeatureMessage(GameserverMessage& msg, const int opcode, ClassicReade
             return readTaskboardOffers(r, m->mutable_offers()) ? r.i : 0;
         if (type == 1)
             return readTaskboardWeekly(r, m->mutable_weekly()) ? r.i : 0;
-        return readTaskboardBounty(r, m->mutable_bounty()) ? r.i : 0;
+        if (type == 0)
+            return readTaskboardBounty(r, m->mutable_bounty()) ? r.i : 0;
+        return r.i;
     }
     case 186: {
         auto* m = msg.MutableExtension(GameserverMessageSoulSealsDialog::gameserver_message_soul_seals_dialog);

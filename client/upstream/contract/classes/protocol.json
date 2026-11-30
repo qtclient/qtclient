@@ -430,6 +430,9 @@
    "receivedRestingAreaStateMessage": [
     "void receivedRestingAreaStateMessage(tibia::protobuf::protocol::GameserverMessageRestingAreaState RestingAreaStateMessage)"
    ],
+   "receivedRewardMonthDialogMessage": [
+    "void receivedRewardMonthDialogMessage(tibia::protobuf::protocol::GameserverMessageRewardMonthDialog Message)"
+   ],
    "receivedRightColumnMessage": [
     "void receivedRightColumnMessage(tibia::protobuf::protocol::GameserverMessageRightColumn RightColumnMessage)"
    ],
@@ -956,6 +959,9 @@
    ],
    "sendRevokeInvitation": [
     "void sendRevokeInvitation(tibia::protobuf::protocol::GameclientMessageRevokeInvitation RevokeInvitationMessage)"
+   ],
+   "sendRewardMonthClaim": [
+    "void sendRewardMonthClaim(tibia::protobuf::protocol::GameclientMessageRewardMonthClaim Message)"
    ],
    "sendRotateEast": [
     "void sendRotateEast(tibia::protobuf::protocol::GameclientMessageRotateEast RotateEastMessage)"

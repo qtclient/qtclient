@@ -2918,6 +2918,9 @@
    "formatSecondsToShortHoursMinutesSecondsTimeString": [
     "QString formatSecondsToShortHoursMinutesSecondsTimeString(qlonglong Seconds)"
    ],
+   "formatSecondsToShortHoursMinutesTimeString": [
+    "QString formatSecondsToShortHoursMinutesTimeString(qlonglong Seconds)"
+   ],
    "formatSecondsToUltraShortDaysOrHoursOrMinsOrSecondsTimeString": [
     "QString formatSecondsToUltraShortDaysOrHoursOrMinsOrSecondsTimeString(qlonglong Seconds)"
    ],
@@ -3644,6 +3647,11 @@
     "Running": 2,
     "_EDailyRewardStreakState_AfterLast": 5
    },
+   "EFlagFilter": {
+    "Hide": 2,
+    "Ignore": 0,
+    "Show": 1
+   },
    "EFragmentWorkshopFilter": {
     "All": 0,
     "BasicMods": 1,
@@ -3784,6 +3792,12 @@
     "UNLOCK_OPTION_NONE": 2,
     "UNLOCK_OPTION_PREMIUM_OR_STORE": 0,
     "UNLOCK_OPTION_STORE": 1
+   },
+   "ERewardMonthClaimType": {
+    "AlreadyClaimed": 0,
+    "Claimable": 2,
+    "ClaimableInFuture": 3,
+    "NotClaimedNotClaimable": 1
    },
    "ESkillGridTile": {
     "QBL0": 20,

@@ -26,7 +26,12 @@ TibiaFrame2PixelUpFilledWithCaption {
 
   required property bool canRerollTasks
   required property var rerollTasksAction
-  required property bool limitOfRerollTokensReached
+
+  required property bool canClaimRerollToken
+  required property var claimRerollTokenAction
+  required property var noClaimRerollTokenReason
+  
+  required property bool limitOfRerollsReached
 
   
   caption: qsTrId("taskboard_setup_and_reroll")
@@ -45,6 +50,34 @@ TibiaFrame2PixelUpFilledWithCaption {
       Layout.leftMargin: TibiaStyle.marginWide
       Layout.rightMargin: TibiaStyle.marginUnrelated
       text: qsTrId("taskboard_task_difficulty_tooltip")
+    }
+
+    TibiaVerticalSeparator {
+      Layout.margins: TibiaStyle.marginUnrelated
+      Layout.preferredHeight: 20
+    }
+
+    Image {
+      source: "/images/taskboard/icon-difficulty.png"
+      opacity: eliteCheckbox.checked ? 1.0 : 0.4
+      Layout.leftMargin: TibiaStyle.marginUnrelated
+      Layout.alignment: Qt.AlignVCenter
+
+      Tooltip {
+        anchors.fill: parent
+        text: qsTrId("taskboard_elite_tooltip")
+        maxWidth: TibiaStyle.tooltipRestrictedWidth
+      } //Tooltip
+    }
+
+    TibiaCheckBox {
+      id: eliteCheckbox
+      text: qsTrId("taskboard_elite_label")
+      tooltipText: qsTrId("taskboard_elite_tooltip")
+      Layout.alignment: Qt.AlignVCenter
+      Layout.rightMargin: TibiaStyle.marginUnrelated
+      shouldBeChecked: root.isElite
+      onCheckedChanged: root.setEliteAction(checked)
     }
 
     TibiaVerticalSeparator {
@@ -111,29 +144,6 @@ TibiaFrame2PixelUpFilledWithCaption {
       }
     }
 
-    Image {
-      source: "/images/taskboard/icon-difficulty.png"
-      opacity: eliteCheckbox.checked ? 1.0 : 0.4
-      Layout.leftMargin: TibiaStyle.marginUnrelated
-      Layout.alignment: Qt.AlignVCenter
-
-      Tooltip {
-        anchors.fill: parent
-        text: qsTrId("taskboard_elite_tooltip")
-        maxWidth: TibiaStyle.tooltipRestrictedWidth
-      } //Tooltip
-    }
-
-    TibiaCheckBox {
-      id: eliteCheckbox
-      text: qsTrId("taskboard_elite_label")
-      tooltipText: qsTrId("taskboard_elite_tooltip")
-      Layout.alignment: Qt.AlignVCenter
-      Layout.rightMargin: TibiaStyle.marginUnrelated
-      shouldBeChecked: root.isElite
-      onCheckedChanged: root.setEliteAction(checked)
-    }
-
     TibiaButton {
       text: qsTrId("taskboard_preferred_list")
       Layout.preferredWidth: TibiaStyle.buttonWidthWider
@@ -180,11 +190,29 @@ TibiaFrame2PixelUpFilledWithCaption {
 
     Image {
       source: "/images/icon-inline-warning.png"
-      visible: limitOfRerollTokensReached
+      visible: limitOfRerollsReached
       Tooltip {
         anchors.fill: parent
         text: qsTrId("no_claim_reroll_token_reason_tooltip_maximum_reached")
       }
     } // Image
+
+    TibiaButton {
+      id: claimRerollButton
+      text: qsTrId("taskboard_claim_rerolltoken")
+      Layout.preferredWidth: TibiaStyle.buttonWidthWider
+      Layout.margins: TibiaStyle.marginUnrelated
+      enabled: canClaimRerollToken
+      onClicked: claimRerollTokenAction()
+      Tooltip {
+        anchors.fill: parent
+        enabled: !claimRerollButton.enabled
+        text: noClaimRerollTokenReason
+      }
+    }
+
+    Item {
+      Layout.fillWidth : true
+    }
   }
 }

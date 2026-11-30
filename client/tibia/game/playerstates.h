@@ -14,7 +14,7 @@ namespace game {
 /// gathers it from TPlayerData and the player's creature).
 struct PlayerStatesInput
 {
-    /// EPlayerStateFlag bits 0..29.
+    /// EPlayerStateFlag bits 0..30.
     quint32 states = 0;
     /// Bakragore's taint, 0 none.
     quint8 rottenBlood = 0;

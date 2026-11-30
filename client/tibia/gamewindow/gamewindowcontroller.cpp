@@ -15,6 +15,7 @@
 #include "game/liveinformationrequestuploader.h"
 #include "game/showoffrequestuploader.h"
 #include "cyclopedia/cyclopediaciptypes.h"
+#include "gamewindow/markerevents.h"
 #include "gamewindow/mousecursorcontroller.h"
 #include "gamewindow/statusbarcontroller.h"
 #include "input/gameaction.h"
@@ -36,6 +37,7 @@
 
 #include <algorithm>
 #include <atomic>
+#include <map>
 #include <QDateTime>
 #include <QJsonArray>
 #include <QJsonObject>
@@ -451,8 +453,8 @@ void TGameWindowController::clearEventModels()
     const QList<QObject*> upcoming = m_eventsScheduleUpcoming;
     m_eventsScheduleCurrent.clear();
     m_eventsScheduleUpcoming.clear();
-    m_eventsScheduleCurrentSeasonalTooltip.clear();
-    m_eventsScheduleUpcomingSeasonalTooltip.clear();
+    m_eventsScheduleCurrentMarkerEvents.clear();
+    m_eventsScheduleUpcomingMarkerEvents.clear();
     Q_EMIT eventScheduleChanged();
     qDeleteAll(current);
     qDeleteAll(upcoming);
@@ -468,8 +470,10 @@ void TGameWindowController::onEventScheduleUpdated(const std::vector<news::TEven
     const QDate today = now.date();
     const bool afterServerSave = ServerSaveTime <= now.time();
     const QString format = QStringLiteral("<u>%1:</u><br>\n%2");
-    QString currentSeasonal;
-    QString upcomingSeasonal;
+    // Marker events (an event with a marker type) show as an icon per marker
+    // type instead of a calendar row; their tooltips are grouped by type.
+    std::map<int, QStringList> currentMarkerEvents;
+    std::map<int, QStringList> upcomingMarkerEvents;
     QString current;
     QString upcoming;
     const auto append = [&format](QString& tooltip, const news::TEventInformation& event) {
@@ -486,11 +490,11 @@ void TGameWindowController::onEventScheduleUpdated(const std::vector<news::TEven
         const bool started = event.startDate != today || afterServerSave;
         if ((today < event.startDate || !started) && (!nextStart.isValid() || nextStart == event.startDate)) {
             nextStart = event.startDate;
-            if (!event.isSeasonal) {
+            if (!event.markerType) {
                 append(upcoming, event);
                 m_eventsScheduleUpcoming.append(new news::TEventQMLEntry(event, false));
             } else {
-                append(upcomingSeasonal, event);
+                upcomingMarkerEvents[*event.markerType].append(format.arg(event.name).arg(event.description));
             }
         }
         const bool ended = event.endDate == today && afterServerSave;
@@ -499,11 +503,11 @@ void TGameWindowController::onEventScheduleUpdated(const std::vector<news::TEven
         for (QDate day = event.startDate; day <= event.endDate; day = day.addDays(1)) {
             if (day != today)
                 continue;
-            if (!event.isSeasonal) {
+            if (!event.markerType) {
                 append(current, event);
                 m_eventsScheduleCurrent.append(new news::TEventQMLEntry(event, false));
             } else {
-                append(currentSeasonal, event);
+                currentMarkerEvents[*event.markerType].append(format.arg(event.name).arg(event.description));
             }
         }
     }
@@ -514,8 +518,8 @@ void TGameWindowController::onEventScheduleUpdated(const std::vector<news::TEven
     };
     std::sort(m_eventsScheduleUpcoming.begin(), m_eventsScheduleUpcoming.end(), byPriority);
     std::sort(m_eventsScheduleCurrent.begin(), m_eventsScheduleCurrent.end(), byPriority);
-    m_eventsScheduleCurrentSeasonalTooltip = currentSeasonal;
-    m_eventsScheduleUpcomingSeasonalTooltip = upcomingSeasonal;
+    m_eventsScheduleCurrentMarkerEvents = buildMarkerEvents(currentMarkerEvents);
+    m_eventsScheduleUpcomingMarkerEvents = buildMarkerEvents(upcomingMarkerEvents);
     m_eventsScheduleCurrentTooltip = current;
     m_eventsScheduleUpcomingTooltip = upcoming;
     Q_EMIT eventScheduleChanged();

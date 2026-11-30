@@ -35,6 +35,9 @@ struct TBountyTask
     uint8_t grade = 0;
     bool elite = false;
     uint16_t rewardDust = 0;
+    bool escalated = false;
+    bool bestiaryCompleted = false;
+    uint16_t rewardEliteBountyPoints = 0;
 };
 
 /// One of the four bounty talismans (damage, life leech, loot, bestiary).
@@ -57,13 +60,25 @@ struct TBountyPreferredMonsterSlot
     uint32_t avoidedRaceId = 0;
 };
 
+/// Whether today's bounty task reroll token can still be claimed (the server's 0..2).
+enum class ERerollTokenClaimState : int
+{
+    Claimable = 0,
+    AlreadyClaimed = 1,
+    MaximumReached = 2,
+};
+
 struct TBountyTaskData
 {
     std::vector<TBountyTask> tasks;
+    uint8_t rerollTokenAmount = 0;
+    ERerollTokenClaimState rerollTokenClaimState = ERerollTokenClaimState::AlreadyClaimed;
     uint8_t difficulty = 0;
     bool elite = false;
     std::array<TBountyTalisman, 4> talismans{};
     std::vector<TBountyPreferredMonsterSlot> preferredMonsterSlots;
+    /// The most reroll tokens the player can hold; 10 when the board does not say.
+    int rerollTokenLimit = 10;
 };
 
 /// The bounty tab's data, replaced as a whole by every bounty board message.

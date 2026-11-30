@@ -372,6 +372,7 @@ struct CyclopediaCharacterOffenceStats
     double onslaughtBase;
     double onslaughtBonus;
     double onslaughtEventBonus;
+    double onslaughtRewardMonth;
 
     double cleavePercent;
 
@@ -439,8 +440,8 @@ struct CyclopediaCharacterDefenceStats
     };
 
     std::vector<ElementalResistance> resistances;
-    /// Total, equipment, amplification, event bonus, skill wheel.
-    std::array<double, 5> dodge{};
+    /// Total, equipment, amplification, event bonus, skill wheel, reward month.
+    std::array<double, 6> dodge{};
     uint32_t magicShieldCapacity = 0;
     uint16_t magicShieldCapacityFlat = 0;
     double magicShieldCapacityPercent = 0;
@@ -464,15 +465,18 @@ struct CyclopediaCharacterMiscStats
     double momentumBonus;
     double momentumWheel;
     double momentumEventBonus;
+    double momentumRewardMonth;
 
     double dodgeTotal;
     double dodgeBase;
     double dodgeBonus;
     double dodgeWheel;
+    double dodgeRewardMonth;
 
     double damageReflectionTotal;
     double damageReflectionBase;
     double damageReflectionBonus;
+    double damageReflectionRewardMonth;
 
     uint8_t haveBlesses;
     uint8_t totalBlesses;

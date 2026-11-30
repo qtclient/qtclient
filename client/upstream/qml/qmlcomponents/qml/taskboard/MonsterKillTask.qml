@@ -15,6 +15,7 @@ TibiaFrame2PixelUpFilledWithCaption {
   property string captionText: ""
   property int currentKillAmount: 0
   property int requiredAmount: 0
+  property bool isBestiaryCompleted: false
 
   width: 144
   height: 100
@@ -61,6 +62,20 @@ TibiaFrame2PixelUpFilledWithCaption {
             anchors.fill: parent
             text: captionText
           }
+        }
+      }
+
+      Image {
+        id: bestiaryCompletedIcon
+        source: "/images/taskboard/icon-bestiary-finished.png"
+        visible: root.isBestiaryCompleted && raceId != 0
+        anchors.top: parent.top
+        anchors.left: parent.right
+        anchors.leftMargin: TibiaStyle.marginNarrow
+
+        Tooltip {
+          anchors.fill: parent
+          text: qsTrId("taskboard_bounty_task_bestiary_completed_tooltip")
         }
       }
     }

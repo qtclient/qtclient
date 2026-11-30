@@ -164,6 +164,7 @@ std::optional<double> TPlayerDefenceStatsProvider::dodge(const ECombatStatSource
         case ECombatStatSource::Amplification: return nonZero(m_stats.dodge[2]);
         case ECombatStatSource::EventBonus: return nonZero(m_stats.dodge[3]);
         case ECombatStatSource::SkillWheel: return nonZero(m_stats.dodge[4]);
+        case ECombatStatSource::RewardMonth: return nonZero(m_stats.dodge[5]);
         default: return std::nullopt;
     }
 }

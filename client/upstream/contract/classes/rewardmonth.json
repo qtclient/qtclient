@@ -1,0 +1,56 @@
+{
+ "tibia::rewardmonth::TRewardMonthListModel": {
+  "chain": [
+   "tibia::rewardmonth::TRewardMonthListModel",
+   "QAbstractListModel"
+  ],
+  "class": "tibia::rewardmonth::TRewardMonthListModel",
+  "classinfo": {},
+  "enums": {},
+  "invokables": {},
+  "properties": {},
+  "signals": {},
+  "slots": {}
+ },
+ "tibia::rewardmonth::TRewardMonthProtocolMessageHandler": {
+  "chain": [
+   "tibia::rewardmonth::TRewardMonthProtocolMessageHandler",
+   "QObject"
+  ],
+  "class": "tibia::rewardmonth::TRewardMonthProtocolMessageHandler",
+  "classinfo": {},
+  "enums": {},
+  "invokables": {},
+  "properties": {},
+  "signals": {
+   "openRewardMonthDialog": [
+    "void openRewardMonthDialog()"
+   ],
+   "sendRewardMonthClaim": [
+    "void sendRewardMonthClaim(tibia::protobuf::protocol::GameclientMessageRewardMonthClaim ClaimRewardMessage)"
+   ]
+  },
+  "slots": {
+   "handleRewardMonthDialogMessage": [
+    "void handleRewardMonthDialogMessage(tibia::protobuf::protocol::GameserverMessageRewardMonthDialog RewardMonthDialogMessage)"
+   ]
+  }
+ },
+ "tibia::rewardmonth::TRewardMonthStorage": {
+  "chain": [
+   "tibia::rewardmonth::TRewardMonthStorage",
+   "QObject"
+  ],
+  "class": "tibia::rewardmonth::TRewardMonthStorage",
+  "classinfo": {},
+  "enums": {},
+  "invokables": {},
+  "properties": {},
+  "signals": {
+   "rewardMonthDataChanged": [
+    "void rewardMonthDataChanged()"
+   ]
+  },
+  "slots": {}
+ }
+}

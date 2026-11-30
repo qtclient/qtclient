@@ -22,9 +22,10 @@ enum class ECombatStatSource {
     EventBonus = 8,
     CombatTactics = 9,
     Defence = 10,
+    RewardMonth = 11,
 };
 
-constexpr int CombatStatSourceCount = 11;
+constexpr int CombatStatSourceCount = 12;
 
 }
 

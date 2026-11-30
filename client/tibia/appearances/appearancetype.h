@@ -274,6 +274,9 @@ public:
     bool reverseAddonsNorth() const { return m_reverseAddonsNorth; }
     bool reverseAddonsSouth() const { return m_reverseAddonsSouth; }
     bool isDecoKit() const { return m_decoKit; }
+    bool isDeliveryTaskItem() const { return m_deliveryTaskItem; }
+    /// Set when the appearance carries the imbuement-ingredient flag at all.
+    bool isImbuementIngredient() const { return m_imbuementIngredient; }
     /// appearances.dat's animate-always flag (CipSoft does not read it; the attached effects do).
     bool isAnimateAlways() const { return m_animateAlways; }
     bool hasSkillWheelGem() const { return m_skillWheelGem.has_value(); }
@@ -399,6 +402,8 @@ private:
     bool m_reverseAddonsNorth = false;
     bool m_reverseAddonsSouth = false;
     bool m_decoKit = false;
+    bool m_deliveryTaskItem = false;
+    bool m_imbuementIngredient = false;
     std::optional<std::pair<uint32_t, uint32_t>> m_skillWheelGem;
 
     // Host: m_null marks a type the appearances did not define (the factory's

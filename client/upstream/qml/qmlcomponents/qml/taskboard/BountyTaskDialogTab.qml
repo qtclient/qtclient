@@ -65,16 +65,19 @@ TibiaFrame2PixelUpFilled {
         controller.showPreferredList = true;
       }
 
-      // For the external test, allow rerolling without reroll tokens.
-      canRerollTasks: true
-      //canRerollTasks: controller.canRerollTasks
+      canRerollTasks: controller.canRerollTasks
       rerollTasksAction: function () {
         controller.rerollTasksAction();
       }
 
       rerollTaskCost: controller != null ? controller.rerollTokenAmount : 0
 
-      limitOfRerollTokensReached: controller.limitOfRerollTokensReached
+      canClaimRerollToken: controller.canClaimRerollToken
+      noClaimRerollTokenReason: controller.noClaimRerollTokenReason
+      claimRerollTokenAction: function () {
+        controller.claimRerollTokenAction();
+      }
+      limitOfRerollsReached: controller.limitOfRerollsReached
     }
 
     TibiaFrame1PixelDown {
@@ -110,9 +113,11 @@ TibiaFrame2PixelUpFilled {
             rewardXp: model.rewardXp
             rewardBountyPoints: model.rewardBountyPoints
             rewardDust: model.rewardDust
+            rewardEliteBountyPoints: model.rewardEliteBountyPoints
             taskActionText: root.getTaskActionText(model)
             taskAction: root.getTaskAction(model)
-            limitOfRerollTokensReached: controller.limitOfRerollTokensReached
+            rerollLimitReached: controller.limitOfRerollsReached
+            isBestiaryCompleted: model.isBestiaryCompleted
 
             Image {
               source: model.taskTierImageSource
@@ -121,12 +126,26 @@ TibiaFrame2PixelUpFilled {
               anchors.topMargin: -TibiaStyle.marginRelated - 1
 
               Image {
+                id: taskTierIcon
                 source: model.taskTierIconSource
                 visible: source !== ""
                 anchors.top: parent.top
                 anchors.left: parent.left
                 anchors.topMargin: 1
                 anchors.leftMargin: 24
+
+                // Marks a tier that was raised by the escalating bonus chance. The overlay has the same
+                // canvas size as the tier icons and is drawn on top of them.
+                Image {
+                  source: "/images/taskboard/icon-bounty-task-bonus-chance.png"
+                  visible: model.isEscalated
+                  anchors.fill: parent
+
+                  Tooltip {
+                    anchors.fill: parent
+                    text: qsTrId("taskboard_bounty_task_escalated_tooltip")
+                  }
+                }
               }
 
               Image {

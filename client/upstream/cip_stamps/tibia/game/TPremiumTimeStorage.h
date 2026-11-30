@@ -7,11 +7,11 @@ namespace tibia {
   namespace game {
     class TPremiumTimeStorage {
     public:
-      // b1/66669e881efc1ca1 @ 0x100876aa0
+      // b1/e41af930eaeccfbd @ 0x100888bc0
       void v0_10();
-      // b1/17d462f24f64f8e9 @ 0x100876b10
+      // b1/be6f47e335e92927 @ 0x100888c30
       void v1_10();
-      // b1/cbdec54c4bf156a5 @ 0x100b44a70
+      // b1/cbdec54c4bf156a5 @ 0x100b58a50
       void v2_10();
     };
   } // namespace game

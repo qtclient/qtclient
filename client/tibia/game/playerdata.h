@@ -29,6 +29,7 @@ struct TExperienceGainRates
     double lowLevelBonus = 0.0;
     double storeBoost = 0.0;
     double dailyRewardBoost = 0.0;
+    double rewardMonthBonus = 0.0;
     double staminaFactor = 1.0;
 
     bool operator==(const TExperienceGainRates&) const = default;
@@ -57,11 +58,13 @@ struct TSkill
     double percent = 0.0;
 };
 
-/// The player-state flags (EPlayerStateFlag bits 0..29) and the counter the
-/// state message carries along.
+/// The player-state flags (EPlayerStateFlag bits 0..30).
+using TPlayerStateFlags = std::bitset<31>;
+
+/// The player-state flags and the counter the state message carries along.
 struct TPlayerStates
 {
-    std::bitset<30> flags;
+    TPlayerStateFlags flags;
     std::optional<int> counter;
 };
 
@@ -122,7 +125,7 @@ public:
     qint64 offlineTrainingMinutes() const { return m_offlineTrainingMinutes; }
     void setOfflineTrainingMinutes(qint64 minutes);
     TPlayerStates states() const { return m_states; }
-    void setStates(std::bitset<30> flags, std::optional<int> counter);
+    void setStates(TPlayerStateFlags flags, std::optional<int> counter);
     bool isFighting() const { return m_states.flags.test(7); }
     bool isPowerless() const { return m_states.flags.test(28); }
     bool chaseOpponents() const { return m_chaseOpponents; }
@@ -226,8 +229,6 @@ public:
     uint16_t skillBaseLevel(tibia::client::Skill skill) const;
     uint16_t skillLoyaltyLevel(tibia::client::Skill skill) const;
     uint16_t skillPercentHundredths(tibia::client::Skill skill) const;
-    /// The gain rate in percent (100 is 1.0); 0 for a rate the server does not send.
-    uint16_t experienceRate(tibia::client::ExperienceRate_t type) const;
     uint16_t speed() const { return m_speeds.speed; }
     uint16_t baseSpeed() const { return m_speeds.baseSpeed; }
     uint16_t regenerationTime() const { return static_cast<uint16_t>(m_regenerationSeconds); }
@@ -267,7 +268,6 @@ public:
     void updateSoul(uint8_t soul);
     /// Stores a skill of the skills message through setSkill.
     void updateSkill(int skillType, double level, double baseLevel, double loyalty, double percent);
-    void setExperienceRate(tibia::client::ExperienceRate_t type, uint16_t value);
     void updateBaseSpeed(uint16_t baseSpeed);
     void setRegenerationTime(uint16_t regenerationTime);
     void setOfflineTrainingTime(uint16_t offlineTrainingTime);

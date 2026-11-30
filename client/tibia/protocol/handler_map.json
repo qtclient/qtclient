@@ -85,6 +85,12 @@
  },
  {
   "dir": "client",
+  "opcode": 94,
+  "name": "RewardMonthClaim",
+  "call": "// Queued by TProtocolMessageQueue::sendRewardMonthClaim (a CIP handler's signal)."
+ },
+ {
+  "dir": "client",
   "opcode": 95,
   "name": "Taskboard",
   "call": "// Queued by TProtocolMessageQueue::sendTaskboardCommandMessage (a CIP handler's signal)."
@@ -1110,6 +1116,12 @@
   "opcode": 47,
   "name": "BossDifficultySelection",
   "call": "// Native: game::TBossDifficultySelectionProtocolMessageHandler."
+ },
+ {
+  "dir": "server",
+  "opcode": 90,
+  "name": "RewardMonthDialog",
+  "call": "// Native: rewardmonth::TRewardMonthProtocolMessageHandler."
  },
  {
   "dir": "server",

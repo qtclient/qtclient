@@ -162,6 +162,13 @@ TibiaDialog {
         iconId: "SoulSeals"
       }
 
+      TibiaCurrencyView {
+        Layout.preferredWidth: TibiaStyle.currencyViewWidthLong
+        balance: controller.eliteBountyPointsString ? controller.eliteBountyPointsString : ""
+        rightAligned: true
+        iconId: "EliteBountyPoints"
+      }
+
 
       Item {
         Layout.fillWidth: true

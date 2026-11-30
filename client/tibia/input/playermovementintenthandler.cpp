@@ -231,7 +231,7 @@ int TPlayerMovementIntentHandler::goTo(const TWorldMapCoordinate& goal, const bo
     creatures::TCreature* player = m_player.get();
     if (!player || (m_goal && *m_goal == goal) || goal == offsetBy(predictedPosition(), m_pendingX, m_pendingY))
         return 0;
-    if (const std::bitset<30> states = m_pPlayerData->states().flags; states.test(FearedState) || states.test(RootedState))
+    if (const game::TPlayerStateFlags states = m_pPlayerData->states().flags; states.test(FearedState) || states.test(RootedState))
         return 0;
     m_goal = goal;
     m_enterUnwalkableGoal = enterUnwalkableGoal;

@@ -193,8 +193,8 @@ public:
                                                       bool CheckBoxIsChecked) override;
     void onMessageDialogAcceptClicked();
     void onMessageDialogDiscardClicked();
-    void savePresetChangesThanSwapPreset();
-    void discardPresetChangesThanSwapPreset();
+    void savePresetChangesThenSwapPreset();
+    void discardPresetChangesThenSwapPreset();
 
     /// CIP: saves the preset and sends the wheel when it changed.
     void apply();

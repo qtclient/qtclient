@@ -52,8 +52,10 @@ TEST(SpecialConditionsOptions, OrderDropsUnknownAndAppendsMissingKnown)
     ASSERT_EQ(o.specialConditionsOrder.size(), SpecialConditionsOptions::known().size());
     EXPECT_EQ(o.specialConditionsOrder.at(0), (SpecialCondition{ 0, 5 }));
     EXPECT_EQ(o.specialConditionsOrder.at(1), (SpecialCondition{ 0, 0 }));
-    // The rest follow in the default order, skipping the two already placed.
-    EXPECT_EQ(o.specialConditionsOrder.at(2), (SpecialCondition{ 0, 1 }));
+    // The rest follow in the default order (reward month bonus first), skipping
+    // the two already placed.
+    EXPECT_EQ(o.specialConditionsOrder.at(2), (SpecialCondition{ 0, 30 }));
+    EXPECT_EQ(o.specialConditionsOrder.at(3), (SpecialCondition{ 0, 1 }));
     EXPECT_TRUE(o.showInHUD);
     EXPECT_TRUE(o.showInBar);
 }

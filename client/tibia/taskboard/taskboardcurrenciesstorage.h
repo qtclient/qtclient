@@ -19,18 +19,18 @@ public:
     void setBountyPoints(int value);
     void setPreyHuntingTaskTokensAmount(int value);
     void setSoulSealsAmount(int value);
-    void setBountyTaskRerollTokens(int value);
+    void setEliteBountyPoints(int value);
 
     int bountyPoints() const { return m_bountyPoints; }
     int preyHuntingTaskTokensAmount() const { return m_preyHuntingTaskTokensAmount; }
     int soulSealsAmount() const { return m_soulSealsAmount; }
-    int bountyTaskRerollTokens() const { return m_bountyTaskRerollTokens; }
+    int eliteBountyPoints() const { return m_eliteBountyPoints; }
 
 private:
     int m_bountyPoints = 0;
     int m_preyHuntingTaskTokensAmount = 0;
     int m_soulSealsAmount = 0;
-    int m_bountyTaskRerollTokens = 0;
+    int m_eliteBountyPoints = 0;
 };
 
 }

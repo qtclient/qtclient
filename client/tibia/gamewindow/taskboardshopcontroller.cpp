@@ -36,10 +36,13 @@ void TTaskboardShopController::connectToGameSession(const std::shared_ptr<game::
     if (taskboard::TTaskboardShopStorage* shopStorage = session->taskboardShopStorage().get())
         m_gameSessionConnections.add(connect(shopStorage, &taskboard::TTaskboardShopStorage::shopRewardDataChanged, this,
                                              &TTaskboardShopController::updateRewardList));
-    if (taskboard::TTaskboardCurrenciesStorage* currencies = session->taskboardCurrenciesStorage().get())
+    if (taskboard::TTaskboardCurrenciesStorage* currencies = session->taskboardCurrenciesStorage().get()) {
         m_gameSessionConnections.add(connect(currencies,
                                              &taskboard::TTaskboardCurrenciesStorage::preyHuntingTaskTokensAmountChanged,
                                              this, &TTaskboardShopController::huntingTaskPointsChanged));
+        m_gameSessionConnections.add(connect(currencies, &taskboard::TTaskboardCurrenciesStorage::eliteBountyPointsChanged,
+                                             this, &TTaskboardShopController::eliteBountyPointsChanged));
+    }
 }
 
 int TTaskboardShopController::huntingTaskPoints() const
@@ -48,6 +51,14 @@ int TTaskboardShopController::huntingTaskPoints() const
     if (!session || !session->taskboardCurrenciesStorage())
         return 0;
     return session->taskboardCurrenciesStorage()->preyHuntingTaskTokensAmount();
+}
+
+int TTaskboardShopController::eliteBountyPoints() const
+{
+    const auto* session = dynamic_cast<const game::TGameSessionBase*>(m_gameSession.get());
+    if (!session || !session->taskboardCurrenciesStorage())
+        return 0;
+    return session->taskboardCurrenciesStorage()->eliteBountyPoints();
 }
 
 QObject* TTaskboardShopController::rewardList() const { return m_rewardsModel; }
@@ -108,7 +119,8 @@ void TTaskboardShopController::requestBuyOffer(const int Index)
         return;
     const taskboard::TShopReward& reward = rewards[static_cast<size_t>(Index)];
     if (reward.type == taskboard::EShopRewardType::Outfit)
-        m_purchaseConfirmationDialog.showDialog(reward, headColor(), torsoColor(), legsColor(), detailColor());
+        m_purchaseConfirmationDialog.showDialog(reward, playerOutfitColor(0), playerOutfitColor(1), playerOutfitColor(2),
+                                                playerOutfitColor(3));
     else
         m_purchaseConfirmationDialog.showDialog(reward);
 }

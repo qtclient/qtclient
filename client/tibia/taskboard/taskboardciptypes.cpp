@@ -32,8 +32,11 @@ TShopReward shopReward(const ProtocolTaskboardOffer& offer)
 {
     TShopReward reward;
     reward.price = offer.price();
-    reward.type = static_cast<EShopRewardType>(checkedEnumValue(offer.offer_type(), 4));
-    if (reward.type != EShopRewardType::PromotionPoint) {
+    reward.type = static_cast<EShopRewardType>(checkedEnumValue(offer.offer_type(), 7));
+    // The promotion point, weekly talisman and reroll token limit offers have
+    // no name, description or appearance of their own.
+    const bool namedOffer = static_cast<unsigned>(reward.type) - 4u >= 4u;
+    if (namedOffer) {
         reward.name = QString::fromStdString(offer.name());
         reward.description = QString::fromStdString(offer.description());
         reward.appearanceId = offer.appearance_id();
@@ -45,13 +48,27 @@ TShopReward shopReward(const ProtocolTaskboardOffer& offer)
         }
     }
     reward.status = static_cast<EShopRewardStatus>(checkedEnumValue(offer.status(), 4));
+    // The count of the next purchase; a bought offer shows the count it reached.
+    const auto alreadyPurchased = [&reward] {
+        return static_cast<qulonglong>(reward.purchaseCount) - (reward.status != EShopRewardStatus::Bought ? 1u : 0u);
+    };
     if (reward.type == EShopRewardType::PromotionPoint) {
         reward.purchaseCount = static_cast<uint16_t>(offer.purchased());
         reward.name = qtTrId("taskboard_shop_offer_promotionpoint");
-        // The count of the next purchase; a bought offer shows the count it reached.
-        const qulonglong alreadyPurchased = static_cast<qulonglong>(reward.purchaseCount)
-            - (reward.status != EShopRewardStatus::Bought ? 1u : 0u);
-        reward.description = qtTrId("taskboard_shop_offer_promotionpoint_description").arg(alreadyPurchased);
+        reward.description = qtTrId("taskboard_shop_offer_promotionpoint_description").arg(alreadyPurchased());
+    }
+    if (reward.type == EShopRewardType::ElitePromotionPoint) {
+        reward.purchaseCount = static_cast<uint16_t>(offer.purchased());
+        reward.name = qtTrId("taskboard_shop_offer_elite_promotionpoint");
+        reward.description = qtTrId("taskboard_shop_offer_elite_promotionpoint_description").arg(alreadyPurchased());
+    }
+    if (reward.type == EShopRewardType::WeeklyTasksTalisman) {
+        reward.name = qtTrId("taskboard_shop_offer_weekly_tasks_talisman");
+        reward.description = qtTrId("taskboard_shop_offer_weekly_tasks_talisman_description");
+    }
+    if (reward.type == EShopRewardType::RerollTokenLimit) {
+        reward.name = qtTrId("taskboard_shop_offer_reroll_token_limit");
+        reward.description = qtTrId("taskboard_shop_offer_reroll_token_limit_description");
     }
     return reward;
 }
@@ -63,7 +80,7 @@ TWeeklyTaskData weeklyTaskData(const ProtocolTaskboardWeekly& weekly)
     data.anyCreatureCurrentKills = static_cast<uint16_t>(weekly.any_creature_current());
     for (const auto& kill : weekly.kill_tasks())
         data.killTasks.push_back({ static_cast<uint16_t>(kill.race_id()), static_cast<uint16_t>(kill.total()),
-                                   static_cast<uint16_t>(kill.current()) });
+                                   static_cast<uint16_t>(kill.current()), kill.bestiary_completed() });
     for (const auto& delivery : weekly.delivery_tasks()) {
         TWeeklyDeliveryTask task;
         task.slotIndex = static_cast<uint8_t>(delivery.slot_index());
@@ -103,8 +120,13 @@ TBountyTaskData bountyTaskData(const ProtocolTaskboardBounty& bounty)
         task.grade = static_cast<uint8_t>(checkedEnumValue(t.grade(), 3));
         task.elite = t.elite();
         task.rewardDust = static_cast<uint16_t>(t.reward_dust());
+        task.escalated = t.escalated();
+        task.bestiaryCompleted = t.bestiary_completed();
+        task.rewardEliteBountyPoints = static_cast<uint16_t>(t.reward_elite_bounty_points());
         data.tasks.push_back(task);
     }
+    data.rerollTokenAmount = static_cast<uint8_t>(bounty.reroll_token_amount());
+    data.rerollTokenClaimState = static_cast<ERerollTokenClaimState>(checkedEnumValue(bounty.reroll_token_claim_state(), 2));
     data.difficulty = static_cast<uint8_t>(checkedEnumValue(bounty.difficulty(), 3));
     data.elite = bounty.elite_enabled();
     for (int i = 0; i < 4; ++i) {
@@ -125,6 +147,8 @@ TBountyTaskData bountyTaskData(const ProtocolTaskboardBounty& bounty)
         row.avoidedRaceId = static_cast<uint16_t>(slot.avoided_race_id());
         data.preferredMonsterSlots.push_back(row);
     }
+    if (bounty.has_reroll_token_limit())
+        data.rerollTokenLimit = static_cast<int>(bounty.reroll_token_limit());
     return data;
 }
 
@@ -170,8 +194,8 @@ void TTaskboardProtocolMessageHandler::handleResourceBalanceMessage(
     case tibia::client::RESOURCE_SOULSEALS:
         currencies->setSoulSealsAmount(ResourceBalanceMessage.small_value());
         break;
-    case tibia::client::RESOURCE_BOUNTY_TASK_REROLL_TOKENS:
-        currencies->setBountyTaskRerollTokens(ResourceBalanceMessage.small_value());
+    case tibia::client::RESOURCE_ELITE_BOUNTY_POINTS:
+        currencies->setEliteBountyPoints(ResourceBalanceMessage.small_value());
         break;
     default:
         break;
@@ -216,6 +240,8 @@ void TTaskboardProtocolMessageHandler::setBountyTaskDifficulty(const int difficu
 }
 
 void TTaskboardProtocolMessageHandler::rerollBountyTasks() { sendOption(3); }
+
+void TTaskboardProtocolMessageHandler::claimRerollToken() { sendOption(4); }
 
 void TTaskboardProtocolMessageHandler::acceptBountyTask(const int taskIndex)
 {

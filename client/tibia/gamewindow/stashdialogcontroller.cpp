@@ -20,6 +20,8 @@
 
 #include <algorithm>
 #include <set>
+#include <type_traits>
+#include <utility>
 #include <tibia/appearances/appearanceinstance.h>
 
 namespace tibia::gamewindow {
@@ -44,10 +46,25 @@ QList<TMessageDialogButton*> okButton()
     return { new TMessageDialogButton(qtTrId("ok"), TMessageDialogController::Button::OK, QKeySequence(QStringLiteral("Return"))) };
 }
 
-/// CIP : "Show <category>".
-QString categoryText(const int category)
+using Flag = TStashDialogController::EShowFlagEntry;
+
+/// "Show <category>" or "Show <flag>" of a category list entry.
+QString categoryEntryText(const std::variant<int, Flag>& entry)
 {
-    return QStringLiteral("%1 %2").arg(qtTrId("show"), TQmlObjectCategory::translate(category));
+    const QString name = std::visit(
+        [](const auto& value) -> QString {
+            if constexpr (std::is_same_v<std::decay_t<decltype(value)>, Flag>) {
+                if (value == Flag::ImbuementIngredients)
+                    return qtTrId("astral_sources");
+                if (value == Flag::DeliveryTaskItems)
+                    return qtTrId("delivery_task_items");
+                return {};
+            } else {
+                return TQmlObjectCategory::translate(value);
+            }
+        },
+        entry);
+    return QStringLiteral("%1 %2").arg(qtTrId("show"), name);
 }
 
 TAppearanceType* typeOf(const uint16_t typeId)
@@ -125,12 +142,32 @@ void TStashProxyModel::setSortOrder(const int order)
     invalidate();
 }
 
+void TStashProxyModel::setDeliveryTaskItemFilter(const int filter)
+{
+    if (m_deliveryTaskItemFilter == filter)
+        return;
+    beginFilterChange();
+    m_deliveryTaskItemFilter = filter;
+    endFilterChange(QSortFilterProxyModel::Direction::Rows);
+}
+
+void TStashProxyModel::setImbuementIngredientFilter(const int filter)
+{
+    if (m_imbuementIngredientFilter == filter)
+        return;
+    beginFilterChange();
+    m_imbuementIngredientFilter = filter;
+    endFilterChange(QSortFilterProxyModel::Direction::Rows);
+}
+
 void TStashProxyModel::resetFilters()
 {
     beginFilterChange();
     m_category = -1;
     m_name.clear();
     m_trader.clear();
+    m_deliveryTaskItemFilter = NoFlagFilter;
+    m_imbuementIngredientFilter = NoFlagFilter;
     endFilterChange(QSortFilterProxyModel::Direction::Rows);
 }
 
@@ -152,7 +189,24 @@ bool TStashProxyModel::filterAcceptsRow(const int sourceRow, const QModelIndex&)
         if (std::ranges::none_of(npcs, [this](const auto& npc) { return npc.buyPrice > 0 && npc.name == m_trader; }))
             return false;
     }
-    return true;
+    if (m_deliveryTaskItemFilter == NoFlagFilter && m_imbuementIngredientFilter == NoFlagFilter)
+        return true;
+    // Hiding a flag drops its types; "show only" flags keep the types with
+    // any of them.
+    TAppearanceType* type = typeOf(entry.typeId);
+    const bool deliveryTaskItem = type && type->isDeliveryTaskItem();
+    const bool imbuementIngredient = type && type->isImbuementIngredient();
+    if (m_deliveryTaskItemFilter == HideFlagged && deliveryTaskItem)
+        return false;
+    bool showOnly = m_deliveryTaskItemFilter == ShowOnlyFlagged;
+    bool flagged = showOnly && deliveryTaskItem;
+    if (m_imbuementIngredientFilter == ShowOnlyFlagged) {
+        showOnly = true;
+        flagged = flagged || imbuementIngredient;
+    } else if (m_imbuementIngredientFilter == HideFlagged && imbuementIngredient) {
+        return false;
+    }
+    return flagged || !showOnly;
 }
 
 bool TStashProxyModel::lessThan(const QModelIndex& left, const QModelIndex& right) const
@@ -208,7 +262,7 @@ TStashDialogController::TStashDialogController(std::shared_ptr<input::TGameActio
 {
     m_stashModel = &m_proxy;
     m_info->setCloseOnButtonClicked(true);
-    setCategories({});
+    setCategories({}, {});
     // The trader filter offers the appearances' traders.
     std::set<QString> traders;
     if (m_pAppearancesManager)
@@ -232,53 +286,69 @@ int TStashDialogController::count(const uint16_t typeId) const
     return static_cast<int>(std::min<uint32_t>(amount, INT32_MAX));
 }
 
+/// Lists the stored types; the category list offers their categories and
+/// flags ("all weapons" always).
 void TStashDialogController::onStashContentChanged()
 {
-    // "All weapons" is always offered; the rest are the stored types' categories.
     std::set<int> categories{ Proxy::AllWeaponsCategory };
-    std::vector<TAppearanceTypeEntry> entries;
-    const container::TObjectCountStorage::TCounts noCounts;
-    const container::TObjectCountStorage::TCounts& counts = m_stashStorage ? m_stashStorage->counts() : noCounts;
-    entries.reserve(counts.size());
-    for (const auto& [key, amount] : counts) {
-        const uint16_t typeId = key.first;
-        TAppearanceType* type = typeOf(typeId);
-        TAppearanceTypeEntry entry;
-        entry.typeId = typeId;
-        if (type) {
-            entry.name = typeName(type);
-            entry.marketCategory = type->marketCategory();
+    std::set<EShowFlagEntry> flags;
+    if (m_stashStorage) {
+        std::vector<TAppearanceTypeEntry> entries;
+        const container::TObjectCountStorage::TCounts& counts = m_stashStorage->counts();
+        entries.reserve(counts.size());
+        for (const auto& [key, amount] : counts) {
+            const uint16_t typeId = key.first;
+            TAppearanceType* type = typeOf(typeId);
+            TAppearanceTypeEntry entry;
+            entry.typeId = typeId;
+            if (type) {
+                entry.name = typeName(type);
+                entry.marketCategory = type->marketCategory();
+                if (type->marketProperties())
+                    categories.insert(type->marketCategory());
+                if (type->isDeliveryTaskItem())
+                    flags.insert(EShowFlagEntry::DeliveryTaskItems);
+                if (type->isImbuementIngredient())
+                    flags.insert(EShowFlagEntry::ImbuementIngredients);
+            }
+            entries.push_back(std::move(entry));
         }
-        categories.insert(entry.marketCategory);
-        entries.push_back(std::move(entry));
+        m_model.reset(std::move(entries));
     }
-    m_model.reset(std::move(entries));
-    setCategories(categories);
+    setCategories(categories, flags);
 }
 
-void TStashDialogController::setCategories(const std::set<int>& categories)
+void TStashDialogController::setCategories(const std::set<int>& categories, const std::set<EShowFlagEntry>& flags)
 {
-    const int selected = m_categoryFilterIndex < static_cast<int>(m_categories.size()) ? m_categories[m_categoryFilterIndex] : Proxy::AllCategories;
+    const TCategoryEntry selected = selectedCategoryEntry();
+    std::vector<TCategoryEntry> flagEntries(flags.begin(), flags.end());
+    std::sort(flagEntries.begin(), flagEntries.end(), [](const TCategoryEntry& a, const TCategoryEntry& b) {
+        return categoryEntryText(a).compare(categoryEntryText(b), Qt::CaseInsensitive) < 0;
+    });
     std::vector<int> sorted(categories.begin(), categories.end());
-    std::ranges::sort(sorted, [](const int a, const int b) {
+    std::sort(sorted.begin(), sorted.end(), [](const int a, const int b) {
         return TQmlObjectCategory::translate(a).compare(TQmlObjectCategory::translate(b), Qt::CaseInsensitive) < 0;
     });
     sorted.insert(sorted.begin(), Proxy::AllCategories);
-    m_categories = std::move(sorted);
+
+    m_categories.clear();
+    m_categories.reserve(sorted.size() + flagEntries.size());
+    for (const int category : sorted)
+        m_categories.emplace_back(category);
+    m_categories.insert(m_categories.end(), flagEntries.begin(), flagEntries.end());
 
     m_categoryFilterModel.clear();
-    for (const int category : m_categories)
-        m_categoryFilterModel << categoryText(category);
+    for (const TCategoryEntry& entry : m_categories)
+        m_categoryFilterModel << categoryEntryText(entry);
     Q_EMIT categoryFilterModelChanged();
 
-    const auto it = std::ranges::find(m_categories, selected);
-    m_categoryFilterIndex = it == m_categories.end() ? 0 : static_cast<int>(it - m_categories.begin());
+    setCategoryFilter(selected, m_filter.deliveryTaskItems, m_filter.imbuementIngredients);
     Q_EMIT categoryFilterIndexChanged();
 }
 
 void TStashDialogController::setTraders(const std::set<QString>& traders)
 {
-    const QString selected = m_traderFilterIndex < m_traders.size() ? m_traders[m_traderFilterIndex] : qtTrId("all_trader");
+    const QString selected = m_filter.trader;
     QStringList sorted(traders.begin(), traders.end());
     std::sort(sorted.begin(), sorted.end());
     sorted.prepend(qtTrId("all_trader"));
@@ -290,40 +360,120 @@ void TStashDialogController::setTraders(const std::set<QString>& traders)
         m_traderFilterModel << QStringLiteral("%1 %2").arg(qtTrId("bought_by"), m_traders[i]);
     Q_EMIT traderFilterModelChanged();
 
-    const qsizetype index = m_traders.indexOf(selected);
-    m_traderFilterIndex = index < 0 ? 0 : static_cast<int>(index);
+    setTraderFilter(selected);
     Q_EMIT traderFilterIndexChanged();
 }
 
 void TStashDialogController::setNameFilter(const QString& name)
 {
-    if (m_nameFilter == name)
+    if (m_filter.name == name)
         return;
-    m_nameFilter = name;
-    m_proxy.setNameFilter(m_nameFilter);
+    m_filter.name = name;
+    m_proxy.setNameFilter(m_filter.name);
     Q_EMIT nameFilterChanged();
+}
+
+TStashDialogController::TCategoryEntry TStashDialogController::selectedCategoryEntry() const
+{
+    if (m_filter.deliveryTaskItems == TStashProxyModel::ShowOnlyFlagged)
+        return EShowFlagEntry::DeliveryTaskItems;
+    if (m_filter.imbuementIngredients == TStashProxyModel::ShowOnlyFlagged)
+        return EShowFlagEntry::ImbuementIngredients;
+    return m_filter.category;
+}
+
+int TStashDialogController::categoryFilterIndex() const
+{
+    const auto it = std::ranges::find(m_categories, selectedCategoryEntry());
+    return it == m_categories.end() ? 0 : static_cast<int>(it - m_categories.begin());
 }
 
 void TStashDialogController::setCategoryFilterIndex(const int index)
 {
-    if (m_categoryFilterIndex == index)
-        return;
-    m_categoryFilterIndex = index;
-    m_proxy.setCategory(index < static_cast<int>(m_categories.size()) ? m_categories[index] : Proxy::AllCategories);
-    Q_EMIT categoryFilterIndexChanged();
+    const TCategoryEntry entry = index >= 0 && index < static_cast<int>(m_categories.size())
+        ? m_categories[static_cast<size_t>(index)]
+        : TCategoryEntry(Proxy::AllCategories);
+    setCategoryFilter(entry, m_filter.deliveryTaskItems, m_filter.imbuementIngredients);
+}
+
+void TStashDialogController::setCategoryFilter(TCategoryEntry entry, const int deliveryTaskItems, const int imbuementIngredients)
+{
+    if (std::ranges::find(m_categories, entry) == m_categories.end())
+        entry = Proxy::AllCategories;
+    Filter filter = m_filter;
+    filter.category = Proxy::AllCategories;
+    filter.deliveryTaskItems = deliveryTaskItems == TStashProxyModel::ShowOnlyFlagged ? TStashProxyModel::NoFlagFilter : deliveryTaskItems;
+    filter.imbuementIngredients =
+        imbuementIngredients == TStashProxyModel::ShowOnlyFlagged ? TStashProxyModel::NoFlagFilter : imbuementIngredients;
+    if (const int* category = std::get_if<int>(&entry))
+        filter.category = *category;
+    else if (std::get<EShowFlagEntry>(entry) == EShowFlagEntry::ImbuementIngredients)
+        filter.imbuementIngredients = TStashProxyModel::ShowOnlyFlagged;
+    else if (std::get<EShowFlagEntry>(entry) == EShowFlagEntry::DeliveryTaskItems)
+        filter.deliveryTaskItems = TStashProxyModel::ShowOnlyFlagged;
+
+    const Filter previous = std::exchange(m_filter, std::move(filter));
+    const bool categoryChanged = previous.category != m_filter.category;
+    const bool deliveryTaskItemsChanged = previous.deliveryTaskItems != m_filter.deliveryTaskItems;
+    const bool imbuementIngredientsChanged = previous.imbuementIngredients != m_filter.imbuementIngredients;
+    if (categoryChanged)
+        m_proxy.setCategory(m_filter.category);
+    if (deliveryTaskItemsChanged)
+        m_proxy.setDeliveryTaskItemFilter(m_filter.deliveryTaskItems);
+    if (imbuementIngredientsChanged)
+        m_proxy.setImbuementIngredientFilter(m_filter.imbuementIngredients);
+    if (deliveryTaskItemsChanged || imbuementIngredientsChanged)
+        Q_EMIT flagFilterChanged();
+    if (categoryChanged || deliveryTaskItemsChanged || imbuementIngredientsChanged)
+        Q_EMIT categoryFilterIndexChanged();
+}
+
+int TStashDialogController::traderFilterIndex() const
+{
+    if (m_filter.trader.isEmpty())
+        return 0;
+    return std::max(static_cast<int>(m_traders.indexOf(m_filter.trader, 1)), 0);
 }
 
 void TStashDialogController::setTraderFilterIndex(const int index)
 {
-    if (m_traderFilterIndex == index)
+    // Index 0 and indices past the list are no trader.
+    setTraderFilter(index >= 1 && index < m_traders.size() ? m_traders[index] : QString());
+}
+
+void TStashDialogController::setTraderFilter(const QString& trader)
+{
+    QString selected;
+    if (!trader.isEmpty()) {
+        const qsizetype index = m_traders.indexOf(trader, 1);
+        if (index >= 1 && index < m_traders.size())
+            selected = m_traders[index];
+    }
+    if (m_filter.trader == selected)
         return;
-    m_traderFilterIndex = index;
-    // Index 0 is no trader; past the list it falls back to "all traders".
-    QString trader;
-    if (index > 0)
-        trader = index < m_traders.size() ? m_traders[index] : qtTrId("all_trader");
-    m_proxy.setTrader(trader);
+    m_filter.trader = selected;
+    m_proxy.setTrader(m_filter.trader);
     Q_EMIT traderFilterIndexChanged();
+}
+
+void TStashDialogController::setHideIsDeliveryTaskItem(const bool hide)
+{
+    if (hide == (m_filter.deliveryTaskItems == TStashProxyModel::HideFlagged))
+        return;
+    m_filter.deliveryTaskItems = hide ? TStashProxyModel::HideFlagged : TStashProxyModel::NoFlagFilter;
+    m_proxy.setDeliveryTaskItemFilter(m_filter.deliveryTaskItems);
+    Q_EMIT flagFilterChanged();
+    Q_EMIT categoryFilterIndexChanged();
+}
+
+void TStashDialogController::setHideIsImbuementIngredient(const bool hide)
+{
+    if (hide == (m_filter.imbuementIngredients == TStashProxyModel::HideFlagged))
+        return;
+    m_filter.imbuementIngredients = hide ? TStashProxyModel::HideFlagged : TStashProxyModel::NoFlagFilter;
+    m_proxy.setImbuementIngredientFilter(m_filter.imbuementIngredients);
+    Q_EMIT flagFilterChanged();
+    Q_EMIT categoryFilterIndexChanged();
 }
 
 void TStashDialogController::setSortOrder(const int order)
@@ -331,29 +481,28 @@ void TStashDialogController::setSortOrder(const int order)
     if (m_proxy.sortOrder() == order)
         return;
     m_proxy.setSortOrder(order);
-    Q_EMIT sortOderChanged();
+    Q_EMIT sortOrderChanged();
     if (m_pClientOptions)
         m_pClientOptions->setIntOption(config::EClientOption::stashSortOrder, order);
 }
 
+/// Applies the name and trader of `filter`, then its category (its "show
+/// only" flag when it has one) with its flag filters.
 void TStashDialogController::applyFilter(const Filter& filter)
 {
     setNameFilter(filter.name);
-    if (m_categoryFilterIndex != filter.categoryIndex) {
-        m_categoryFilterIndex = filter.categoryIndex;
-        m_proxy.setCategory(filter.categoryIndex < static_cast<int>(m_categories.size()) ? m_categories[filter.categoryIndex]
-                                                                                            : Proxy::AllCategories);
-        Q_EMIT categoryFilterIndexChanged();
-    }
-    setTraderFilterIndex(filter.traderIndex);
-    m_nameFilter = filter.name;
-    m_categoryFilterIndex = filter.categoryIndex;
-    m_traderFilterIndex = filter.traderIndex;
+    setTraderFilter(filter.trader);
+    TCategoryEntry entry = filter.category;
+    if (filter.deliveryTaskItems == TStashProxyModel::ShowOnlyFlagged)
+        entry = EShowFlagEntry::DeliveryTaskItems;
+    else if (filter.imbuementIngredients == TStashProxyModel::ShowOnlyFlagged)
+        entry = EShowFlagEntry::ImbuementIngredients;
+    setCategoryFilter(entry, filter.deliveryTaskItems, filter.imbuementIngredients);
 }
 
 void TStashDialogController::saveFilter()
 {
-    m_savedFilter = { m_nameFilter, m_categoryFilterIndex, m_traderFilterIndex };
+    m_savedFilter = m_filter;
 }
 
 void TStashDialogController::showDialog()
@@ -460,7 +609,7 @@ void TStashDialogController::onStashOptionsChanged()
     const int order = m_pClientOptions->intOption(config::EClientOption::stashSortOrder);
     if (m_proxy.sortOrder() != order) {
         m_proxy.setSortOrder(order);
-        Q_EMIT sortOderChanged();
+        Q_EMIT sortOrderChanged();
     }
 }
 
@@ -473,7 +622,7 @@ void TStashDialogController::reopenStash()
     Q_EMIT publishGameAction(input::makeGameAction(A::STASH_REQUEST_REOPEN));
 }
 
-void TStashDialogController::onMarketDialogDialogClosed()
+void TStashDialogController::onMarketDialogClosed()
 {
     reopenStash();
 }

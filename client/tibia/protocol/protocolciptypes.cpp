@@ -1423,6 +1423,11 @@ QByteArray serializeStructuredClient(const GameclientMessage& msg, int opcode, s
         }
         return w.out;
     }
+    case 94: {
+        const auto& m = msg.GetExtension(GameclientMessageRewardMonthClaim::gameclient_message_reward_month_claim);
+        w.u8(static_cast<uint8_t>(m.day_index()));
+        return w.out;
+    }
     case 95: {
         const auto& m = msg.GetExtension(GameclientMessageTaskboard::gameclient_message_taskboard);
         w.u8(static_cast<uint8_t>(m.option()));
@@ -1972,7 +1977,7 @@ bool TProtobufServerMessageTranslator::hasStructuredLayout(int opcode)
     case 155: case 210: case 250: case 251:
     case 93: case 134: case 202: case 225:
     case 156: case 194: case 203: case 232: case 235:
-    case 47: case 97: case 176: case 200: case 215: case 249: case 177: case 168: case 3: case 99: case 118: case 218: case 228: case 169: case 91: case 186: case 216: case 116: case 128: case 117: case 95: case 135: case 221: case 248: case 252:
+    case 47: case 97: case 176: case 200: case 215: case 249: case 177: case 168: case 3: case 99: case 118: case 218: case 228: case 169: case 90: case 91: case 186: case 216: case 116: case 128: case 117: case 95: case 135: case 221: case 248: case 252:
         return true;
     default:
         return false;

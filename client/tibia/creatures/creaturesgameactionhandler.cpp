@@ -134,7 +134,6 @@ void TCreaturesGameActionHandler::stopAttacking()
 void TCreaturesGameActionHandler::copyCreatureName(const input::IGameActionPtr& pGameAction)
 {
     const std::shared_ptr<TCreature> creature = m_creatureStorage->creatureAt(input::creatureIdOf(*pGameAction));
-    // qtclient: CipSoft reads the name without checking that the creature is known.
     if (!creature)
         return;
     m_clipboardHelper->setTextInClipboard(creature->name());
@@ -203,15 +202,13 @@ void TCreaturesGameActionHandler::setSharedExperience(const input::IGameActionPt
 
 void TCreaturesGameActionHandler::startTalkingToNpc(const input::IGameActionPtr& pGameAction)
 {
+    // Nothing happens unless both the player and the NPC are known.
     const std::shared_ptr<TCreature> player = m_creatureStorage->player();
-    // qtclient: CipSoft reads the player's position without checking for a player.
-    if (!player)
-        return;
-    const Position from = player->position();
     const uint32_t creatureId = input::creatureIdOf(*pGameAction);
     const std::shared_ptr<TCreature> npc = m_creatureStorage->creatureAt(creatureId);
-    if (!npc)
+    if (!player || !npc)
         return;
+    const Position from = player->position();
     const Position& to = npc->position();
     if (std::abs(int(to.x) - int(from.x)) < 4 && std::abs(int(to.y) - int(from.y)) < 4 && to.z == from.z) {
         // The default channel (local chat) opens, then the NPC is greeted.

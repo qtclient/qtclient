@@ -35,15 +35,21 @@ public:
     TBountyTasksController(QQmlEngine* engine, QQuickItem* dialogParentItem, QObject* parent = nullptr);
 
     /// Takes the session; its bounty data refills the lists, its bounty
-    /// point and reroll token balances notify the properties and its player
-    /// data updates the highest selectable difficulty.
+    /// point balance notifies the properties and its player data updates the
+    /// highest selectable difficulty.
     void connectToGameSession(const std::shared_ptr<game::IGameSession>& GameSession);
 
     int bountyTaskDifficulty() const override;
     bool isElite() const override;
+    /// The bounty data's reroll tokens: any lets the tasks be rerolled.
     int canRerollTasks() const override;
     int rerollTokenAmount() const override;
-    bool limitOfRerollTokensReached() const override;
+    int canClaimRerollToken() const override;
+    /// Why the reroll token cannot be claimed: none held, already claimed
+    /// today or the limit reached; empty otherwise.
+    QString noClaimRerollTokenReason() const override;
+    /// The reroll tokens reached the bounty data's limit.
+    bool limitOfRerollsReached() const override;
     double bonusDamagePerCent() const override;
     double nextBonusDamagePerCent() const override;
     bool canUpgradeBonusDamage() const override;
@@ -85,6 +91,7 @@ public:
     Q_INVOKABLE int getRequiredLevelForDifficulty(int Difficulty) override;
     Q_INVOKABLE void setElite(bool isElite) override;
     Q_INVOKABLE void rerollTasksAction() override;
+    Q_INVOKABLE void claimRerollTokenAction() override;
     Q_INVOKABLE void acceptBountyTask(int TaskIndex) override;
     Q_INVOKABLE void claimReward() override;
     Q_INVOKABLE void upgradeBountyTalisman(int BountyTalismanIndex) override;
@@ -94,6 +101,7 @@ public:
     Q_INVOKABLE void assignPreferredMonster(int slotIndex, int RaceId) override;
     Q_INVOKABLE void assignAvoidedMonster(int slotIndex, int RaceId) override;
     Q_INVOKABLE void clearNameFilter() override;
+    Q_INVOKABLE bool isAtRerollTokenLimit() override;
 
 private:
     /// The session's bounty task data (null without a session).

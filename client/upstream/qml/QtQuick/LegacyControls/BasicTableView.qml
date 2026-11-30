@@ -375,7 +375,7 @@ ScrollViewOld {
     default property alias __columns: root.data
 
     /*! \internal */
-    readonly property alias __currentRowItem: listView.currentItem
+    property alias __currentRowItem: listView.currentItem
 
     /*! \internal
         This property is forwarded to TableView::currentRow, but not to any TreeView property.

@@ -7,9 +7,9 @@ namespace tibia {
   namespace creatures {
     class TCreatureMovementSpeedCalculator {
     public:
-      // b1/83905c8a794f3059 @ 0x100b160b0
+      // b1/bb3df4e205881a37 @ 0x100b29ca0
       void v10();
-      // b1/a8f80f8ab12e0e79 @ 0x100b16170
+      // b1/10229958bf91c44b @ 0x100b29d60
       void v9();
     };
   } // namespace creatures

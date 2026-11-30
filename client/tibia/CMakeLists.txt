@@ -110,6 +110,7 @@ qt_add_executable(tibia
   gamewindow/gamewindowcontroller.cpp gamewindow/gamewindowcontroller.h
   gamewindow/newsdialogcontroller.cpp gamewindow/newsdialogcontroller.h
   gamewindow/calendardialogcontroller.cpp gamewindow/calendardialogcontroller.h
+  gamewindow/markerevents.cpp gamewindow/markerevents.h
   gamewindow/naggingmessagedialogcontroller.cpp gamewindow/naggingmessagedialogcontroller.h
   gamewindow/mousecursorcontroller.cpp gamewindow/mousecursorcontroller.h
   gamewindow/sidebarmanager.cpp gamewindow/sidebarmanager.h
@@ -418,6 +419,9 @@ if(TIBIA_WITH_GAMECORE)
     common/plural.cpp common/plural.h
     common/pluralexception.h
     dailyreward/dailyrewardciptypes.cpp dailyreward/dailyrewardciptypes.h
+    rewardmonth/rewardmonthstorage.cpp rewardmonth/rewardmonthstorage.h
+    rewardmonth/rewardmonthprotocolmessagehandler.cpp rewardmonth/rewardmonthprotocolmessagehandler.h
+    rewardmonth/rewardmonthlistmodel.cpp rewardmonth/rewardmonthlistmodel.h
     questlog/questlogciptypes.cpp questlog/questlogciptypes.h
     questlog/questloggameactionhandler.cpp questlog/questloggameactionhandler.h
     quickloot/quicklootciptypes.cpp quickloot/quicklootciptypes.h
@@ -656,6 +660,7 @@ if(TIBIA_WITH_GAMECORE)
     gamewindow/killtrackerwidgetcontroller.cpp gamewindow/killtrackerwidgetcontroller.h
     gamewindow/loottrackingwidgetcontroller.cpp gamewindow/loottrackingwidgetcontroller.h
     gamewindow/rewardwalldialogcontroller.cpp gamewindow/rewardwalldialogcontroller.h
+    gamewindow/rewardmonthdialogcontroller.cpp gamewindow/rewardmonthdialogcontroller.h
     gamewindow/taskboarddialogcontroller.cpp gamewindow/taskboarddialogcontroller.h
     gamewindow/taskboardmodels.cpp gamewindow/taskboardmodels.h
     gamewindow/bountytaskscontroller.cpp gamewindow/bountytaskscontroller.h

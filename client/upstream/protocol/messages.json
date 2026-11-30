@@ -190,6 +190,13 @@
  },
  {
   "dir": "server",
+  "opcode": 90,
+  "tibia": [
+   "RewardMonthDialog"
+  ]
+ },
+ {
+  "dir": "server",
   "opcode": 91,
   "tibia": [
    "Taskboard"
@@ -1439,6 +1446,13 @@
   "opcode": 46,
   "tibia": [
    "SetClientOptions"
+  ]
+ },
+ {
+  "dir": "client",
+  "opcode": 94,
+  "tibia": [
+   "RewardMonthClaim"
   ]
  },
  {

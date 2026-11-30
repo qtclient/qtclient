@@ -153,6 +153,7 @@ class GameserverMessageRemoveGraphicalEffect;
 class GameserverMessageRequestPurchaseData;
 class GameserverMessageResourceBalance;
 class GameserverMessageRestingAreaState;
+class GameserverMessageRewardMonthDialog;
 class GameserverMessageRightColumn;
 class GameserverMessageSessionDumpStart;
 class GameserverMessageSessionEndInformation;
@@ -325,6 +326,7 @@ class GameclientMessageRequestSkillWheel;
 class GameclientMessageRequestStoreCategories;
 class GameclientMessageRequestStoreOffers;
 class GameclientMessageRevokeInvitation;
+class GameclientMessageRewardMonthClaim;
 class GameclientMessageRotateEast;
 class GameclientMessageRotateNorth;
 class GameclientMessageRotateSouth;
@@ -601,6 +603,7 @@ Q_SIGNALS:
     void receivedNpcTalkPartersMessage(const ::tibia::protobuf::protocol::GameserverMessageNpcTalkParters& Message);
     void receivedUnlockedSpellsMessage(const ::tibia::protobuf::protocol::GameserverMessageUnlockedSpells& Message);
     void receivedTaskboardMessage(const ::tibia::protobuf::protocol::GameserverMessageTaskboard& Message);
+    void receivedRewardMonthDialogMessage(const ::tibia::protobuf::protocol::GameserverMessageRewardMonthDialog& Message);
     // </gen_dispatch.py: server message signals>
     void clientMessageReadyToProcess(std::shared_ptr<::tibia::protobuf::protocol::GameclientMessage> pGameclientMessage);
 
@@ -768,6 +771,7 @@ public Q_SLOTS:
     void sendStartOfflineTrainingMessage(const ::tibia::protobuf::protocol::GameclientMessageStartOfflineTraining& Message);
     void sendTaskboardCommandMessage(const ::tibia::protobuf::protocol::GameclientMessageTaskboard& TaskboardCommand);
     void sendBossDifficultySelectionChangedMessage(const ::tibia::protobuf::protocol::GameclientMessageBossDifficultySelection& BossDifficultySelectionCommand);
+    void sendRewardMonthClaim(const ::tibia::protobuf::protocol::GameclientMessageRewardMonthClaim& Message);
     // </gen_dispatch.py: client message slots>
 
 private Q_SLOTS:

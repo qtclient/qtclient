@@ -110,6 +110,10 @@ Item {
         "icon": "/images/taskboard/icon-currency-soulseals.png",
         "tooltip": qsTrId("currency_view_soulseals_tooltip")
       },
+      "EliteBountyPoints": {
+        "icon": "/images/skin/classic/icon-currency-elite-bountypoints.png",
+        "tooltip": qsTrId("currency_view_elite_bountypoints_tooltip")
+      },
       "LunarAscensionOrbs": {
         "icon": "/images/icon_lunar_ascension_orb_currency.png",
         "tooltip": qsTrId("currency_view_lunar_ascension_orb_tooltip")

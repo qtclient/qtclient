@@ -94,9 +94,6 @@
   "invokables": {},
   "properties": {},
   "signals": {
-   "bountyTaskRerollTokenCountChanged": [
-    "void bountyTaskRerollTokenCountChanged()"
-   ],
    "cosmeticTokenCountChanged": [
     "void cosmeticTokenCountChanged()"
    ],

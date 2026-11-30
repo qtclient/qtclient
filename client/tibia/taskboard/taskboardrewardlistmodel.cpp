@@ -7,6 +7,17 @@
 
 namespace tibia::taskboard {
 
+int shopRewardTypeValue(const EShopRewardType type)
+{
+    const int value = static_cast<int>(type);
+    return static_cast<unsigned>(value) - 1u < 7u ? value : 0;
+}
+
+bool paidWithEliteBountyPoints(const EShopRewardType type)
+{
+    return static_cast<unsigned>(type) - 5u < 3u;
+}
+
 QHash<int, QByteArray> TTaskboardRewardListModel::roleNames() const
 {
     QHash<int, QByteArray> roles;
@@ -22,6 +33,7 @@ QHash<int, QByteArray> TTaskboardRewardListModel::roleNames() const
     roles[CanBuyRole] = "canBuy";
     roles[NoBuyReasonStringRole] = "noBuyReasonString";
     roles[AlreadyOwnedRole] = "alreadyOwned";
+    roles[PaidWithEliteBountyPointsRole] = "paidWithEliteBountyPoints";
     roles[AppearanceIdRole] = "appearanceId";
     return roles;
 }
@@ -40,20 +52,7 @@ QVariant TTaskboardRewardListModel::itemData(const TShopReward& item, const int 
     case CostStringRole:
         return QLocale(QLocale::English).toString(static_cast<qulonglong>(item.price));
     case RewardTypeRole:
-        switch (item.type) {
-        case ::tibia::taskboard::EShopRewardType::Object:
-            return 0;
-        case ::tibia::taskboard::EShopRewardType::Mount:
-            return 1;
-        case ::tibia::taskboard::EShopRewardType::Outfit:
-            return 2;
-        case ::tibia::taskboard::EShopRewardType::TwoObjects:
-            return 3;
-        case ::tibia::taskboard::EShopRewardType::PromotionPoint:
-            return 4;
-        }
-        // An unknown type falls through to the id, like CipSoft's switch.
-        return item.appearanceId;
+        return shopRewardTypeValue(item.type);
     case IdRole:
     case AppearanceIdRole:
         return item.appearanceId;
@@ -82,6 +81,8 @@ QVariant TTaskboardRewardListModel::itemData(const TShopReward& item, const int 
         return item.status == EShopRewardStatus::Available;
     case AlreadyOwnedRole:
         return item.status == EShopRewardStatus::Bought;
+    case PaidWithEliteBountyPointsRole:
+        return paidWithEliteBountyPoints(item.type);
     default:
         return {};
     }

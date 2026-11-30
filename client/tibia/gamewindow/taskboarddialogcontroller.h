@@ -61,6 +61,7 @@ public:
     QString bountyPointsString() const override;
     QString preyHuntingTaskTokensString() const override;
     QString soulSealsString() const override;
+    QString eliteBountyPointsString() const override;
     /// Closes the dialog and follows the session's task board currencies; its
     /// tabs follow the session too.
     void connectToGameSession(const std::shared_ptr<game::IGameSession>& GameSession);

@@ -90,6 +90,7 @@ void TWeeklyTasksController::connectToGameSession(const std::shared_ptr<game::IG
                     row.raceId = task.raceId;
                     row.requiredAmount = task.requiredKills;
                     row.currentKillAmount = task.currentKills;
+                    row.isBestiaryCompleted = task.bestiaryCompleted;
                     killRows.push_back(std::move(row));
                 }
                 m_killModel->setRows(std::move(killRows));

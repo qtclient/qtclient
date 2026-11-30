@@ -7,7 +7,7 @@ namespace tibia {
   namespace gamewindow {
     class TOutfitMountSummonSkinsListDataModelSortFilterProxy {
     public:
-      // b1/0acda79238471117 @ 0x100d12660
+      // b1/2e2bcc914c1120f9 @ 0x100d26d40
       void filterAcceptsRow();
     };
   } // namespace gamewindow

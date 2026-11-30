@@ -144,6 +144,9 @@ TibiaSidebarWidget {
           property int filterType: -1
           property string tooltipPrefix: ""
 
+          tooltipText:        qsTrId("show_something").arg(tooltipPrefix)
+          tooltipTextChecked: qsTrId("hide_something").arg(tooltipPrefix)
+
           onFilterTypeChanged: {
             if (filterType in _FILTER_BUTTONS_INFO) {
               var info = _FILTER_BUTTONS_INFO[filterType];
@@ -163,9 +166,6 @@ TibiaSidebarWidget {
 
           function refreshFilterButton() {
             filterButton.buttonShouldBeChecked = !widgetController.isFilterActive(filterType);
-            tooltipText = qsTrId(checked ? "battlelist_configure_menuentry_prefix_hide"
-                                         : "battlelist_configure_menuentry_prefix_show")
-                                .arg(tooltipPrefix);
           } //function refreshFilterButton()
 
           onClicked: {

@@ -2,6 +2,7 @@
 
 #include "iclockservice.h"
 #include "jsondocumenthttppostsender.h"
+#include "jsonvalidator.h"
 #include "news/newsstorage.h"
 #include "shared/tibiafilesystemhelper.h"
 
@@ -49,7 +50,8 @@ std::vector<TEventInformation> parseEventSchedule(const QJsonDocument& reply)
             && object.value(QStringLiteral("colorlight")).isString()
             && object.value(QStringLiteral("colordark")).isString()
             && object.value(QStringLiteral("displaypriority")).isDouble()
-            && object.value(QStringLiteral("isseasonal")).isBool();
+            && (shared::TJsonObjectValidator(object).value(QStringLiteral("markertype")).isInt().isValid()
+                || shared::TJsonObjectValidator(object).value(QStringLiteral("markertype")).isType(QJsonValue::Null).isValid());
         if (!valid)
             continue;
         TEventInformation event;
@@ -60,7 +62,9 @@ std::vector<TEventInformation> parseEventSchedule(const QJsonDocument& reply)
         event.colorLight = QColor::fromString(object.value(QStringLiteral("colorlight")).toString());
         event.colorDark = QColor::fromString(object.value(QStringLiteral("colordark")).toString());
         event.displayPriority = boundedInt(object, QStringLiteral("displaypriority"));
-        event.isSeasonal = object.value(QStringLiteral("isseasonal")).toBool();
+        // A null markertype leaves the event without a marker type.
+        if (object.value(QStringLiteral("markertype")).type() != QJsonValue::Null)
+            event.markerType = boundedInt(object, QStringLiteral("markertype"));
         events.push_back(std::move(event));
     }
     return events;

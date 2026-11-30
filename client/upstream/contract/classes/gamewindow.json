@@ -3218,6 +3218,9 @@
    "assignPreferredMonster": [
     "void assignPreferredMonster(int slotIndex, int RaceId)"
    ],
+   "claimRerollTokenAction": [
+    "void claimRerollTokenAction()"
+   ],
    "claimReward": [
     "void claimReward()"
    ],
@@ -3232,6 +3235,9 @@
    ],
    "getRequiredLevelForDifficulty": [
     "int getRequiredLevelForDifficulty(tibia::taskboard::EDifficulty Difficulty)"
+   ],
+   "isAtRerollTokenLimit": [
+    "bool isAtRerollTokenLimit()"
    ],
    "rerollTasksAction": [
     "void rerollTasksAction()"
@@ -3313,6 +3319,15 @@
     "from": "TBountyTasksController",
     "notify": "bountyTaskDataChanged",
     "type": "QObject*"
+   },
+   "canClaimRerollToken": {
+    "flags": [
+     "READ",
+     "FINAL"
+    ],
+    "from": "TBountyTasksController",
+    "notify": "bountyTaskDataChanged",
+    "type": "int"
    },
    "canRerollTasks": {
     "flags": [
@@ -3440,7 +3455,7 @@
     "notify": "bountyTaskDataChanged",
     "type": "int"
    },
-   "limitOfRerollTokensReached": {
+   "limitOfRerollsReached": {
     "flags": [
      "READ",
      "FINAL"
@@ -3539,6 +3554,15 @@
     "from": "TBountyTasksController",
     "notify": "bountyTaskDataChanged",
     "type": "double"
+   },
+   "noClaimRerollTokenReason": {
+    "flags": [
+     "READ",
+     "FINAL"
+    ],
+    "from": "TBountyTasksController",
+    "notify": "bountyTaskDataChanged",
+    "type": "QString"
    },
    "preferredSlotData": {
     "flags": [
@@ -4201,8 +4225,8 @@
    "closeDialog": [
     "void closeDialog()"
    ],
-   "getSeasonalTooltipForDay": [
-    "QString getSeasonalTooltipForDay(QString DateString)"
+   "getMarkerEventsForDay": [
+    "QVariantList getMarkerEventsForDay(QString DateString)"
    ],
    "getTooltipForDay": [
     "QString getTooltipForDay(QString DateString)"
@@ -11257,14 +11281,15 @@
     "notify": "eventScheduleChanged",
     "type": "QList<QObject*>"
    },
-   "eventsScheduleCurrentSeasonalTooltip": {
+   "eventsScheduleCurrentMarkerEvents": {
     "flags": [
      "READ",
+     "ENUM",
      "FINAL"
     ],
     "from": "TGameWindowController",
     "notify": "eventScheduleChanged",
-    "type": "QString"
+    "type": "QVariantList"
    },
    "eventsScheduleCurrentTooltip": {
     "flags": [
@@ -11285,14 +11310,15 @@
     "notify": "eventScheduleChanged",
     "type": "QList<QObject*>"
    },
-   "eventsScheduleUpcomingSeasonalTooltip": {
+   "eventsScheduleUpcomingMarkerEvents": {
     "flags": [
      "READ",
+     "ENUM",
      "FINAL"
     ],
     "from": "TGameWindowController",
     "notify": "eventScheduleChanged",
-    "type": "QString"
+    "type": "QVariantList"
    },
    "eventsScheduleUpcomingTooltip": {
     "flags": [
@@ -20227,10 +20253,11 @@
    "bestiarySelectionModel": {
     "flags": [
      "READ",
+     "CONSTANT",
      "FINAL"
     ],
     "from": "TPreyRenderInfo",
-    "notify": "bestiarySelectionDataChanged",
+    "notify": null,
     "type": "QObject*"
    },
    "bonusGrade": {
@@ -23363,6 +23390,77 @@
    ]
   }
  },
+ "tibia::gamewindow::TRewardMonthDialogController": {
+  "chain": [
+   "tibia::gamewindow::TRewardMonthDialogController",
+   "tibia::gamewindow::TDialogControllerBase",
+   "QObject"
+  ],
+  "class": "tibia::gamewindow::TRewardMonthDialogController",
+  "classinfo": {},
+  "enums": {},
+  "invokables": {},
+  "properties": {
+   "collectedRewards": {
+    "flags": [
+     "READ",
+     "FINAL"
+    ],
+    "from": "TRewardMonthDialogController",
+    "notify": "dataChanged",
+    "type": "int"
+   },
+   "experience": {
+    "flags": [
+     "READ",
+     "FINAL"
+    ],
+    "from": "TRewardMonthDialogController",
+    "notify": "dataChanged",
+    "type": "QString"
+   },
+   "rewardDayList": {
+    "flags": [
+     "READ",
+     "FINAL"
+    ],
+    "from": "TRewardMonthDialogController",
+    "notify": "dataChanged",
+    "type": "QObject*"
+   },
+   "showHint": {
+    "flags": [
+     "READ",
+     "FINAL"
+    ],
+    "from": "TRewardMonthDialogController",
+    "notify": "dataChanged",
+    "type": "bool"
+   }
+  },
+  "signals": {
+   "abort": [
+    "void abort()"
+   ],
+   "dataChanged": [
+    "void dataChanged()"
+   ],
+   "dialogClosed": [
+    "void dialogClosed()"
+   ]
+  },
+  "slots": {
+   "claimReward": [
+    "void claimReward(int Index)"
+   ],
+   "onConfirmDialogAccepted": [
+    "void onConfirmDialogAccepted()"
+   ],
+   "requestClose": [
+    "void requestClose()"
+   ]
+  }
+ },
  "tibia::gamewindow::TRewardWallDialogController": {
   "chain": [
    "tibia::gamewindow::TRewardWallDialogController",
@@ -23374,15 +23472,6 @@
   "enums": {},
   "invokables": {},
   "properties": {
-   "bountyTaskRerollTokenCount": {
-    "flags": [
-     "READ",
-     "FINAL"
-    ],
-    "from": "TRewardWallDialogController",
-    "notify": "bountyTaskRerollTokenCountChanged",
-    "type": "uint"
-   },
    "cosmeticTokenCount": {
     "flags": [
      "READ",
@@ -23572,9 +23661,6 @@
   "signals": {
    "abort": [
     "void abort()"
-   ],
-   "bountyTaskRerollTokenCountChanged": [
-    "void bountyTaskRerollTokenCountChanged()"
    ],
    "cosmeticTokenCountChanged": [
     "void cosmeticTokenCountChanged()"
@@ -25302,8 +25388,8 @@
    "initialDataChanged": [
     "void initialDataChanged()"
    ],
-   "preapareToSkipNextOpenForOwnPlayer": [
-    "void preapareToSkipNextOpenForOwnPlayer()"
+   "prepareToSkipNextOpenForOwnPlayer": [
+    "void prepareToSkipNextOpenForOwnPlayer()"
    ],
    "presetDataChanged": [
     "void presetDataChanged()"
@@ -25334,8 +25420,8 @@
    "clearSkill": [
     "void clearSkill(int GridTileQML)"
    ],
-   "discardPresetChangesThanSwapPreset": [
-    "void discardPresetChangesThanSwapPreset()"
+   "discardPresetChangesThenSwapPreset": [
+    "void discardPresetChangesThenSwapPreset()"
    ],
    "fillSkill": [
     "void fillSkill(int GridTileQML)"
@@ -25400,8 +25486,8 @@
    "resetSkillGrid": [
     "void resetSkillGrid()"
    ],
-   "savePresetChangesThanSwapPreset": [
-    "void savePresetChangesThanSwapPreset()"
+   "savePresetChangesThenSwapPreset": [
+    "void savePresetChangesThenSwapPreset()"
    ],
    "selectPresetByName": [
     "void selectPresetByName(QString PresetName, bool IgnoreChanges)"
@@ -26448,6 +26534,26 @@
     "notify": "categoryFilterModelChanged",
     "type": "QStringList"
    },
+   "hideIsDeliveryTaskItem": {
+    "flags": [
+     "READ",
+     "WRITE",
+     "FINAL"
+    ],
+    "from": "TStashDialogController",
+    "notify": "flagFilterChanged",
+    "type": "bool"
+   },
+   "hideIsImbuementIngredient": {
+    "flags": [
+     "READ",
+     "WRITE",
+     "FINAL"
+    ],
+    "from": "TStashDialogController",
+    "notify": "flagFilterChanged",
+    "type": "bool"
+   },
    "nameFilter": {
     "flags": [
      "READ",
@@ -26465,7 +26571,7 @@
      "FINAL"
     ],
     "from": "TStashDialogController",
-    "notify": "sortOderChanged",
+    "notify": "sortOrderChanged",
     "type": "int"
    },
    "stashModel": {
@@ -26511,14 +26617,17 @@
    "dialogClosed": [
     "void dialogClosed()"
    ],
+   "flagFilterChanged": [
+    "void flagFilterChanged()"
+   ],
    "nameFilterChanged": [
     "void nameFilterChanged()"
    ],
    "publishGameAction": [
     "void publishGameAction(std::shared_ptr<tibia::input::IGameAction> pGameAction)"
    ],
-   "sortOderChanged": [
-    "void sortOderChanged()"
+   "sortOrderChanged": [
+    "void sortOrderChanged()"
    ],
    "traderFilterIndexChanged": [
     "void traderFilterIndexChanged()"
@@ -26540,8 +26649,8 @@
    "onManageLootContainerDialogClosed": [
     "void onManageLootContainerDialogClosed()"
    ],
-   "onMarketDialogDialogClosed": [
-    "void onMarketDialogDialogClosed()"
+   "onMarketDialogClosed": [
+    "void onMarketDialogClosed()"
    ],
    "onRequestShowStashMessageDialog": [
     "void onRequestShowStashMessageDialog(QString Message)"
@@ -27953,6 +28062,15 @@
     "notify": "dialogTabChanged",
     "type": "DialogTab"
    },
+   "eliteBountyPointsString": {
+    "flags": [
+     "READ",
+     "FINAL"
+    ],
+    "from": "TTaskboardDialogController",
+    "notify": "eliteBountyPointsChanged",
+    "type": "QString"
+   },
    "preyHuntingTaskTokensString": {
     "flags": [
      "READ",
@@ -28004,6 +28122,9 @@
    ],
    "dialogTabChanged": [
     "void dialogTabChanged()"
+   ],
+   "eliteBountyPointsChanged": [
+    "void eliteBountyPointsChanged()"
    ],
    "preyHuntingTaskTokensChanged": [
     "void preyHuntingTaskTokensChanged()"
@@ -28137,6 +28258,16 @@
     "notify": null,
     "type": "int"
    },
+   "paidWithEliteBountyPoints": {
+    "flags": [
+     "READ",
+     "CONSTANT",
+     "FINAL"
+    ],
+    "from": "TTaskboardHuntingTaskRewardPurchaseConfirmationDialogController",
+    "notify": null,
+    "type": "bool"
+   },
    "rewardType": {
     "flags": [
      "READ",
@@ -28210,6 +28341,15 @@
     "notify": null,
     "type": "QColor"
    },
+   "eliteBountyPoints": {
+    "flags": [
+     "READ",
+     "FINAL"
+    ],
+    "from": "TTaskboardShopController",
+    "notify": "eliteBountyPointsChanged",
+    "type": "int"
+   },
    "headColor": {
     "flags": [
      "READ",
@@ -28263,6 +28403,9 @@
    }
   },
   "signals": {
+   "eliteBountyPointsChanged": [
+    "void eliteBountyPointsChanged()"
+   ],
    "huntingTaskPointsChanged": [
     "void huntingTaskPointsChanged()"
    ],

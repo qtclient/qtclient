@@ -224,6 +224,7 @@ void TAuthenticationProcessController::buildStateMachine()
                 &C::onAlreadyRequestedLoginConfirmationCodeRecently);
         connect(uploader, &TLoginConfirmationCodeRequestUploader::invalidLoginConfirmationToken, this,
                 &C::onInvalidLoginConfirmationToken);
+        connect(uploader, &TLoginConfirmationCodeRequestUploader::smsServiceDisabled, this, &C::onSMSServiceDisabled);
         connect(uploader, &TLoginConfirmationCodeRequestUploader::loginConfirmationCodeRequestSuccessful, this,
                 &C::onLoginConfirmationCodeRequestSuccessful);
     }
@@ -820,6 +821,12 @@ void TAuthenticationProcessController::onLoginConfirmationCodeRequestSuccessful(
     m_pLoginConfirmationCodeEnterTextDialogController->setAdditionalInfoText(
         qtTrId("request_login_confirmation_code_new_request_reply_success"));
     m_pLoginConfirmationCodeEnterTextDialogController->setHasPendingConfirmationCode(true);
+}
+
+void TAuthenticationProcessController::onSMSServiceDisabled()
+{
+    m_pLoginConfirmationCodeEnterTextDialogController->setAdditionalInfoText(
+        qtTrId("request_login_confirmation_code_sms_service_disabled"));
 }
 
 void TAuthenticationProcessController::onLoginFailedDueToMissingLoginConfirmation(const QString ConfirmationToken,

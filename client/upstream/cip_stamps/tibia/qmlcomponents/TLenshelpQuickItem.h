@@ -7,13 +7,13 @@ namespace tibia {
   namespace qmlcomponents {
     class TLenshelpQuickItem {
     public:
-      // b1/5ae35b8b084e5e4f @ 0x1010a5bc0
+      // b1/4761d28ce45543e8 @ 0x1010c9800
       void hoverEnterEvent();
-      // b1/1a54055c6c95ac12 @ 0x1010a5d00
+      // b1/212d409f428e3ce4 @ 0x1010c9940
       void hoverLeaveEvent();
-      // b1/1c0d7a676fb8a228 @ 0x1010a59e0
+      // b1/1c0d7a676fb8a228 @ 0x1010c9620
       void v0_10();
-      // b1/f03ce786eab75857 @ 0x1010a5a10
+      // b1/cb13b293a0738b81 @ 0x1010c9650
       void v1_10();
     };
   } // namespace qmlcomponents

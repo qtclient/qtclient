@@ -79,6 +79,9 @@ void TLoginConfirmationCodeRequestUploader::onFinished(const bool UploadSuccessf
     case ErrorTooManyLoginConfirmationCodeRequests:
         Q_EMIT tooManyLoginConfirmationCodeRequests();
         break;
+    case ErrorSmsServiceDisabled:
+        Q_EMIT smsServiceDisabled();
+        break;
     default:
         break;
     }

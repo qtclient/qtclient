@@ -20,8 +20,6 @@ namespace {
 
 /// A talisman at this level cannot be upgraded any further.
 constexpr int TalismanMaxLevel = 355;
-/// From this many reroll tokens on no more can be gained.
-constexpr int RerollTokenLimit = 10;
 /// The level the adept, expert and master difficulties need.
 constexpr int RequiredLevelForDifficulty[] = { 30, 150, 400 };
 
@@ -135,8 +133,6 @@ void TBountyTasksController::connectToGameSession(const std::shared_ptr<game::IG
         using Currencies = taskboard::TTaskboardCurrenciesStorage;
         using Self = TBountyTasksController;
         m_gameSessionConnections.add(connect(currencyStorage, &Currencies::bountyPointsChanged, this, &Self::bountyTaskDataChanged));
-        m_gameSessionConnections.add(
-            connect(currencyStorage, &Currencies::bountyTaskRerollTokensChanged, this, &Self::bountyTaskDataChanged));
         if (game::TPlayerData* player = session->playerData().get())
             m_gameSessionConnections.add(
                 connect(player, &game::TPlayerData::playerDataChanged, this, &Self::updateMaxBountyTaskDifficulty));
@@ -253,20 +249,46 @@ bool TBountyTasksController::isElite() const
 
 int TBountyTasksController::canRerollTasks() const
 {
-    const taskboard::TTaskboardCurrenciesStorage* storage = currencies();
-    return storage && storage->bountyTaskRerollTokens() > 0;
+    const taskboard::TBountyTaskData* data = bountyTaskData();
+    return data && data->rerollTokenAmount != 0;
 }
 
 int TBountyTasksController::rerollTokenAmount() const
 {
-    const taskboard::TTaskboardCurrenciesStorage* storage = currencies();
-    return storage ? storage->bountyTaskRerollTokens() : 0;
+    const taskboard::TBountyTaskData* data = bountyTaskData();
+    return data ? data->rerollTokenAmount : 0;
 }
 
-bool TBountyTasksController::limitOfRerollTokensReached() const
+int TBountyTasksController::canClaimRerollToken() const
 {
-    const taskboard::TTaskboardCurrenciesStorage* storage = currencies();
-    return storage && storage->bountyTaskRerollTokens() >= RerollTokenLimit;
+    const taskboard::TBountyTaskData* data = bountyTaskData();
+    return data && data->rerollTokenClaimState == taskboard::ERerollTokenClaimState::Claimable;
+}
+
+bool TBountyTasksController::isAtRerollTokenLimit()
+{
+    const taskboard::TBountyTaskData* data = bountyTaskData();
+    return data && data->rerollTokenClaimState == taskboard::ERerollTokenClaimState::MaximumReached;
+}
+
+QString TBountyTasksController::noClaimRerollTokenReason() const
+{
+    const taskboard::TBountyTaskData* data = bountyTaskData();
+    if (!data)
+        return QString();
+    if (data->rerollTokenAmount == 0)
+        return qtTrId("no_claim_reroll_token_reason_tooltip_no_amount");
+    if (data->rerollTokenClaimState == taskboard::ERerollTokenClaimState::AlreadyClaimed)
+        return qtTrId("no_claim_reroll_token_reason_tooltip_already_claimed");
+    if (data->rerollTokenClaimState == taskboard::ERerollTokenClaimState::MaximumReached)
+        return qtTrId("no_claim_reroll_token_reason_tooltip_maximum_reached");
+    return QString();
+}
+
+bool TBountyTasksController::limitOfRerollsReached() const
+{
+    const taskboard::TBountyTaskData* data = bountyTaskData();
+    return data && data->rerollTokenLimit <= data->rerollTokenAmount;
 }
 
 int TBountyTasksController::bountyPointsBalance() const
@@ -431,6 +453,11 @@ void TBountyTasksController::rerollTasksAction()
         return;
     }
     sendRequest([this] { if (auto* handler = taskboardHandler(m_gameSession)) handler->rerollBountyTasks(); });
+}
+
+void TBountyTasksController::claimRerollTokenAction()
+{
+    sendRequest([this] { if (auto* handler = taskboardHandler(m_gameSession)) handler->claimRerollToken(); });
 }
 
 void TBountyTasksController::acceptBountyTask(const int TaskIndex)

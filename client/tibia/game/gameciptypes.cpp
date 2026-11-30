@@ -393,7 +393,6 @@ void TPlayerProtocolMessageHandler::handlePlayerSkillsMessage(
 void TPlayerProtocolMessageHandler::handlePlayerDataCurrentMessage(
     const ::tibia::protobuf::protocol::GameserverMessagePlayerDataCurrent& message)
 {
-    using tibia::client::ExperienceRate_t;
     TPlayerData* data = m_playerData.get();
     if (!data)
         return;
@@ -402,13 +401,10 @@ void TPlayerProtocolMessageHandler::handlePlayerDataCurrentMessage(
     data->updateExperience(message.experience());
     data->updateLevel(static_cast<uint16_t>(message.level()),
                                      static_cast<uint16_t>(message.level_percent_hundredths()));
-    data->setExperienceRate(tibia::client::EXP_BASE, static_cast<uint16_t>(message.base_xp_gain()));
-    data->setExperienceRate(tibia::client::EXP_LOWLEVEL, static_cast<uint16_t>(message.low_level_xp_bonus()));
-    data->setExperienceRate(tibia::client::EXP_XPBOOST, static_cast<uint16_t>(message.store_xp_boost()));
-    data->setExperienceRate(tibia::client::EXP_DAILYREWARD,
-                                              static_cast<uint16_t>(message.daily_reward_xp_boost()));
-    data->setExperienceRate(tibia::client::EXP_STANINAMULTIPLIER,
-                                              static_cast<uint16_t>(message.stamina_xp_factor()));
+    // The gain rates arrive in percent.
+    data->setExperienceGainRates({ message.base_xp_gain() / 100.0, message.low_level_xp_bonus() / 100.0,
+                                   message.store_xp_boost() / 100.0, message.daily_reward_xp_boost() / 100.0,
+                                   message.reward_month_xp_bonus() / 100.0, message.stamina_xp_factor() / 100.0 });
     data->updateMana(message.mana(), message.max_mana());
     data->updateSoul(static_cast<uint8_t>(message.soul()));
     data->updateBaseSpeed(static_cast<uint16_t>(message.base_speed()));
@@ -427,7 +423,7 @@ void TPlayerProtocolMessageHandler::handlePlayerStateMessage(
     const ::tibia::protobuf::protocol::GameserverMessagePlayerState& message)
 {
     if (TPlayerData* data = m_playerData.get())
-        data->setStates(std::bitset<30>(message.states() & 0x3fffffff), static_cast<int>(message.counter()));
+        data->setStates(TPlayerStateFlags(message.states() & 0x7fffffff), static_cast<int>(message.counter()));
     if (TPlayerData* data = m_playerData.get())
         data->setRottenBloodState(static_cast<uint8_t>(message.counter()));
 }
@@ -601,11 +597,13 @@ void TPlayerProtocolMessageHandler::handleSwitchPresetMessage(const GameserverMe
 
 void TPlayerProtocolMessageHandler::handleCreatureSpeedMessage(const ::tibia::protobuf::protocol::GameserverMessageCreatureSpeed& m)
 {
-    // The player's own speed also goes to the player data.
-    if (!m_creatureStorage || m.creature().id() != m_creatureStorage->playerID())
+    // The player's own speed and base speed also go to the player data; nothing
+    // happens before the player creature is known.
+    const std::shared_ptr<tibia::creatures::TCreature> player = m_creatureStorage ? m_creatureStorage->player() : nullptr;
+    if (!player || player->creatureId() != m.creature().id())
         return;
     if (TPlayerData* data = m_playerData.get())
-        data->setSpeed(static_cast<uint16_t>(m.creature().speed()));
+        data->setSpeeds(static_cast<uint16_t>(m.creature().speed()), static_cast<uint16_t>(m.base_speed()));
 }
 
 void TPlayerProtocolMessageHandler::handleSnapBackMessage(const GameserverMessageSnapBack& m)

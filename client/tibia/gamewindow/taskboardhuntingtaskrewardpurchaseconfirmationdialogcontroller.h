@@ -32,8 +32,11 @@ public:
     QString title() const override;
     /// The price in English number format.
     QString cost() const override;
-    /// The reward's type when it is one of the four known ones, otherwise 0.
+    /// The reward's type when it is one of 1..7, otherwise 0.
     QVariant rewardType() const override;
+    /// The elite promotion point, weekly talisman and reroll token limit
+    /// offers are paid with elite bounty points.
+    bool paidWithEliteBountyPoints() const override;
     bool addOn1() const override;
     bool addOn2() const override;
     QColor headColor() const override;

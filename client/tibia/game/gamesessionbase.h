@@ -230,6 +230,10 @@ class TSpellsProtocolMessageHandler;
 namespace proficiency {
 class TProficiencyProtocolMessageHandler;
 }
+namespace rewardmonth {
+class TRewardMonthProtocolMessageHandler;
+class TRewardMonthStorage;
+}
 namespace taskboard {
 class TTaskboardBountyTasksStorage;
 class TTaskboardCurrenciesStorage;
@@ -629,6 +633,14 @@ public:
     {
         return m_bossDifficultySelectionProtocolMessageHandler.get();
     }
+    /// The reward month dialog's handler: fills the reward month storage and
+    /// sends the claims through the session's queue.
+    rewardmonth::TRewardMonthProtocolMessageHandler* rewardMonthProtocolMessageHandler() const
+    {
+        return m_rewardMonthProtocolMessageHandler.get();
+    }
+    /// The reward month dialog's rewards.
+    const std::shared_ptr<rewardmonth::TRewardMonthStorage>& rewardMonthStorage() const { return m_rewardMonthStorage; }
     const std::shared_ptr<skillwheel::TSkillWheelGameActionHandler>& skillWheelGameActionHandler() const
     {
         return m_skillWheelGameActionHandler;
@@ -1094,10 +1106,12 @@ private:
     std::shared_ptr<taskboard::TTaskboardBountyTasksStorage> m_taskboardBountyTasksStorage;
     std::shared_ptr<taskboard::TTaskboardWeeklyTasksStorage> m_taskboardWeeklyTasksStorage;
     std::shared_ptr<taskboard::TTaskboardShopStorage> m_taskboardShopStorage;
+    std::shared_ptr<rewardmonth::TRewardMonthStorage> m_rewardMonthStorage;
     std::shared_ptr<skillwheel::TSkillWheelProtocolMessageHandler> m_skillWheelProtocolMessageHandler;
     std::shared_ptr<spells::TSpellsProtocolMessageHandler> m_spellsProtocolMessageHandler;
     std::shared_ptr<proficiency::TProficiencyProtocolMessageHandler> m_proficiencyProtocolMessageHandler;
     std::unique_ptr<taskboard::TTaskboardProtocolMessageHandler> m_taskboardProtocolMessageHandler;
+    std::unique_ptr<rewardmonth::TRewardMonthProtocolMessageHandler> m_rewardMonthProtocolMessageHandler;
     std::unique_ptr<TBossDifficultySelectionProtocolMessageHandler> m_bossDifficultySelectionProtocolMessageHandler;
     std::shared_ptr<skillwheel::TSkillWheelGameActionHandler> m_skillWheelGameActionHandler;
     std::shared_ptr<chat::TChatChannelStorage> m_chatChannelStorage;

@@ -7,11 +7,11 @@ namespace tibia {
   namespace renderer {
     class TSpriteTextureProvider {
     public:
-      // b1/d4cb6da923bfd916 @ 0x100f770c0
+      // b1/d4cb6da923bfd916 @ 0x100f97530
       void v0_10();
-      // b1/07effa3b8841dc50 @ 0x100f76a50
+      // b1/07effa3b8841dc50 @ 0x100f96ec0
       void v1_10();
-      // b1/cb47fc440b08ff94 @ 0x100f77260
+      // b1/cb47fc440b08ff94 @ 0x100f976d0
       void v2_10();
     };
   } // namespace renderer

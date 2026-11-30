@@ -35,11 +35,15 @@ public:
         RewardDustEliteRole,
         /// The dust of an elite task, 0 otherwise.
         RewardDustRole,
+        /// The elite bounty points of an elite task, 0 otherwise.
+        RewardEliteBountyPointsRole,
         CanAcceptRole,
         CanClaimRole,
         TaskTierImageSourceRole,
         TaskTierIconSourceRole,
         IsEliteIconSourceRole,
+        IsEscalatedRole,
+        IsBestiaryCompletedRole,
     };
 
     explicit TBountyTasksListModel(QObject* parent = nullptr);
@@ -55,6 +59,7 @@ struct MonsterKillTaskRow {
     int raceId = 0;
     int requiredAmount = 0;
     int currentKillAmount = 0;
+    bool isBestiaryCompleted = false;
 };
 
 class TMonsterKillTasksListModel final : public cip::tibia::taskboard::TMonsterKillTasksListModel
@@ -66,6 +71,7 @@ public:
         CaptionRole,
         CurrentKillAmountRole,
         RequiredAmountRole,
+        IsBestiaryCompletedRole,
     };
 
     explicit TMonsterKillTasksListModel(QObject* parent = nullptr);

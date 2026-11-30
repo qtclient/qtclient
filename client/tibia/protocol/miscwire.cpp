@@ -10,11 +10,11 @@ namespace {
 
 using namespace ::tibia::protobuf::protocol;
 
-/// Resource types whose balance is a 4-byte value (mask 0xf0400004000000f from type 30).
+/// Resource types whose balance is a 4-byte value: 30-33, 60, 80 and 86-90.
 bool smallResource(const uint8_t type)
 {
     const unsigned offset = static_cast<unsigned>(type) - 0x1e;
-    return offset < 0x3c && ((0xf0400004000000fULL >> offset) & 1) != 0;
+    return offset < 0x3d && ((0x1f0400004000000fULL >> offset) & 1) != 0;
 }
 
 bool readBool(ClassicReader& r, bool& out)

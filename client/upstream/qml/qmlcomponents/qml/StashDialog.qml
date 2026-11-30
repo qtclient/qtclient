@@ -15,9 +15,9 @@ TibiaDialog {
   readonly property int numSlotsPerRow: 20
   readonly property int numVisibleRows: 11
 
-  initialFocusItem: serachFieldFrame
-  KeyNavigation.tab: serachFieldFrame
-  KeyNavigation.backtab: serachFieldFrame
+  initialFocusItem: searchFieldFrame
+  KeyNavigation.tab: searchFieldFrame
+  KeyNavigation.backtab: searchFieldFrame
 
   onCancelPressedFunction: onCloseClicked
 
@@ -76,100 +76,140 @@ TibiaDialog {
   } //onManageLootContainerClickedFunction
 
   ColumnLayout {
+    id: mainLayout
     anchors { left: parent.left; top: parent.top; right: parent.right }
     spacing: TibiaStyle.marginUnrelated
 
-    RowLayout {
+    readonly property int thirdWidth: (width - 2 * spacing) / 3
+
+    ColumnLayout {
+      id: filterSortLayout
+
       spacing: TibiaStyle.marginRelated
 
-      TibiaTextSearchField {
-        id: serachFieldFrame
-        Layout.fillWidth: true
+      RowLayout {
+        spacing: TibiaStyle.marginRelated
 
-        shouldBeText:  controller.nameFilter
+        TibiaTextSearchField {
+          id: searchFieldFrame
+          Layout.preferredWidth: mainLayout.thirdWidth
 
-        onSearchTextChanged: {
-          root.resetStashScrollbarPosition = true;
-          controller.nameFilter = searchText;
-        } //onSearchTextChanged
-      } //TibiaTextSearchField
+          shouldBeText:  controller.nameFilter
 
-      TibiaComboBox {
-        id: categoryFilterComboBox
-        Layout.preferredWidth: 190
-        model: controller != null ? controller.categoryFilterModel : null
-        shouldBeCurrentIndex: controller != null ? controller.categoryFilterIndex : 0
-        onCurrentIndexChanged: {
-          if (controller != null) {
+          onSearchTextChanged: {
             root.resetStashScrollbarPosition = true;
-            controller.categoryFilterIndex = currentIndex;
-          }
-        } //onCurrentIndexChanged
-      } // TibiaComboBox
+            controller.nameFilter = searchText;
+          } //onSearchTextChanged
+        } //TibiaTextSearchField
 
-      TibiaComboBox {
-        id: traderFilterComboBox
-        Layout.preferredWidth: 190 //different sizes to allow full display without elide
-        popupMaxHeight: 400
-        model: controller != null ? controller.traderFilterModel : null
-        shouldBeCurrentIndex: controller != null ? controller.traderFilterIndex : 0
-        onCurrentIndexChanged: {
-          if (controller != null) {
-            root.resetStashScrollbarPosition = true;
-            controller.traderFilterIndex = currentIndex;
-          }
-        } //onCurrentIndexChanged
-      } // TibiaComboBox
+        TibiaComboBox {
+          id: sortDirectionComboBox
+          Layout.fillWidth: true
 
-      TibiaComboBox {
-        id: sortDirectionComboBox
-        Layout.preferredWidth: 190
-        Layout.leftMargin: TibiaStyle.marginWide - parent.spacing
-
-        readonly property var _shouldBeValue: controller.sortOrder
-        shouldBeCurrentIndex: {
-          for (let i = 0; i < sortModel.count; ++i) {
-            if (sortModel.get(i).value == _shouldBeValue) {
-              return i;
+          readonly property var _shouldBeValue: controller.sortOrder
+          shouldBeCurrentIndex: {
+            for (let i = 0; i < sortModel.count; ++i) {
+              if (sortModel.get(i).value == _shouldBeValue) {
+                return i;
+              }
             }
+            return 0;
           }
-          return 0;
-        }
-        textRole: "text"
-        valueRole: "value"
-        model: ListModel {
-          id: sortModel
-          ListElement { text: qsTrId("stash_sort_az");
-                        value: TibiaEnums.ESortOrder.AtoZ }
-          ListElement { text: qsTrId("stash_sort_za");
-                        value: TibiaEnums.ESortOrder.ZtoA }
-          ListElement { text: qsTrId("stash_sort_market_expensive_on_top");
-                        value: TibiaEnums.ESortOrder.MarketExpensiveOnTop }
-          ListElement { text: qsTrId("stash_sort_market_expensive_on_bottom");
-                        value: TibiaEnums.ESortOrder.MarketExpensiveOnBottom }
-          ListElement { text: qsTrId("stash_sort_total_market_expensive_on_top");
-                        value: TibiaEnums.ESortOrder.TotalMarketExpensiveOnTop }
-          ListElement { text: qsTrId("stash_sort_total_market_expensive_on_bottom");
-                        value: TibiaEnums.ESortOrder.TotalMarketExpensiveOnBottom }
-          ListElement { text: qsTrId("stash_sort_sell_expensive_on_top");
-                        value: TibiaEnums.ESortOrder.SellExpensiveOnTop }
-          ListElement { text: qsTrId("stash_sort_sell_expensive_on_bottom");
-                        value: TibiaEnums.ESortOrder.SellExpensiveOnBottom }
-          ListElement { text: qsTrId("stash_sort_total_sell_expensive_on_top");
-                        value: TibiaEnums.ESortOrder.TotalSellExpensiveOnTop }
-          ListElement { text: qsTrId("stash_sort_total_sell_expensive_on_bottom");
-                        value: TibiaEnums.ESortOrder.TotalSellExpensiveOnBottom }
-          ListElement { text: qsTrId("stash_sort_largest_stock_on_top");
-                        value: TibiaEnums.ESortOrder.LargestStockOnTop }
-          ListElement { text: qsTrId("stash_sort_largest_stock_on_bottom");
-                        value: TibiaEnums.ESortOrder.LargestStockOnBottom }
-        } //model: ListModel
+          textRole: "text"
+          valueRole: "value"
+          model: ListModel {
+            id: sortModel
+            ListElement { text: qsTrId("stash_sort_az");
+                          value: TibiaEnums.ESortOrder.AtoZ }
+            ListElement { text: qsTrId("stash_sort_za");
+                          value: TibiaEnums.ESortOrder.ZtoA }
+            ListElement { text: qsTrId("stash_sort_market_expensive_on_top");
+                          value: TibiaEnums.ESortOrder.MarketExpensiveOnTop }
+            ListElement { text: qsTrId("stash_sort_market_expensive_on_bottom");
+                          value: TibiaEnums.ESortOrder.MarketExpensiveOnBottom }
+            ListElement { text: qsTrId("stash_sort_total_market_expensive_on_top");
+                          value: TibiaEnums.ESortOrder.TotalMarketExpensiveOnTop }
+            ListElement { text: qsTrId("stash_sort_total_market_expensive_on_bottom");
+                          value: TibiaEnums.ESortOrder.TotalMarketExpensiveOnBottom }
+            ListElement { text: qsTrId("stash_sort_npc_expensive_on_top");
+                          value: TibiaEnums.ESortOrder.SellExpensiveOnTop }
+            ListElement { text: qsTrId("stash_sort_npc_expensive_on_bottom");
+                          value: TibiaEnums.ESortOrder.SellExpensiveOnBottom }
+            ListElement { text: qsTrId("stash_sort_total_npc_expensive_on_top");
+                          value: TibiaEnums.ESortOrder.TotalSellExpensiveOnTop }
+            ListElement { text: qsTrId("stash_sort_total_npc_expensive_on_bottom");
+                          value: TibiaEnums.ESortOrder.TotalSellExpensiveOnBottom }
+            ListElement { text: qsTrId("stash_sort_largest_stock_on_top");
+                          value: TibiaEnums.ESortOrder.LargestStockOnTop }
+            ListElement { text: qsTrId("stash_sort_largest_stock_on_bottom");
+                          value: TibiaEnums.ESortOrder.LargestStockOnBottom }
+          } //model: ListModel
 
-        onActivated: (index) => {
-          controller.sortOrder = sortModel.get(index).value
-        } //onActivated
-      } //TibiaComboBox
-    } //RowLayout
+          onActivated: (index) => {
+            controller.sortOrder = sortModel.get(index).value
+          } //onActivated
+        } //TibiaComboBox
+
+        TibiaCheckBox {
+          Layout.preferredWidth: mainLayout.thirdWidth
+          text: "%1 %2"
+            .arg(qsTrId("hide"))
+            .arg(qsTrId("delivery_task_items"))
+          shouldBeChecked: controller?.hideIsDeliveryTaskItem ?? false
+          onCheckedChanged: {
+            if (controller) {
+              root.resetStashScrollbarPosition = true;
+              controller.hideIsDeliveryTaskItem = checked;
+            }
+          } //onCheckedChanged
+        } //TibiaCheckBox
+      } //RowLayout
+
+      RowLayout {
+        spacing: TibiaStyle.marginRelated
+
+        TibiaComboBox {
+          id: categoryFilterComboBox
+          Layout.preferredWidth: mainLayout.thirdWidth
+          model: controller != null ? controller.categoryFilterModel : null
+          shouldBeCurrentIndex: controller != null ? controller.categoryFilterIndex : 0
+          onCurrentIndexChanged: {
+            if (controller != null) {
+              root.resetStashScrollbarPosition = true;
+              controller.categoryFilterIndex = currentIndex;
+            }
+          } //onCurrentIndexChanged
+        } // TibiaComboBox
+
+        TibiaComboBox {
+          id: traderFilterComboBox
+          Layout.fillWidth: true
+          popupMaxHeight: 400
+          model: controller != null ? controller.traderFilterModel : null
+          shouldBeCurrentIndex: controller != null ? controller.traderFilterIndex : 0
+          onCurrentIndexChanged: {
+            if (controller != null) {
+              root.resetStashScrollbarPosition = true;
+              controller.traderFilterIndex = currentIndex;
+            }
+          } //onCurrentIndexChanged
+        } // TibiaComboBox
+
+        TibiaCheckBox {
+          Layout.preferredWidth: mainLayout.thirdWidth
+          text: "%1 %2"
+            .arg(qsTrId("hide"))
+            .arg(qsTrId("astral_sources"))
+          shouldBeChecked: controller?.hideIsImbuementIngredient ?? false
+          onCheckedChanged: {
+            if (controller) {
+              root.resetStashScrollbarPosition = true;
+              controller.hideIsImbuementIngredient = checked;
+            }
+          } //onCheckedChanged
+        } //TibiaCheckBox
+      } //RowLayout
+    } //ColumnLayout
 
     TibiaFrame1PixelDown {
       id: scrollAreaFrame
@@ -199,7 +239,7 @@ TibiaDialog {
 
           footer: Item {
             height: TibiaStyle.containerSlotsMargin
-          } //header: Item
+          } //footer: Item
 
           model: controller != null ? controller.stashModel : null
 
@@ -218,7 +258,7 @@ TibiaDialog {
             //} else {
             //  root.resetStashScrollbarPosition = false;
             //}
-          } //onModelChanged
+          } //onCountChanged
 
           delegate: ContainerSlot {
             id: containerSlot
@@ -271,14 +311,14 @@ TibiaDialog {
                   + "</tr>"
 
                 if (model.npcSellValue > 0) {
-                  npcPriceInfo = qsTrId("iteminfo_pricing_npc") + ":";
+                  npcPriceInfo = qsTrId("iteminfo_npc_value") + ":";
                 }
 
                 if (model.tradeableInMarket) {
                   let npcPriceHigh = model.npcSellValue > model.marketAverageValue;
                   let marketPriceHigh = model.npcSellValue > 0 && model.marketAverageValue > model.npcSellValue;
 
-                  marketPriceInfo = qsTrId("iteminfo_pricing_market") + ":";
+                  marketPriceInfo = qsTrId("iteminfo_market_value") + ":";
 
                   if (npcPriceHigh) {
                     npcPriceInfo = TextHelper.wrapTextWithHtmlFontColor(

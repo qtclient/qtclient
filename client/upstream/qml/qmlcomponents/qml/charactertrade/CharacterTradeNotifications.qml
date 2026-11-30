@@ -47,7 +47,7 @@ ColumnLayout {
 
           footer: Item {
             height: TibiaStyle.marginNarrow
-          } //header: Item
+          } //footer: Item
 
           delegate: Item {
             height: outerLayout.height

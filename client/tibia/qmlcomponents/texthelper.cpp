@@ -233,6 +233,12 @@ QString TTextHelperQmlService::formatSecondsToMinutesTimeString(const qlonglong 
     return qtTrId("time_minutes").arg(QString::number((Seconds + 30) / 60));
 }
 
+/// "HH:MM": whole hours (at least two digits), then the minutes of the hour.
+QString TTextHelperQmlService::formatSecondsToShortHoursMinutesTimeString(const qlonglong Seconds)
+{
+    return QStringLiteral("%1:%2").arg(Seconds / 3600, 2, 10, QChar(u'0')).arg((Seconds / 60) % 60, 2, 10, QChar(u'0'));
+}
+
 QString TTextHelperQmlService::capitalizeEachWordInString(const QString& Text)
 {
     if (Text.isEmpty())

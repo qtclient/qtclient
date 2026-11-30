@@ -941,7 +941,7 @@ message ProtocolCharacterInfoKeyedValue {
   optional double value = 2;
 }
 
-// u64; 7x u16; bool; 4x u32; u8 soul; 5x u16; 3x u32; u8 n x skill (magic level first); u8 n x (u8 element, s16); 2x u16.
+// u64; 7x u16; bool; 4x u32; u8 soul; 5x u16; 3x u32; u8 n x skill (magic level first); u8 n x (u8 element, s16); 3x u16.
 message ProtocolCharacterInfoGeneralStats {
   optional uint64 experience = 1;
   optional uint32 level = 2;
@@ -969,6 +969,7 @@ message ProtocolCharacterInfoGeneralStats {
   repeated ProtocolCharacterInfoElementLevel specialized_magic_levels = 24;
   optional uint32 trailing_first = 25;
   optional uint32 trailing_second = 26;
+  optional uint32 reward_month_xp_bonus = 27;
 }
 
 message ProtocolCharacterInfoDeath {
@@ -1072,7 +1073,7 @@ message ProtocolCharacterInfoResistance {
   optional double value = 3;
 }
 
-// 7 crit chance, 6 crit damage, 5 life leech, 5 mana leech, 4 onslaught doubles; cleave; 7 perfect shot + 3 flat damage u16; weapon block; lists.
+// 7 crit chance, 6 crit damage, 5 life leech, 5 mana leech, 5 onslaught doubles; cleave; 7 perfect shot + 3 flat damage u16; weapon block; lists.
 message ProtocolCharacterInfoOffenceStats {
   repeated double crit_chance = 1;
   repeated double crit_damage = 2;
@@ -1113,7 +1114,7 @@ message ProtocolCharacterInfoOffenceStats {
   repeated ProtocolCharacterInfoKeyedValue elemental_pierce = 37;
 }
 
-// 5 dodge doubles; u32; u16; double; 5x u16; u8; s16; u16; 5 mitigation doubles; u8 n x resistance.
+// 6 dodge doubles; u32; u16; double; 5x u16; u8; s16; u16; 5 mitigation doubles; u8 n x resistance.
 message ProtocolCharacterInfoDefenceStats {
   repeated double dodge = 1;
   optional uint32 magic_shield = 2;
@@ -1131,7 +1132,7 @@ message ProtocolCharacterInfoDefenceStats {
   repeated ProtocolCharacterInfoResistance resistances = 14;
 }
 
-// 5 momentum, 4 dodge, 3 reflection doubles; u8; u8; two u8 n x (u32, u32); three u8 n x augment.
+// 6 momentum, 5 transcendence, 4 amplification doubles; u8; u8; two u8 n x (u32, u32); three u8 n x augment.
 message ProtocolCharacterInfoMiscStats {
   repeated double momentum = 1;
   repeated double dodge = 2;
@@ -1152,14 +1153,13 @@ message ProtocolDailyRewardObject {
   optional uint32 amount = 3;
 }
 
-// u8 n x (u8 kind: 1 object; 2 u8 prey wildcards; 3 u16 minutes, u16 percent XP boost; 4 u8 cosmetic tokens; 5 u8 bounty reroll tokens).
+// u8 n x (u8 kind: 1 object; 2 u8 prey wildcards; 3 u16 minutes, u16 percent XP boost; 4 u8 cosmetic tokens).
 message ProtocolDailyRewardContent {
   repeated ProtocolDailyRewardObject objects = 1;
   optional uint32 prey_wildcards = 2;
   optional uint32 xp_boost_minutes = 3;
   optional uint32 xp_boost_percent = 4;
   optional uint32 cosmetic_tokens = 5;
-  optional uint32 bounty_reroll_tokens = 6;
 }
 
 message ProtocolDailyRewardDay {
@@ -1167,7 +1167,7 @@ message ProtocolDailyRewardDay {
   optional ProtocolDailyRewardContent premium = 2;
 }
 
-// u8 index; u16 race; u16 required kills; u32 xp; u32 elite xp; u16 bounty points; u16 current kills; u8 claim state; u8 grade; bool elite; u16 dust.
+// u8 index; u16 race; u16 required kills; u32 xp; u32 elite xp; u16 bounty points; u16 current kills; u8 claim state; u8 grade; bool elite; u16 dust; bool escalated; bool bestiary completed; u16 elite bounty points.
 message ProtocolBountyTask {
   optional uint32 task_index = 1;
   optional uint32 race_id = 2;
@@ -1180,6 +1180,9 @@ message ProtocolBountyTask {
   optional uint32 grade = 9;
   optional bool elite = 10;
   optional uint32 reward_dust = 11;
+  optional bool escalated = 12;
+  optional bool bestiary_completed = 13;
+  optional uint32 reward_elite_bounty_points = 14;
 }
 
 // u16 level; bool upgradable; u16 cost.
@@ -1196,19 +1199,24 @@ message ProtocolBountyPreferredSlot {
   optional uint32 avoided_race_id = 3;
 }
 
-// u8 n x task; u8 difficulty; bool elite; 4 talismans; u8 n x preferred slot.
+// u8 n x task; u8 reroll token amount; u8 reroll token claim state; u8 difficulty; bool elite; 4 talismans; u8 n x preferred slot; u8 reroll token limit.
 message ProtocolTaskboardBounty {
   repeated ProtocolBountyTask tasks = 1;
   optional uint32 difficulty = 2;
   optional bool elite_enabled = 3;
   repeated ProtocolBountyTalisman talismans = 4;
   repeated ProtocolBountyPreferredSlot preferred_slots = 5;
+  optional uint32 reroll_token_amount = 6;
+  optional uint32 reroll_token_claim_state = 7;
+  optional uint32 reroll_token_limit = 8;
 }
 
+// u16 race; u16 total; u16 current; bool bestiary completed.
 message ProtocolWeeklyKillTask {
   optional uint32 race_id = 1;
   optional uint32 total = 2;
   optional uint32 current = 3;
+  optional bool bestiary_completed = 4;
 }
 
 // u8 slot; u32 object; u32 required; u32 available; u8 delivered.
@@ -1220,7 +1228,7 @@ message ProtocolWeeklyDeliveryTask {
   optional uint32 delivered = 5;
 }
 
-// u16; u16; u8 n x (u16, u16, u16); u8 n x delivery; u8; u32; u32; u8; u8; u8; u8; u32; bool; u32; u32.
+// u16; u16; u8 n x (u16, u16, u16, bool); u8 n x delivery; u8; u32; u32; u8; u8; u8; u8; u32; bool; u32; u32.
 message ProtocolTaskboardWeekly {
   optional uint32 any_creature_total = 1;
   optional uint32 any_creature_current = 2;
@@ -1239,7 +1247,7 @@ message ProtocolTaskboardWeekly {
   optional uint32 reward_soul_seals = 15;
 }
 
-// u8 type; type 4: u16 purchased; else string name, string description, u32 id, outfit: u8 addons, double object: u32 second id; u32 price; u8 status.
+// u8 type; types other than 4-7: string name, string description, u32 id; types 4, 5: u16 purchased; outfit (2): u8 addons; bed (3): u32 second id; u32 price; u8 status.
 message ProtocolTaskboardOffer {
   optional uint32 offer_type = 1;
   optional string name = 2;
@@ -1250,6 +1258,23 @@ message ProtocolTaskboardOffer {
   optional uint32 purchased = 7;
   optional uint32 price = 8;
   optional uint32 status = 9;
+}
+
+// CIP RewardMonthSingleReward: s32 value; u8 unit (one character, '%' or 'x'); string name; u8 type.
+message RewardMonthSingleReward {
+  optional string unit = 1;
+  optional string name = 2;
+  optional int32 value = 3;
+  optional uint32 reward_type = 4;
+}
+
+// CIP RewardMonthDay: u8 n x reward; u8 claim type; u8 replaces the active bonus (1); u8 current day (non-zero); bool, u32 seconds until the claim ends when set.
+message RewardMonthDay {
+  repeated RewardMonthSingleReward rewards = 1;
+  optional uint32 claim_type = 2;
+  optional uint32 claim_end_seconds = 3;
+  optional bool current_day = 4;
+  optional bool replaces_active_bonus = 5;
 }
 
 // u8 id; u8 tier; bool assigned; assigned only: u16 race, u32 removal cost.
@@ -2018,9 +2043,22 @@ message GameserverMessageBossDifficultySelection {
   }
 }
 
+// server opcode 0x5A (90) — RewardMonthDialog
+// classic: u8 show hint (non-zero); u8 experience; u8 prey wildcard limit; u8 n x day
+// CIP TProtobufServerMessageTranslator::v211.
+message GameserverMessageRewardMonthDialog {
+  repeated RewardMonthDay days = 1;
+  optional uint32 experience = 2;
+  optional uint32 prey_wildcard_limit = 3;
+  optional bool show_hint = 4;
+  extend GameserverMessage {
+    optional GameserverMessageRewardMonthDialog gameserver_message_reward_month_dialog = 90;
+  }
+}
+
 // server opcode 0x5B (91) — Taskboard
 // classic: u8 type (0 bounty, 1 weekly, 2 shop); body by type
-// CIP TProtobufServerMessageTranslator::v211.
+// CIP TProtobufServerMessageTranslator::v212.
 message GameserverMessageTaskboard {
   optional uint32 board_type = 1;
   optional ProtocolTaskboardBounty bounty = 2;
@@ -2876,7 +2914,7 @@ message GameserverMessagePlayerDataBasic {
 }
 
 // server opcode 0xA0 (160) — PlayerDataCurrent
-// classic: u32 health, max health, free capacity; u64 experience; u16 level, level percent (hundredths); u16 base xp gain, low level bonus, store boost, stamina factor (percent); u32 mana, max mana; u8 soul; u16 stamina, base speed, regeneration, offline training, store boost time; bool store boost purchasable; u32 mana shield, max mana shield; u16 daily reward boost (percent), daily reward boost time
+// classic: u32 health, max health, free capacity; u64 experience; u16 level, level percent (hundredths); u16 base xp gain, low level bonus, store boost, stamina factor (percent); u32 mana, max mana; u8 soul; u16 stamina, base speed, regeneration, offline training, store boost time; bool store boost purchasable; u32 mana shield, max mana shield; u16 daily reward boost (percent), daily reward boost time; u16 reward month (Anniversary Calendar) boost (percent)
 // CIP TProtobufServerMessageTranslator::v50.
 message GameserverMessagePlayerDataCurrent {
   optional uint32 health = 1;
@@ -2902,6 +2940,7 @@ message GameserverMessagePlayerDataCurrent {
   optional uint32 max_mana_shield = 21;
   optional uint32 daily_reward_xp_boost = 22;
   optional uint32 daily_reward_xp_boost_seconds = 23;
+  optional uint32 reward_month_xp_bonus = 24;
   extend GameserverMessage {
     optional GameserverMessagePlayerDataCurrent gameserver_message_player_data_current = 160;
   }
@@ -3966,7 +4005,7 @@ message GameserverMessageShowMessageDialog {
 }
 
 // server opcode 0xEE (238) — ResourceBalance
-// classic: u8 type; s32 for types 30-33, 60, 80, 86-89, else u64
+// classic: u8 type; s32 for types 30-33, 60, 80, 86-90, else u64
 // CIP TProtobufServerMessageTranslator::v156.
 message GameserverMessageResourceBalance {
   optional uint64 value = 1;
@@ -4324,6 +4363,16 @@ message GameclientMessageSetClientOptions {
   optional bool turn_towards_move_direction = 1;
   extend GameclientMessage {
     optional GameclientMessageSetClientOptions gameclient_message_set_client_options = 46;
+  }
+}
+
+// client opcode 0x5E (94) — RewardMonthClaim
+// classic: u8 day index
+// CIP TProtobufClientMessageTranslator::v120.
+message GameclientMessageRewardMonthClaim {
+  optional uint32 day_index = 1;
+  extend GameclientMessage {
+    optional GameclientMessageRewardMonthClaim gameclient_message_reward_month_claim = 94;
   }
 }
 

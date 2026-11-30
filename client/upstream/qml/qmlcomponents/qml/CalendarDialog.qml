@@ -146,9 +146,9 @@ TibiaDialog {
             isVisibleMonth: styleData.visibleMonth
             dayOfMonthNumber: styleData.date.getDate()
             eventModel: root.events[dateString]
+            markerEventModel: controller != null ? controller.getMarkerEventsForDay(dateString) : []
             rightFrameVisible: styleData.date.getDay() != 0
             tooltip: controller != null ? controller.getTooltipForDay(dateString) : ""
-            seasonalTooltip: controller != null ? controller.getSeasonalTooltipForDay(dateString) : ""
           } //dayDelegate: TibiaCalendarDay
         } //style: CalendarStyle
       } //Calendar

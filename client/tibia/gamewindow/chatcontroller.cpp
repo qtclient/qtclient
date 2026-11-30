@@ -1,3 +1,4 @@
+#include "creatures/creaturestorage.h"
 #include "creatures/vipstorage.h"
 #include "game/gamesessionbase.h"
 #include "chatcontroller.h"
@@ -102,6 +103,16 @@ QString ownName(const std::shared_ptr<game::IGameSession>& gameSession)
 {
     const auto* session = dynamic_cast<const game::TGameSessionBase*>(gameSession.get());
     return session ? session->characterName() : QString();
+}
+
+/// The own creature's name; empty without a session or before the own
+/// creature is known.
+QString playerName(const std::shared_ptr<game::IGameSession>& gameSession)
+{
+    const auto* session = dynamic_cast<const game::TGameSessionBase*>(gameSession.get());
+    const std::shared_ptr<creatures::TCreature> player =
+        session && session->creatureStorage() ? session->creatureStorage()->player() : nullptr;
+    return player ? player->name() : QString();
 }
 
 /// A session takes the messages (its queue sends them).
@@ -1466,10 +1477,31 @@ QString TChatController::sendChatMessageTo(chat::TChatChannel* channel, const QS
     return sendChatMessage(chatMessage, 0, isSpell, spellCastType, channel);
 }
 
+namespace {
+
+/// Whether the text has a character the chat cannot send: a C0 control
+/// character, DEL or a C1 control character (by its Latin-1 code).
+bool containsControlCharacters(const QString& text)
+{
+    const QByteArray latin1 = text.toLatin1();
+    return std::any_of(latin1.cbegin(), latin1.cend(), [](const char c) {
+        const auto code = static_cast<unsigned char>(c);
+        return code < 0x20 || (code >= 0x7f && code < 0xa0);
+    });
+}
+
+}
+
 QString TChatController::sendChatMessage(const QString& chatMessage, const int chatVolume, const bool isSpell, const int spellCastType,
                                          TChatChannel* target)
 {
     QString keep;
+    // A message with control characters is refused before anything else
+    // (not even kept in the input history).
+    if (containsControlCharacters(chatMessage)) {
+        Q_EMIT publishGameAction(std::make_shared<input::TGameActionSetStatusLine>(qtTrId("sorry_not_possible")));
+        return keep;
+    }
     if (!m_chatChannelStorage)
         return keep;
     addEntryToChatInputHistory(chatMessage);
@@ -1868,7 +1900,7 @@ void TChatController::showEntryMenu(TChatChannelController* model, const int row
     if (!m_actionProvider)
         return;
     const input::TGameActionList candidates = m_actionProvider->entryGameActions(
-        model->plainTextAt(row), *entry, model->hasSelection() ? model->selectedText() : QString(), ownName(m_gameSession), model == &m_secondary);
+        model->plainTextAt(row), *entry, model->hasSelection() ? model->selectedText() : QString(), playerName(m_gameSession), model == &m_secondary);
     showMenu(candidates, EntryMenuOrder, ChatEntryContext, button, modifiers, model, nullptr);
 }
 

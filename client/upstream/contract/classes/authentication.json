@@ -102,6 +102,9 @@
    "onRequestNewLoginConfirmationCode": [
     "void onRequestNewLoginConfirmationCode(tibia::authentication::ELoginConfirmationMethod Method)"
    ],
+   "onSMSServiceDisabled": [
+    "void onSMSServiceDisabled()"
+   ],
    "onShowCharacterSelectionStateEntered": [
     "void onShowCharacterSelectionStateEntered()"
    ],
@@ -270,6 +273,9 @@
    ],
    "loginConfirmationCodeRequestSuccessful": [
     "void loginConfirmationCodeRequestSuccessful(bool Value)"
+   ],
+   "smsServiceDisabled": [
+    "void smsServiceDisabled()"
    ],
    "tooManyLoginConfirmationCodeRequests": [
     "void tooManyLoginConfirmationCodeRequests()"

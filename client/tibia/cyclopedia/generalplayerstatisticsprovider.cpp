@@ -26,6 +26,7 @@ TGeneralPlayerStatisticsProvider::TGeneralPlayerStatisticsProvider(
     m_experienceRates.lowLevelBonus = s.low_level_xp_bonus() / 100.0;
     m_experienceRates.storeBoost = s.xp_boost_percent() / 100.0;
     m_experienceRates.dailyRewardBoost = s.trailing_first() / 100.0;
+    m_experienceRates.rewardMonthBonus = s.reward_month_xp_bonus() / 100.0;
     m_experienceRates.staminaMultiplier = s.stamina_xp_bonus() / 100.0;
     for (const auto& entry : s.specialized_magic_levels())
         m_specialMagicLevels.emplace_back(static_cast<int>(entry.element()), entry.value());

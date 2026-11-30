@@ -1,5 +1,6 @@
 #include "calendardialogcontroller.h"
 
+#include "gamewindow/markerevents.h"
 #include "input/gameactionhandlers.h"
 #include "news/eventqmlentry.h"
 #include "news/eventsuploader.h"
@@ -9,6 +10,9 @@
 #include <QJsonObject>
 
 #include <algorithm>
+#include <map>
+#include <utility>
+#include <vector>
 
 namespace tibia::gamewindow {
 
@@ -64,50 +68,66 @@ QDate TCalendarDialogController::maximumDate() const
     return QDate(last.year(), last.month(), last.daysInMonth());
 }
 
-/// Rebuilds both maps from the events storage: every day of an event gets an
-/// entry in its list, keyed "yyyy-MM-dd"; each day's list is sorted by
-/// priority, then title.
+/// Rebuilds the maps from the events storage, keyed "yyyy-MM-dd": every day
+/// of an event without a marker type gets an entry in its list, each day's
+/// list sorted by priority, then title. Events with a marker type, in that
+/// order, add their tooltip to the day's marker of their type.
 void TCalendarDialogController::updateEvents()
 {
     clearEvents();
     if (!m_pEventsStorage)
         return;
+    std::vector<std::pair<news::TEventInformation, std::unique_ptr<news::TEventQMLEntry>>> markerEvents;
     for (const news::TEventInformation& event : m_pEventsStorage->events()) {
-        QVariantMap& map = event.isSeasonal ? m_seasonalEventsMap : m_eventsMap;
+        if (event.markerType) {
+            markerEvents.emplace_back(event, std::make_unique<news::TEventQMLEntry>(event, false));
+            continue;
+        }
         for (QDate day = event.startDate; day <= event.endDate; day = day.addDays(1)) {
             const QString key = day.toString(QStringLiteral("yyyy-MM-dd"));
-            if (!map.contains(key))
-                map.insert(key, QVariant::fromValue(QList<QObject*>()));
-            QList<QObject*> entries = entriesOf(map.value(key));
-            const bool edge = !event.isSeasonal && (day == event.startDate || day == event.endDate);
+            if (!m_eventsMap.contains(key))
+                m_eventsMap.insert(key, QVariant::fromValue(QList<QObject*>()));
+            QList<QObject*> entries = entriesOf(m_eventsMap.value(key));
+            const bool edge = day == event.startDate || day == event.endDate;
             entries.append(new news::TEventQMLEntry(event, edge));
-            map.insert(key, QVariant::fromValue(entries));
+            m_eventsMap.insert(key, QVariant::fromValue(entries));
         }
     }
-    for (QVariantMap* map : { &m_eventsMap, &m_seasonalEventsMap }) {
-        for (auto it = map->begin(); it != map->end(); ++it) {
-            QList<QObject*> entries = entriesOf(it.value());
-            std::sort(entries.begin(), entries.end(), [](const QObject* a, const QObject* b) {
-                return news::TEventQMLEntry::lessThan(static_cast<const news::TEventQMLEntry*>(a),
-                                                      static_cast<const news::TEventQMLEntry*>(b));
-            });
-            it.value() = QVariant::fromValue(entries);
-        }
+    for (auto it = m_eventsMap.begin(); it != m_eventsMap.end(); ++it) {
+        QList<QObject*> entries = entriesOf(it.value());
+        std::sort(entries.begin(), entries.end(), [](const QObject* a, const QObject* b) {
+            return news::TEventQMLEntry::lessThan(static_cast<const news::TEventQMLEntry*>(a),
+                                                  static_cast<const news::TEventQMLEntry*>(b));
+        });
+        it.value() = QVariant::fromValue(entries);
     }
+
+    std::stable_sort(markerEvents.begin(), markerEvents.end(), [](const auto& left, const auto& right) {
+        return news::TEventQMLEntry::lessThan(left.second.get(), right.second.get());
+    });
+    const QString format = QStringLiteral("<u>%1:</u><br>\n%2");
+    QMap<QString, std::map<int, QStringList>> markersByDay;
+    for (const auto& markerEvent : markerEvents) {
+        const news::TEventInformation& event = markerEvent.first;
+        const QString tooltip = format.arg(event.name, event.description);
+        for (QDate day = event.startDate; day <= event.endDate; day = day.addDays(1))
+            markersByDay[day.toString(QStringLiteral("yyyy-MM-dd"))][*event.markerType].append(tooltip);
+    }
+    for (auto it = markersByDay.cbegin(); it != markersByDay.cend(); ++it)
+        m_markerEventsMap.insert(it.key(), buildMarkerEvents(it.value()));
 }
 
 /// Deletes every day's entries and empties both maps.
 void TCalendarDialogController::clearEvents()
 {
-    for (QVariantMap* map : { &m_eventsMap, &m_seasonalEventsMap }) {
-        for (auto it = map->begin(); it != map->end(); ++it) {
-            const QList<QObject*> entries = entriesOf(it.value());
-            it.value() = QVariant();
-            for (QObject* entry : entries)
-                delete entry;
-        }
-        map->clear();
+    for (auto it = m_eventsMap.begin(); it != m_eventsMap.end(); ++it) {
+        const QList<QObject*> entries = entriesOf(it.value());
+        it.value() = QVariant();
+        for (QObject* entry : entries)
+            delete entry;
     }
+    m_eventsMap.clear();
+    m_markerEventsMap.clear();
 }
 
 void TCalendarDialogController::showDialog()
@@ -147,9 +167,9 @@ QString TCalendarDialogController::getTooltipForDay(const QString& DateString)
     return tooltipFor(m_eventsMap, DateString);
 }
 
-QString TCalendarDialogController::getSeasonalTooltipForDay(const QString& DateString)
+QVariantList TCalendarDialogController::getMarkerEventsForDay(const QString& DateString)
 {
-    return tooltipFor(m_seasonalEventsMap, DateString);
+    return m_markerEventsMap.value(DateString);
 }
 
 void TCalendarDialogController::handleGameAction(const input::IGameAction& action)

@@ -137,12 +137,58 @@ Item {
 
           } // Image
         } // Component
+
+        Component {
+          id: elitePromotionPointComponent
+          Image {
+
+            width: TibiaStyle.mapWindowPixelPerField
+            height: TibiaStyle.mapWindowPixelPerField
+
+            source: "/images/taskboard/icon_tasksystem_promotionpoint.png"
+
+            // marks the offer as elite, like elite bounty tasks
+            Image {
+              anchors.right: parent.right
+              anchors.top: parent.top
+              source: "/images/taskboard/icon-difficulty.png"
+            } // Image
+
+          } // Image
+        } // Component
+
+        Component {
+          id: weeklyTasksTalismanComponent
+          Image {
+
+            width: TibiaStyle.mapWindowPixelPerField
+            height: TibiaStyle.mapWindowPixelPerField
+
+            source: "/images/skin/classic/icon-bountytalisman-weekly-tasks.png"
+
+          } // Image
+        } // Component
+
+        Component {
+          id: rerollTokenLimitComponent
+          Image {
+
+            width: TibiaStyle.mapWindowPixelPerField
+            height: TibiaStyle.mapWindowPixelPerField
+
+            source: "/images/skin/classic/icon-bounty-rerolletoken-limit-increase.png"
+
+          } // Image
+        } // Component
       
         
         sourceComponent: (root.rewardType == TaskboardRewardListModel.Object) ? singleObjectComponent : 
           (root.rewardType == TaskboardRewardListModel.Outfit || root.rewardType == TaskboardRewardListModel.Mount) ? outfitComponent : 
            (root.rewardType == TaskboardRewardListModel.Bed) ? bedComponent : 
            (root.rewardType == TaskboardRewardListModel.PromotionPoint) ? promotionPointComponent : 
+           (root.rewardType == TaskboardRewardListModel.ElitePromotionPoint) ? elitePromotionPointComponent : 
+           (root.rewardType == TaskboardRewardListModel.WeeklyTasksTalisman) ? weeklyTasksTalismanComponent : 
+           (root.rewardType == TaskboardRewardListModel.RerollTokenLimit) ? rerollTokenLimitComponent : 
            undefined
         
       } // Loader

@@ -574,6 +574,16 @@ Item {
                 }
               } // TableViewColumn
 
+              Connections {
+                target: bestiaryMonsterList.model
+                ignoreUnknownSignals: true
+
+                function onLayoutChanged() {
+                  bestiaryMonsterList.selection.clear()
+                  bestiaryMonsterList.currentRow = -1
+                }
+              }
+
               property bool __preventInitialSelection: false
               onModelChanged: {
                 __preventInitialSelection = true;

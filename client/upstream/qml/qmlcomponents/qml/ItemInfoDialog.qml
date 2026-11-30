@@ -87,7 +87,7 @@ Item {
     opacity: itemSelected ? 1 : 0;
 
     TibiaText {
-      text: qsTrId("iteminfo_pricing_caption")
+      text: qsTrId("iteminfo_value_source_caption")
     } // TibiaText
 
     ButtonGroup {
@@ -102,7 +102,7 @@ Item {
     TibiaRadioButton {
       id: npcPriceValueSelect
       property bool controllerChecked: controller != null && controller.primaryLootValueSource == 0
-      text: qsTrId("iteminfo_pricing_npc")
+      text: qsTrId("iteminfo_npc_value")
       ButtonGroup.group: priceGroup
 
       onControllerCheckedChanged: {
@@ -115,7 +115,7 @@ Item {
     TibiaRadioButton {
       id: marketPriceValueSelect
       property bool controllerChecked: controller != null && controller.primaryLootValueSource == 1
-      text: qsTrId("iteminfo_pricing_market")
+      text: qsTrId("iteminfo_market_value")
       ButtonGroup.group: priceGroup
 
       onControllerCheckedChanged: {
@@ -230,7 +230,7 @@ Item {
         visible: itemSelected
 
         TibiaText {
-          text: qsTrId("iteminfo_market_average")
+          text: qsTrId("iteminfo_market_value") + ":"
         }
 
         Item {

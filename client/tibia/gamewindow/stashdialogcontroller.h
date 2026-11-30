@@ -19,6 +19,7 @@
 #include <map>
 #include <memory>
 #include <set>
+#include <variant>
 #include <vector>
 
 class QQmlEngine;
@@ -60,10 +61,24 @@ public:
     void setTrader(const QString& trader);
     /// cip::tibia::qmlcomponents::enums::ESortOrder.
     void setSortOrder(int order);
+    /// How the delivery task item flag filters the types (EFlagFilter).
+    void setDeliveryTaskItemFilter(int filter);
+    /// How the imbuement ingredient flag filters the types (EFlagFilter).
+    void setImbuementIngredientFilter(int filter);
     int category() const { return m_category; }
     int sortOrder() const { return m_sortOrder; }
-    /// No name, category -1 (nothing passes) and no trader.
+    /// No name, category -1 (nothing passes), no trader and no flag filter.
     void resetFilters();
+
+    /// How a flag of the types filters them.
+    enum EFlagFilter
+    {
+        NoFlagFilter = 0,
+        /// Only the flagged types (chosen in the category list).
+        ShowOnlyFlagged = 1,
+        /// The flagged types are hidden.
+        HideFlagged = 2,
+    };
 
 protected:
     bool filterAcceptsRow(int sourceRow, const QModelIndex& sourceParent) const override;
@@ -75,6 +90,8 @@ private:
     QString m_name;
     int m_category = TAppearanceTypeListModelSortFilterProxy::AllCategories;
     QString m_trader;
+    int m_deliveryTaskItemFilter = NoFlagFilter;
+    int m_imbuementIngredientFilter = NoFlagFilter;
     int m_sortOrder = 1;
     QCollator m_collator;
 };
@@ -99,11 +116,25 @@ public:
                            QQmlEngine* Engine, QQuickItem* DialogParentItem, QObject* parent = nullptr);
     ~TStashDialogController() override;
 
+    /// A flag entry of the category list: shows only the stored types with that flag.
+    enum class EShowFlagEntry
+    {
+        DeliveryTaskItems = 0,
+        ImbuementIngredients = 1,
+    };
+
+    QString nameFilter() const override { return m_filter.name; }
     void setNameFilter(const QString& name) override;
+    int categoryFilterIndex() const override;
     void setCategoryFilterIndex(int index) override;
+    int traderFilterIndex() const override;
     void setTraderFilterIndex(int index) override;
     void setSortOrder(int order) override;
     int sortOrder() const override { return m_proxy.sortOrder(); }
+    bool hideIsDeliveryTaskItem() const override { return m_filter.deliveryTaskItems == TStashProxyModel::HideFlagged; }
+    void setHideIsDeliveryTaskItem(bool hide) override;
+    bool hideIsImbuementIngredient() const override { return m_filter.imbuementIngredients == TStashProxyModel::HideFlagged; }
+    void setHideIsImbuementIngredient(bool hide) override;
 
 public Q_SLOTS:
     /// CIP .
@@ -124,16 +155,22 @@ public Q_SLOTS:
     /// CIP connector: the dialog closes and its filters and list reset; then it
     /// follows `GameSession`'s stash storage and container protocol handler.
     void connectToGameSession(const std::shared_ptr<game::IGameSession>& GameSession);
-    void onMarketDialogDialogClosed() override;
+    void onMarketDialogClosed() override;
     void onManageLootContainerDialogClosed() override;
 
 private:
-    /// The name and the two filter indices, applied and remembered together.
+    /// An entry of the category list: a market category or a flag.
+    using TCategoryEntry = std::variant<int, EShowFlagEntry>;
+
+    /// The name, category, trader and flag filters, applied and remembered together.
     struct Filter
     {
         QString name;
-        int categoryIndex = 0;
-        int traderIndex = 0;
+        int category = TAppearanceTypeListModelSortFilterProxy::AllCategories;
+        QString trader;
+        /// TStashProxyModel::EFlagFilter of each flag.
+        int deliveryTaskItems = TStashProxyModel::NoFlagFilter;
+        int imbuementIngredients = TStashProxyModel::NoFlagFilter;
     };
 
     /// CIP TContainerGameActionProvider::v4 for a stash type.
@@ -141,8 +178,17 @@ private:
     int count(uint16_t typeId) const;
     void applyFilter(const Filter& filter);
     void saveFilter();
-    /// The categories of the stored types, "all" first.
-    void setCategories(const std::set<int>& categories);
+    /// The category list entry the filter selects: a "show only" flag, else its category.
+    TCategoryEntry selectedCategoryEntry() const;
+    /// Selects `entry` of the category list (all categories when it is not
+    /// listed) with the given flag filters; a "show only" flag filter only
+    /// stays when `entry` is that flag.
+    void setCategoryFilter(TCategoryEntry entry, int deliveryTaskItems, int imbuementIngredients);
+    /// Filters by the trader `trader` of the trader list, none when it is not listed.
+    void setTraderFilter(const QString& trader);
+    /// The category list: "all" first, then the categories of the stored
+    /// types, then the flags they carry, each by name.
+    void setCategories(const std::set<int>& categories, const std::set<EShowFlagEntry>& flags);
     /// The NPCs the trader filter offers, "all" first.
     void setTraders(const std::set<QString>& traders);
     /// The market or loot container dialog closed after the stash made way for it.
@@ -157,8 +203,9 @@ private:
     std::shared_ptr<game::IGameSession> m_gameSession;
     std::shared_ptr<container::TStashStorage> m_stashStorage;
     std::shared_ptr<container::TContainerProtocolMessageHandler> m_containerProtocolMessageHandler;
-    std::vector<int> m_categories;
+    std::vector<TCategoryEntry> m_categories;
     QStringList m_traders;
+    Filter m_filter;
     Filter m_savedFilter;
     TAppearanceTypeListModel m_model;
     TStashProxyModel m_proxy;

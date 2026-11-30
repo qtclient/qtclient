@@ -841,10 +841,10 @@ Item {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     eventModel: controller != null ? controller.eventsScheduleCurrent : null
+                    markerEventModel: controller != null ? controller.eventsScheduleCurrentMarkerEvents : null
                     isToday: true
                     isVisibleMonth: true
                     tooltip: controller != null? controller.eventsScheduleCurrentTooltip : ""
-                    seasonalTooltip: controller != null? controller.eventsScheduleCurrentSeasonalTooltip : ""
                     rightFrameVisible: true
                     isEntryOfCalendar: false
                   } //TibiaCalendarDay
@@ -864,10 +864,10 @@ Item {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     eventModel: controller != null ? controller.eventsScheduleUpcoming : null
+                    markerEventModel: controller != null ? controller.eventsScheduleUpcomingMarkerEvents : null
                     isToday: false
                     isVisibleMonth: false
                     tooltip: controller != null? controller.eventsScheduleUpcomingTooltip : ""
-                    seasonalTooltip: controller != null? controller.eventsScheduleUpcomingSeasonalTooltip : ""
                     rightFrameVisible: false
                     isEntryOfCalendar: false
                   } //TibiaCalendarDay

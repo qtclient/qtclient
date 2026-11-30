@@ -85,6 +85,9 @@ inline bool mutableServerExtensionGenerated(::tibia::protobuf::protocol::Gameser
     case 47:
         msg.MutableExtension(GameserverMessageBossDifficultySelection::gameserver_message_boss_difficulty_selection);
         return true;
+    case 90:
+        msg.MutableExtension(GameserverMessageRewardMonthDialog::gameserver_message_reward_month_dialog);
+        return true;
     case 91:
         msg.MutableExtension(GameserverMessageTaskboard::gameserver_message_taskboard);
         return true;
@@ -630,6 +633,9 @@ inline bool mutableClientExtensionGenerated(::tibia::protobuf::protocol::Gamecli
         return true;
     case 46:
         msg.MutableExtension(GameclientMessageSetClientOptions::gameclient_message_set_client_options);
+        return true;
+    case 94:
+        msg.MutableExtension(GameclientMessageRewardMonthClaim::gameclient_message_reward_month_claim);
         return true;
     case 95:
         msg.MutableExtension(GameclientMessageTaskboard::gameclient_message_taskboard);

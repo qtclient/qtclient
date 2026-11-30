@@ -1247,7 +1247,7 @@ void TSkillWheelPageController::onMessageDialogAcceptClicked()
     if (mode == DeletePresetMessage) {
         deleteCurrentPreset();
     } else if (mode == SwitchPresetMessage) {
-        savePresetChangesThanSwapPreset();
+        savePresetChangesThenSwapPreset();
     } else if (mode == CloseMessage) {
         apply();
         Q_EMIT closeConfirmed();
@@ -1259,18 +1259,18 @@ void TSkillWheelPageController::onMessageDialogDiscardClicked()
 {
     const EMessageMode mode = std::exchange(m_messageMode, NoMessage);
     if (mode == SwitchPresetMessage)
-        discardPresetChangesThanSwapPreset();
+        discardPresetChangesThenSwapPreset();
     else if (mode == CloseMessage)
         Q_EMIT closeConfirmed();
 }
 
-void TSkillWheelPageController::savePresetChangesThanSwapPreset()
+void TSkillWheelPageController::savePresetChangesThenSwapPreset()
 {
     requestSaveCurrentPreset();
     selectPresetByName(m_pendingPreset, true);
 }
 
-void TSkillWheelPageController::discardPresetChangesThanSwapPreset()
+void TSkillWheelPageController::discardPresetChangesThenSwapPreset()
 {
     selectPresetByName(m_pendingPreset, true);
     m_pendingPreset.clear();
@@ -1283,7 +1283,7 @@ void TSkillWheelPageController::apply()
     const std::optional<TWheel> current = m_storage->currentSkillWheel();
     if (!current || !isValid(current->points))
         return;
-    Q_EMIT preapareToSkipNextOpenForOwnPlayer();
+    Q_EMIT prepareToSkipNextOpenForOwnPlayer();
     m_storage->addOrReplacePreset(m_currentPresetName, *current);
     Q_EMIT publishGameAction(std::make_shared<input::gameactions::TGameActionSaveSkillWheel>(*current));
 }
@@ -1968,7 +1968,7 @@ TSkillWheelDialogController::TSkillWheelDialogController(const QString& plannerU
     connect(&m_skipNextOpenForOwnPlayerTimer, &QTimer::timeout, this, &TSkillWheelDialogController::clearSkipNextOpenForOwnPlayer);
     connect(m_page, &TSkillWheelPageController::publishGameAction, this, &TSkillWheelDialogController::publishGameAction);
     connect(m_page, &TSkillWheelPageController::closeConfirmed, this, &TSkillWheelDialogController::closeDialog);
-    connect(m_page, &TSkillWheelPageController::preapareToSkipNextOpenForOwnPlayer, this, &TSkillWheelDialogController::skipNextOpenForOwnPlayer);
+    connect(m_page, &TSkillWheelPageController::prepareToSkipNextOpenForOwnPlayer, this, &TSkillWheelDialogController::skipNextOpenForOwnPlayer);
     connect(m_page, &TSkillWheelPageController::requestShowGemAtelier, this, &TSkillWheelDialogController::onRequestShowGemAtelier);
     connect(m_page, &TSkillWheelPageController::requestShowFragmentWorkshop, this, &TSkillWheelDialogController::onRequestShowFragmentWorkshop);
     connect(m_atelier, &TGemAtelierPageController::publishGameAction, this, &TSkillWheelDialogController::publishGameAction);
@@ -2072,7 +2072,8 @@ void TSkillWheelDialogController::openDialogTab(const EDialogTab tab)
         showDialog();
         m_page->clearSelection();
     }
-    if (tab == Wheel)
+    // A skipped open keeps the wheel the player is looking at.
+    if (tab == Wheel && !skipped)
         m_page->useServerSkillWheelAsCurrent();
     switchTab(tab);
     clearSkipNextOpenForOwnPlayer();

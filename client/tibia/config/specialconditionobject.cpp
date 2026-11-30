@@ -13,7 +13,7 @@ const char* const StateKeys[] = {
     "poisoned", "fire", "energy", "drunk", "manashield_group", "gostrengthslow", "gostrengthboost", "logoutblock",
     "drowning", "ice", "holy", "death", "strengthened", "protectionzoneblock", "inprotectionzone", "bleeding",
     "hexhealing", "hexdamage", "hexhitpoints", "rooted", "feared", "highrisk_group", "highrisk_group", "highrisk_group",
-    "highrisk_group", "highrisk_group", "manashield_group", "agony", "powerless", "monkvirtue",
+    "highrisk_group", "highrisk_group", "manashield_group", "agony", "powerless", "monkvirtue", "rewardmonthbonus",
 };
 
 /// EPlayerStateFlag tooltips, indexed by bit.
@@ -21,7 +21,7 @@ const char* const StateTooltipKeys[] = {
     "poisoned", "burning", "electrified", "drunk", "manashield", "paralysed", "hasted", "logoutblock",
     "drowning", "freezing", "dazzled", "cursed", "strengthened", "pzblock", "pz", "bleeding",
     "hexhealing", "hexdamage", "hexhitpoints", "rooted", "feared", "highrisk_group", "highrisk_group", "highrisk_group",
-    "highrisk_group", "highrisk_group", "manashield", "agony", "powerless", "monkvirtue",
+    "highrisk_group", "highrisk_group", "manashield", "agony", "powerless", "monkvirtue", "rewardmonthbonus",
 };
 
 /// EPlayerKillerFlag 1..6.

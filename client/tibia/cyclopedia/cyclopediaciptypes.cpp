@@ -320,6 +320,7 @@ CyclopediaCharacterOffenceStats offenceStats(const ::tibia::protobuf::protocol::
     data.onslaughtBase = at(o.onslaught(), 1);
     data.onslaughtBonus = at(o.onslaught(), 2);
     data.onslaughtEventBonus = at(o.onslaught(), 3);
+    data.onslaughtRewardMonth = at(o.onslaught(), 4);
     data.cleavePercent = o.cleave();
     for (const uint32_t value : o.perfect_shot())
         data.perfectShotDamage.push_back(static_cast<uint16_t>(value));
@@ -392,13 +393,16 @@ CyclopediaCharacterMiscStats miscStats(const ::tibia::protobuf::protocol::Protoc
     data.momentumBonus = at(m.momentum(), 2);
     data.momentumWheel = at(m.momentum(), 3);
     data.momentumEventBonus = at(m.momentum(), 4);
+    data.momentumRewardMonth = at(m.momentum(), 5);
     data.dodgeTotal = at(m.dodge(), 0);
     data.dodgeBase = at(m.dodge(), 1);
     data.dodgeBonus = at(m.dodge(), 2);
     data.dodgeWheel = at(m.dodge(), 3);
+    data.dodgeRewardMonth = at(m.dodge(), 4);
     data.damageReflectionTotal = at(m.damage_reflection(), 0);
     data.damageReflectionBase = at(m.damage_reflection(), 1);
     data.damageReflectionBonus = at(m.damage_reflection(), 2);
+    data.damageReflectionRewardMonth = at(m.damage_reflection(), 3);
     data.haveBlesses = static_cast<uint8_t>(m.blessings());
     data.totalBlesses = static_cast<uint8_t>(m.total_blessings());
     for (const auto& c : m.concoctions())

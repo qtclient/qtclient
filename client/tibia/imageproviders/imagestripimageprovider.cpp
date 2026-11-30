@@ -234,6 +234,8 @@ void registerImageProviders(QQmlEngine* engine)
     }
     engine->addImageProvider(QStringLiteral("store-description-icons"),
                              new TImagestripRichTextImageProvider(QStringLiteral(":/images/store-icons-inline.png")));
+    engine->addImageProvider(QStringLiteral("icons-reward-month"),
+                             new TImagestripRichTextImageProvider(QStringLiteral(":/images/rewardmonth/icons-reward-month.png")));
     engine->addImageProvider(QLatin1String(qmlcomponents::OptimizedBorderImageProvider::Id), new qmlcomponents::OptimizedBorderImageProvider);
 }
 

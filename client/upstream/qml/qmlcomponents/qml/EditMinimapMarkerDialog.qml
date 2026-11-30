@@ -71,6 +71,7 @@ TibiaDialog {
           iconPath: "image://minimap-markers/" + modelData
           width: 16
           height: 16
+          focusPolicy: Qt.NoFocus
           onClicked: { root.symbolID = modelData; }
           checked: (modelData == root.symbolID)
           ButtonGroup.group: selectedMinimapMarker

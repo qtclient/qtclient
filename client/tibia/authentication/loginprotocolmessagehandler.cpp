@@ -15,9 +15,9 @@ using namespace ::tibia::protobuf::protocol;
 namespace {
 
 /// The protocol version the login reports.
-constexpr uint32_t ProtocolVersion = 0x606;
+constexpr uint32_t ProtocolVersion = 0x604;
 /// The client version the login reports (TGameClient::ClientVersion as text).
-const char* const ClientVersion = "15.33";
+const char* const ClientVersion = "15.40";
 
 /// The version string the login reports: the client version, then the build
 /// commit when the build has one.

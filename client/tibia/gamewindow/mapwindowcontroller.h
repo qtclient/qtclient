@@ -5,11 +5,13 @@
 #include "input/gameactionmapper.h"
 
 #include <cip_gen.h>
+#include <client/position.h>
 
 #include <QPointer>
 #include <QPointF>
 
 #include <memory>
+#include <optional>
 
 class QQmlEngine;
 class QQuickItem;
@@ -125,8 +127,11 @@ private:
     void trackUseAtMouseCursorGameAction(const std::shared_ptr<const input::TGameActionUseAtMouseCursor>& action);
     /// Per frame: an untaken use at the mouse reports "no target".
     void updateTrackedUseAtMouseCursor();
-    /// The mouse cursor in mapWindow pixels; `onMap` when it is over the map and no dialog is up.
-    QPointF mouseCursorPosition(bool& onMap) const;
+    /// The mouse cursor in mapWindow pixels; none when it is off the map or a dialog is up.
+    std::optional<QPointF> mouseCursorPosition() const;
+    /// The field under the mouse cursor on the player's floor; none off the
+    /// map, under a dialog or without a player.
+    std::optional<Position> mouseCursorCoordinate() const;
     void applyTargetHighlightOption();
     /// In lenshelp mode: the hovered candidates' LENSHELP_SHOW, placed over its
     /// field in scene coordinates; LENSHELP_HIDE once nothing with a lenshelp is

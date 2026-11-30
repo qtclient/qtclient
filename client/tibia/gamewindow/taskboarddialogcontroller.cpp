@@ -106,6 +106,8 @@ void TTaskboardDialogController::connectToGameSession(const std::shared_ptr<game
         m_gameSessionConnections.add(
             connect(currencies, &Currencies::preyHuntingTaskTokensAmountChanged, this, &Self::preyHuntingTaskTokensChanged));
         m_gameSessionConnections.add(connect(currencies, &Currencies::soulSealsAmountChanged, this, &Self::soulSealsChanged));
+        m_gameSessionConnections.add(
+            connect(currencies, &Currencies::eliteBountyPointsChanged, this, &Self::eliteBountyPointsChanged));
     }
     connectTabsToGameSession();
 }
@@ -140,6 +142,14 @@ QString TTaskboardDialogController::soulSealsString() const
     if (!session)
         return QStringLiteral("0");
     return QLocale(QLocale::English).toString(static_cast<qlonglong>(session->taskboardCurrenciesStorage()->soulSealsAmount()));
+}
+
+QString TTaskboardDialogController::eliteBountyPointsString() const
+{
+    const auto* session = dynamic_cast<const game::TGameSessionBase*>(m_gameSession.get());
+    if (!session)
+        return QStringLiteral("0");
+    return QLocale(QLocale::English).toString(static_cast<qlonglong>(session->taskboardCurrenciesStorage()->eliteBountyPoints()));
 }
 
 /// Reopens the dialog on `Tab`; before the character reached the main land

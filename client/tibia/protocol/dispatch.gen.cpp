@@ -214,6 +214,7 @@ void TProtocolMessageQueue::registerServerMessages()
     registerServerMessage(tibia::protobuf::protocol::GameserverMessageNpcTalkParters::gameserver_message_npc_talk_parters, &TProtocolMessageQueue::receivedNpcTalkPartersMessage);
     registerServerMessage(tibia::protobuf::protocol::GameserverMessageUnlockedSpells::gameserver_message_unlocked_spells, &TProtocolMessageQueue::receivedUnlockedSpellsMessage);
     registerServerMessage(tibia::protobuf::protocol::GameserverMessageTaskboard::gameserver_message_taskboard, &TProtocolMessageQueue::receivedTaskboardMessage);
+    registerServerMessage(tibia::protobuf::protocol::GameserverMessageRewardMonthDialog::gameserver_message_reward_month_dialog, &TProtocolMessageQueue::receivedRewardMonthDialogMessage);
 }
 
 // Client message slots: each wraps its message in a GameclientMessage of that
@@ -1474,6 +1475,14 @@ void TProtocolMessageQueue::sendBossDifficultySelectionChangedMessage(const tibi
     enqueueGameclientMessage(message);
 }
 
+void TProtocolMessageQueue::sendRewardMonthClaim(const tibia::protobuf::protocol::GameclientMessageRewardMonthClaim& Message)
+{
+    auto message = std::make_shared<GameclientMessage>();
+    message->set_type(94);
+    *message->MutableExtension(tibia::protobuf::protocol::GameclientMessageRewardMonthClaim::gameclient_message_reward_month_claim) = Message;
+    enqueueGameclientMessage(message);
+}
+
 
 // Every CIP server message and the handler that applies it.
 bool isHandledServerMessage(const uint8_t opcode)
@@ -1559,6 +1568,9 @@ bool isHandledServerMessage(const uint8_t opcode)
         return true;
     case 47: // BossDifficultySelection
         // Native: game::TBossDifficultySelectionProtocolMessageHandler.
+        return true;
+    case 90: // RewardMonthDialog
+        // Native: rewardmonth::TRewardMonthProtocolMessageHandler.
         return true;
     case 91: // Taskboard
         // Native: taskboard::TTaskboardProtocolMessageHandler.
@@ -2103,6 +2115,9 @@ bool bindClientMessage(const uint8_t opcode)
         return true;
     case 46: // SetClientOptions
         // Queued by TProtocolMessageQueue::sendSetClientOptions (a CIP handler's signal).
+        return true;
+    case 94: // RewardMonthClaim
+        // Queued by TProtocolMessageQueue::sendRewardMonthClaim (a CIP handler's signal).
         return true;
     case 95: // Taskboard
         // Queued by TProtocolMessageQueue::sendTaskboardCommandMessage (a CIP handler's signal).
