@@ -40,8 +40,19 @@ QString clientPackageName()
 quint64 physicalMemory()
 {
     // The browser exposes no RAM size; the wasm heap ceiling is this process's
-    // memory, so caches size like a desktop's (they cap at 512 MB).
+    // address space. Do not size the spritesheet LRU from this — see
+    // defaultSpritesheetCacheCapacity().
     return static_cast<quint64>(emscripten_get_heap_max());
+}
+
+quint32 defaultSpritesheetCacheCapacity()
+{
+    // CIP's desktop path (half of physicalMemory, ≤512 MB) becomes 910 sheets
+    // when physicalMemory is the 1536 MB wasm heap. Each sheet is 384² RGBA
+    // (~576 KB); that 910-cap login climb jetsams Safari. 256 sheets ≈ 144 MB
+    // leaves headroom under the fixed heap while covering a full viewport plus
+    // a late-opened backpack (128 left item sheets thrashing against the map).
+    return 256;
 }
 
 bool supportsGraphicsApi(const int graphicsApi)

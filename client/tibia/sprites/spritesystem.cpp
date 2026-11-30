@@ -35,9 +35,7 @@ QMutex& spritesheetsMutex()
 
 uint32_t TSpriteSystem::defaultCacheCapacity()
 {
-    const quint64 bytes = std::min<quint64>(tibia::platform::physicalMemory() / 2, 0x20000000);
-    const uint32_t spritesheets = static_cast<uint32_t>(bytes / (384 * 384 * 4));
-    return std::max<uint32_t>(spritesheets, 350);
+    return tibia::platform::defaultSpritesheetCacheCapacity();
 }
 
 TSpriteSystem& TSpriteSystem::instance()

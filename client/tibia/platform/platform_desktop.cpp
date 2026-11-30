@@ -15,6 +15,15 @@
 
 namespace tibia::platform {
 
+quint32 defaultSpritesheetCacheCapacity()
+{
+    // CIP: half the physical RAM, at most 512 MB of decoded 384² RGBA, at least
+    // 350 sheets (see sprites::TSpriteSystem::defaultCacheCapacity).
+    const quint64 bytes = std::min<quint64>(physicalMemory() / 2, 0x20000000ull);
+    const quint32 spritesheets = static_cast<quint32>(bytes / (384u * 384u * 4u));
+    return std::max<quint32>(spritesheets, 350u);
+}
+
 int autoRenderer(const int requested)
 {
     return requested;

@@ -40,6 +40,7 @@ void TSpritesheetManager::addDecompressedSpritesheet(const TSpritesheetID& sprit
     const QMutexLocker lock(&m_mutex);
     m_cache->insert(spritesheetId, spritesheet);
     m_compressedSpritesheets.insert(spritesheetId, m_spritesheetsBeingDecompressed.take(spritesheetId));
+    ++m_decodeFinished;
 }
 
 TSpritesheetPointer TSpritesheetManager::getSpritesheet(const TSpritesheetID& spritesheetId)
@@ -50,6 +51,11 @@ TSpritesheetPointer TSpritesheetManager::getSpritesheet(const TSpritesheetID& sp
         const QMutexLocker lock(&m_mutex);
         spritesheet = m_cache->get(spritesheetId);
         if (!spritesheet) {
+            // Already decoding: do not re-emit spritesheetMissing. Container slots
+            // keep calling update() while the texture is null; each miss used to
+            // priority-queue another open of the same file.
+            if (m_spritesheetsBeingDecompressed.contains(spritesheetId))
+                return nullptr;
             data = m_compressedSpritesheets.take(spritesheetId);
             if (!data)
                 Q_EMIT spritesheetMissing(spritesheetId);
@@ -112,12 +118,26 @@ bool TSpritesheetManager::isSpritesheetCached(const TSpritesheetID& spritesheetI
     return m_cache->contains(spritesheetId);
 }
 
+TSpritesheetManager::Stats TSpritesheetManager::stats() const
+{
+    const QMutexLocker lock(&m_mutex);
+    Stats out;
+    out.compressed = static_cast<uint32_t>(m_compressedSpritesheets.size());
+    out.decompressing = static_cast<uint32_t>(m_spritesheetsBeingDecompressed.size());
+    out.cacheSize = static_cast<uint32_t>(m_cache->size());
+    out.cacheCapacity = m_cache->capacity();
+    out.decodeFinished = m_decodeFinished;
+    m_cache->accumulateStats(out.cacheImageBytes, out.cacheSharedExternally);
+    return out;
+}
+
 void TSpritesheetManager::clear()
 {
     const QMutexLocker lock(&m_mutex);
     m_compressedSpritesheets.clear();
     m_spritesheetsBeingDecompressed.clear();
     *m_cache = TSpritesheetCache(m_cache->capacity());
+    m_decodeFinished = 0;
 }
 
 }

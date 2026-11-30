@@ -70,7 +70,7 @@ public:
     /// The sprite's spritesheet is decompressed (no load is started).
     bool isSpriteReady(uint32_t spriteId);
 
-    /// Spritesheets the cache holds: half the physical memory, at most 512 MB, at least 350.
+    /// Spritesheets the cache holds (platform::defaultSpritesheetCacheCapacity).
     static uint32_t defaultCacheCapacity();
 
 private:

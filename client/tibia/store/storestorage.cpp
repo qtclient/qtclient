@@ -7,6 +7,7 @@
 
 #include <client/const.h>
 
+#include "platform/platform.h"
 #include <QCollator>
 
 #include <algorithm>
@@ -93,7 +94,7 @@ struct TOfferSortPredicate
         if (order == TStoreStorage::SORT_BY_NEWEST && a.newUntil != b.newUntil)
             return a.newUntil > b.newUntil;
         QCollator collator;
-        collator.setNumericMode(true);
+        tibia::platform::configureNaturalCollator(collator);
         return collator.compare(a.name, b.name) < 0;
     }
 };

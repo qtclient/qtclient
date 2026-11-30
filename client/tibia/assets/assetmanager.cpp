@@ -3,6 +3,7 @@
 #include "assets/assetasyncloader.h"
 #include "assets/contentcatalog.h"
 #include "assets/soundcatalog.h"
+#include "platform/capabilities.h"
 #include "readonlymemoryblob.h"
 
 #include <QDebug>
@@ -183,6 +184,9 @@ void TAssetManager::queueContentAssets()
     if (!m_loader)
         return;
     for (const TAsset& asset : m_contentCatalog->assets()) {
+        // Browser: sprites open on first miss (see kPreloadAllCatalogSprites).
+        if (!tibia::platform::kPreloadAllCatalogSprites && asset.type() == TAsset::Sprite)
+            continue;
         if (m_loader->load(asset, asset.type() == TAsset::Appearances))
             ++m_queuedAssetCount;
     }

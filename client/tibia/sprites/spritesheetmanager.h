@@ -52,6 +52,19 @@ public:
     /// (spritesheetMissing queues them). Never waits on the async decompressor.
     TSpritesheetPointer decodeNow(const TSpritesheetID& spritesheetId);
 
+    /// Browser heap breadcrumbs: compressed map size, LRU occupancy, decode count.
+    struct Stats
+    {
+        uint32_t compressed = 0;
+        uint32_t decompressing = 0;
+        uint32_t cacheSize = 0;
+        uint32_t cacheCapacity = 0;
+        uint32_t cacheSharedExternally = 0;
+        uint32_t decodeFinished = 0;
+        quint64 cacheImageBytes = 0;
+    };
+    Stats stats() const;
+
 Q_SIGNALS:
     void spritesheetUncompressFailed(const tibia::sprites::TSpritesheetID& SpritesheetID);
     void spritesheetMissing(const tibia::sprites::TSpritesheetID& SpritesheetID);
@@ -69,6 +82,7 @@ private:
     TCompressedSpritesheets m_spritesheetsBeingDecompressed;
     std::shared_ptr<TSpritesheetCache> m_cache;
     mutable QMutex m_mutex;
+    uint32_t m_decodeFinished = 0;
 };
 
 }

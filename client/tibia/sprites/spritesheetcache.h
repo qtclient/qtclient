@@ -3,6 +3,7 @@
 #include "sprites/spritesheetsmetadatamanager.h"
 
 #include <QImage>
+#include <QtGlobal>
 
 #include <list>
 #include <memory>
@@ -30,6 +31,10 @@ public:
     uint32_t capacity() const { return m_capacity; }
     size_t size() const { return m_entries.size(); }
     bool contains(const TSpritesheetID& spritesheetId) const { return m_index.contains(spritesheetId); }
+
+    /// Live decoded bytes and how many cache entries are also held elsewhere
+    /// (`shared_ptr` use_count > 1) — used by browser heap breadcrumbs.
+    void accumulateStats(quint64& imageBytes, uint32_t& sharedExternally) const;
 
 private:
     struct Entry

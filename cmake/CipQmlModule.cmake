@@ -3,14 +3,15 @@
 # and has no CMake of its own; this function feeds that tree in.
 #
 # Prefer leaving CIP QML alone. Host has no client/overrides/ — pack
-# overrides/ remap at runtime via PackQmlInterceptor / DiskQmlInterceptor.
-# Product UI that is not a stock-path fork belongs in client/mods/<pack>/qml
-# or QTCLIENT_PACK qml/.
+# overrides/ are the stock-path forks. Product UI that is not a stock-path fork
+# belongs in client/mods/<pack>/qml or QTCLIENT_PACK qml/.
 #
 # Always stage QML into the build tree (qml-embed/) so qmlcachegen never emits
 # …/qmlcomponents_../upstream paths that ninja cannot mkdir on Windows.
-# TIBIA_QML_DISK: NO_CACHEGEN + non-CONFIGURE_DEPENDS glob; DiskQmlInterceptor
-# hot-reloads pack qml/overrides only — qmlcomponents stays on qrc.
+# Pack overrides/ are copied over the CIP stage before cachegen: qmlcache binds
+# typed module components to the cached unit, so PackQmlInterceptor alone cannot
+# replace MapWindowPane (etc.) on wasm/release. TIBIA_QML_DISK: NO_CACHEGEN +
+# DiskQmlInterceptor hot-reloads pack overrides from disk.
 
 function(_cip_write_if_changed path content)
   if(EXISTS "${path}")
@@ -45,6 +46,39 @@ function(cip_qml_module)
   set(singleton_lines)
   set(dir_entries)
   set(embed_root "${CMAKE_CURRENT_BINARY_DIR}/qml-embed/qmlcomponents")
+
+  # Pack override roots (later entries win), same order as PackQmlInterceptor.
+  set(_cip_override_roots)
+  foreach(_mod IN LISTS QTCLIENT_ENABLED_MODS)
+    if(EXISTS "${TIBIA_ROOT}/client/mods/${_mod}/overrides")
+      list(APPEND _cip_override_roots "${TIBIA_ROOT}/client/mods/${_mod}/overrides")
+    endif()
+  endforeach()
+  foreach(_prefix IN LISTS QTCLIENT_PACKS)
+    if(NOT _prefix)
+      continue()
+    endif()
+    file(GLOB _pack_override_dirs "${_prefix}/mods/*/overrides")
+    foreach(_odir IN LISTS _pack_override_dirs)
+      list(APPEND _cip_override_roots "${_odir}")
+    endforeach()
+  endforeach()
+  foreach(_dev IN LISTS QTCLIENT_DEV_PACK_SOURCES)
+    if(_dev AND EXISTS "${_dev}/overrides")
+      list(APPEND _cip_override_roots "${_dev}/overrides")
+    endif()
+  endforeach()
+  if(_cip_override_roots)
+    message(STATUS "cip qmlcomponents: baking pack overrides ← ${_cip_override_roots}")
+    # Re-configure when a pack override changes (CIP glob alone would miss it).
+    if(NOT TIBIA_QML_DISK)
+      foreach(_oroot IN LISTS _cip_override_roots)
+        file(GLOB_RECURSE _unused_override_watch CONFIGURE_DEPENDS
+          "${_oroot}/qmlcomponents/*")
+      endforeach()
+    endif()
+  endif()
+
   foreach(file IN LISTS cip_files)
     file(RELATIVE_PATH rel "${root}" "${file}")
     # Qt writes the module qmldir. Directory qmldirs are generated below so a
@@ -65,7 +99,28 @@ function(cip_qml_module)
     set(stub "${embed_root}/${rel}")
     get_filename_component(_stub_parent "${stub}" DIRECTORY)
     file(MAKE_DIRECTORY "${_stub_parent}")
-    configure_file("${src}" "${stub}" COPYONLY)
+    # Pack overrides/qmlcomponents/<rel> replace CIP before cachegen so the
+    # typed module unit is the fork (runtime intercept cannot unbind qmlcache).
+    # Only bake the wasm/WebGL stock forks that must ship inside qmlcomponents:
+    # MapWindowPane (no Qt Blend / layer on wasm) and clientwindow (canvas mins,
+    # no Glow warmup). Everything else stays CIP here and remaps from pack
+    # disk at runtime — baking those pulled in idleot image URLs / `import idleot`
+    # and broke createGameWindow.
+    set(_override_src "")
+    if(rel STREQUAL "qml/MapWindowPane.qml" OR rel STREQUAL "qml/clientwindow.qml")
+      foreach(_oroot IN LISTS _cip_override_roots)
+        set(_candidate "${_oroot}/qmlcomponents/${rel}")
+        if(EXISTS "${_candidate}")
+          set(_override_src "${_candidate}")
+        endif()
+      endforeach()
+    endif()
+    if(_override_src)
+      configure_file("${_override_src}" "${stub}" COPYONLY)
+      message(STATUS "cip qmlcomponents: bake ${rel}")
+    else()
+      configure_file("${src}" "${stub}" COPYONLY)
+    endif()
     set(src "${stub}")
 
     set(singleton OFF)

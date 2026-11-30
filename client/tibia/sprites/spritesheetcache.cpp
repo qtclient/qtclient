@@ -28,4 +28,16 @@ TSpritesheetPointer TSpritesheetCache::get(const TSpritesheetID& spritesheetId)
     return it->second->spritesheet;
 }
 
+void TSpritesheetCache::accumulateStats(quint64& imageBytes, uint32_t& sharedExternally) const
+{
+    for (const Entry& entry : m_entries) {
+        if (!entry.spritesheet)
+            continue;
+        imageBytes += static_cast<quint64>(entry.spritesheet->sizeInBytes());
+        // Cache owns one ref; anything else holding the image keeps it after eviction.
+        if (entry.spritesheet.use_count() > 1)
+            ++sharedExternally;
+    }
+}
+
 }

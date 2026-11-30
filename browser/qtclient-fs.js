@@ -359,15 +359,29 @@
     // poller hammers. Bounded so a tree walk cannot grow it without limit.
     var hot = new Map();
     var HOT_MAX = 4096;
+    // Bytes actually copied into the wasm heap by READ (not CHILD/OPEN noise).
+    var readBytesByPath = new Map();
     function countPathOp(op, path) {
       var key = op + ' ' + path;
       var n = hot.get(key);
       if (n !== undefined) hot.set(key, n + 1);
       else if (hot.size < HOT_MAX) hot.set(key, 1);
     }
+    function countReadBytes(path, got) {
+      if (!got) return;
+      var n = readBytesByPath.get(path);
+      if (n !== undefined) readBytesByPath.set(path, n + got);
+      else if (readBytesByPath.size < HOT_MAX) readBytesByPath.set(path, got);
+    }
     function hotPaths(limit) {
       return Array.from(hot.entries()).sort(function (a, b) { return b[1] - a[1]; })
         .slice(0, limit).map(function (e) { return { key: e[0], calls: e[1] }; });
+    }
+    function hotReads(limit) {
+      return Array.from(readBytesByPath.entries()).sort(function (a, b) { return b[1] - a[1]; })
+        .slice(0, limit).map(function (e) {
+          return { key: e[0], bytes: e[1], mb: Math.round((e[1] / 1048576) * 10) / 10 };
+        });
     }
 
     function runSync(op, s) {
@@ -377,6 +391,7 @@
         var rec = accessOf(arg(s, 0)), p = arg(s, 1) >>> 0, n = arg(s, 2);
         var got = n ? rec.sah.read(U8.subarray(p, p + n), { at: arg(s, 3) }) : 0;
         stats.bytesRead += got;
+        countReadBytes(rec.path || '', got);
         return [got];
       }
       case OP.WRITE: {
@@ -542,13 +557,25 @@
         }
       }
     }
+    // Async ops not finished yet, per slot: what a stuck caller waits for.
+    var inflight = new Map();
     function startAsync(op, s) {
       var t0 = performance.now();
+      var where = '';
+      try { where = node(arg(s, 0)).path; } catch (e) { /* not a node op */ }
+      inflight.set(s, { op: OP_NAME[op], dir: where, t0: t0 });
       runAsync(op, s).catch(function (e) {
         return [errnoOf(e)];
       }).then(function (r) {
+        inflight.delete(s);
         count(OP_NAME[op], performance.now() - t0);
         finish(s, r[0], r[1]);
+      });
+    }
+    function inflightOps() {
+      var now = performance.now();
+      return Array.from(inflight.entries()).map(function (e) {
+        return { slot: e[0], op: e[1].op, dir: e[1].dir, ms: Math.round(now - e[1].t0) };
       });
     }
 
@@ -582,7 +609,9 @@
       }
       if (m.type === 'stats') {
         self.postMessage({ type: 'stats', id: m.id, stats: stats, openHandles: accessByPath.size,
-          idleHandles: idle.length, nodes: nodes.size, hotPaths: hotPaths(8) });
+          idleHandles: idle.length, nodes: nodes.size, hotPaths: hotPaths(8),
+          hotReads: hotReads(8), inflight: inflightOps(), opening: opening.size,
+          handlesInUse: handlesInUse, removing: removing.size });
       }
     };
   }
@@ -622,6 +651,27 @@
           }
         };
         worker.postMessage({ type: 'start', memory: wasmMemory, layout: layout, errno: errno, channel: channel });
+        // Console/diagnostics: which request slots are taken, and what the
+        // Worker is still waiting on (await __qtclientFsDebug()).
+        globalThis.__qtclientFsDebug = function () {
+          var states = [], heap = new Int32Array(wasmMemory.buffer);
+          for (var s = 0; s < layout.count; s++) {
+            var st = Atomics.load(heap, (layout.slots + s * layout.stride + layout.state) >> 2);
+            if (st) states.push({ slot: s, state: st, op: heap[(layout.slots + s * layout.stride + layout.op) >> 2] });
+          }
+          var heap = null;
+          try {
+            if (typeof _qtclient_heap_stats_publish === 'function') _qtclient_heap_stats_publish();
+            if (typeof _qtclient_sprite_stats_publish === 'function') _qtclient_sprite_stats_publish();
+            heap = Module.qtclientHeap || null;
+          } catch (e) { heap = String(e); }
+          var threads = typeof PThread === 'undefined' ? null
+            : { running: PThread.runningWorkers.length, unused: PThread.unusedWorkers.length };
+          return Module.qtclientFs.stats().then(function (w) {
+            return { slots: states, inflight: w.inflight, opening: w.opening, handlesInUse: w.handlesInUse,
+              openHandles: w.openHandles, removing: w.removing, heap: heap, threads: threads };
+          });
+        };
       });
     },
     /** Wake the Worker for a request the main thread just posted. */

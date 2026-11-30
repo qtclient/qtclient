@@ -7,6 +7,7 @@
 #include "game/gameciptypes.h"
 #include "game/gamesessionbase.h"
 #include "input/gameactionhandlers.h"
+#include "platform/platform.h"
 #include "spells/spellinfostorage.h"
 
 #include <QCollator>
@@ -291,8 +292,7 @@ void TSkillWheelPageController::updatePresetsInfoModelIfNeeded()
         totalPoints = m_storage->regularPoints() + m_storage->extraPoints() + m_storage->modGradesPoints();
     }
     QCollator collator;
-    collator.setNumericMode(true);
-    collator.setCaseSensitivity(Qt::CaseInsensitive);
+    tibia::platform::configureNaturalCollator(collator);
     std::ranges::sort(presets, [&collator](const TPresetInfo& a, const TPresetInfo& b) { return collator.compare(a.name, b.name) < 0; });
     m_presets->setTotalPoints(totalPoints);
     m_presets->setItems(presets);
