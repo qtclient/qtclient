@@ -103,6 +103,13 @@ QStringList devLauncherRelativePaths();
 QString normalizeLocalPath(QString path);
 /// Extra data roots searched for client data (the browser's preloaded /data).
 QStringList extraDataRoots();
+/// The client's data directory: conf/, characterdata/, minimap/, log/, cache/ …
+/// Desktop follows CIP: the package's resources next to the binary
+/// (`<applicationDir>/../Resources` in a macOS bundle, the package directory
+/// `bin/..` on Windows and Linux), so a tool that knows the client's
+/// executable finds its files. QTCLIENT_TEST_PATHS runs use Qt's test AppData.
+/// The browser keeps them in AppData (/home/web_user, the origin's OPFS).
+QString dataDirectory();
 /// Options from outside argv (the browser page URL's query string).
 QStringList extraArguments();
 

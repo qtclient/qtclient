@@ -10,6 +10,7 @@
 #include <QNetworkInterface>
 #include <QProcess>
 #include <QProcessEnvironment>
+#include <QStandardPaths>
 
 #include <algorithm>
 
@@ -87,6 +88,18 @@ QList<QByteArray> hardwareAddresses()
 QStringList extraDataRoots()
 {
     return {};
+}
+
+QString dataDirectory()
+{
+    if (QStandardPaths::isTestModeEnabled())
+        return QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+    // CIP TTibiaFileSystemHelper: applicationDirPath, up one, into ./Resources
+    // (QDir::cd leaves the package directory when there is none).
+    QDir directory(QCoreApplication::applicationDirPath());
+    directory.cdUp();
+    directory.cd(QStringLiteral("./Resources"));
+    return directory.absolutePath();
 }
 
 QStringList extraArguments()

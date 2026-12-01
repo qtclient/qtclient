@@ -13,7 +13,6 @@
 #include <QImage>
 #include <QSaveFile>
 #include <QSettings>
-#include <QStandardPaths>
 #include <QUrl>
 
 #include <algorithm>
@@ -133,7 +132,7 @@ void removeMatchingFiles(QDir directory, const QStringList& nameFilters)
 }
 
 TTibiaFileSystemHelper::TTibiaFileSystemHelper()
-    : m_dataDirectory(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation))
+    : m_dataDirectory(tibia::platform::dataDirectory())
     , m_baseDirectory(m_dataDirectory)
     , m_fileSystemHelper(std::make_shared<TFileSystemHelper>())
 {
@@ -613,7 +612,7 @@ bool TTibiaFileSystemHelper::discoverWorkDir(const std::string& existentFile)
 
 bool TTibiaFileSystemHelper::setupUserWriteDir(const std::string& appWriteDirName)
 {
-    const QString base = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+    const QString base = tibia::platform::dataDirectory();
     std::string name = stripSlash(appWriteDirName);
     if (!name.empty() && name.back() != '/')
         name.push_back('/');

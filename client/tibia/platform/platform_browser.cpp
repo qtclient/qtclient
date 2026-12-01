@@ -17,6 +17,7 @@
 #include <QSGRendererInterface>
 #include <QScreen>
 #include <QSettings>
+#include <QStandardPaths>
 #include <QUrl>
 #include <QUrlQuery>
 
@@ -169,6 +170,12 @@ QStringList extraDataRoots()
 {
     // Local wasm builds may preload the graphics RCC (WASM_PRELOAD_GRAPHICS_RCC=1).
     return { QStringLiteral("/data") };
+}
+
+QString dataDirectory()
+{
+    // AppData is under /home/web_user, the origin's OPFS (see initializeProcess).
+    return QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
 }
 
 QStringList extraArguments()

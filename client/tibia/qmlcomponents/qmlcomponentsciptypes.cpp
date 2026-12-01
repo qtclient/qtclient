@@ -1,5 +1,6 @@
 #include "qmlcomponents/qmlcomponentsciptypes.h"
 
+#include "platform/platform.h"
 #include "qmlcomponents/outfitpalette.h"
 #include "qmlcomponents/outfittypes.h"
 #include "colorhelper.h"
@@ -16,7 +17,6 @@
 #include <QHoverEvent>
 #include <QJSEngine>
 #include <QJsonDocument>
-#include <QStandardPaths>
 
 #include <algorithm>
 #include <cmath>
@@ -311,7 +311,7 @@ QJsonObject jsonObjectWithValueAtPath(const QJsonObject& root, const QString& pa
 }
 
 TQmlJsonSettingsService::TQmlJsonSettingsService(QObject* parent)
-    : TQmlJsonSettingsService(QDir(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation))
+    : TQmlJsonSettingsService(QDir(tibia::platform::dataDirectory())
                                   .filePath(QStringLiteral("qml-json-settings.json")),
                               parent)
 {

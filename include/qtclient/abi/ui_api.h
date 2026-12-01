@@ -260,6 +260,13 @@ typedef struct QtClientUiApiV1 {
     int (*sprite_image)(uint32_t sprite_id, int* loading, QtClientImageView* out);
     /** Any thread. */
     void (*sprite_image_release)(QtClientImageView* image);
+
+    /* --- client files --- */
+
+    /** The client's data directory, holding conf/, characterdata/ and minimap/ (CipSoft:
+     *  the package's Resources next to the binary; sized out). Packs keep their own files
+     *  there too. Any thread. */
+    int (*data_dir)(char* buf, size_t buf_len);
 } QtClientUiApiV1;
 
 #ifdef __cplusplus

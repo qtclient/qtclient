@@ -1,9 +1,9 @@
 #include "minimapmanager.h"
 
 #include "cyclopedia/cyclopediamapstaticdatastorage.h"
+#include "platform/platform.h"
 
 #include <QQmlContext>
-#include <QStandardPaths>
 
 namespace tibia::minimap {
 
@@ -20,7 +20,7 @@ void TMinimapManager::registerInQmlContext(QQmlContext* Context)
 
 QString TMinimapManager::minimapDir()
 {
-    return QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/minimap");
+    return tibia::platform::dataDirectory() + QStringLiteral("/minimap");
 }
 
 }

@@ -1,6 +1,7 @@
 #include "analyserwidgets.h"
 
 #include "analysers/impactwidgets.h"
+#include "platform/platform.h"
 
 #include "chat/chatchannel.h"
 #include "config/sidebaroptions.h"
@@ -22,7 +23,6 @@
 #include <QJsonDocument>
 #include <QLocale>
 #include <QQuickItem>
-#include <QStandardPaths>
 #include <QVector2D>
 
 #include <algorithm>
@@ -506,7 +506,7 @@ QString THuntingSessionWidgetController::exportFileName(const char* extension) c
     const QString name = qtTrId("huntinganalyser_session_export_file_name")
                              .arg(QDateTime::currentDateTime().toString(QStringLiteral("yyyy-MM-dd_HHmmss")))
                              .arg(QLatin1String(extension));
-    return QDir(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/log")).filePath(name);
+    return QDir(tibia::platform::dataDirectory() + QStringLiteral("/log")).filePath(name);
 }
 
 /// CIP : "label: value" lines with grouped numbers, then the kills and the loot.
