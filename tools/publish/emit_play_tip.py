@@ -43,20 +43,9 @@ UMBRELLA = OTC.parent.parent if OTC.parent.name == "apps" else OTC.parent
 # CipSoft tip variants (TPackage::EVariant) — art only, not a count limit.
 VARIANTS = ("regular", "test", "beta", "preview")
 
-CIP_ASSETS = {
-    "macos": (
-        "https://static.tibia.com/launcher/assets-current/assets-macos.json",
-        "https://static.tibia.com/launcher/assets-current/assets.json.sha256",
-    ),
-    "linux": (
-        "https://static.tibia.com/launcher/assets-current/assets.json",
-        "https://static.tibia.com/launcher/assets-current/assets.json.sha256",
-    ),
-    "windows": (
-        "https://static.tibia.com/launcher/assets-current/assets.json",
-        "https://static.tibia.com/launcher/assets-current/assets.json.sha256",
-    ),
-}
+# The product never fetches from CipSoft's static.tibia.com: assets and hints
+# come from the local CDN (dist/cdn) when it has them, else the IdleOT CDN.
+PUBLIC_CDN = os.environ.get("IDLEOT_PUBLIC_CDN_URL", "https://static.idleot.com").rstrip("/")
 
 # Soft UI comfort (launcher wraps at 4/row); tip itself is unbounded like CIP.
 SOFT_TILE_WARN = 8
@@ -529,18 +518,26 @@ def emit_package_files(package_dir: Path, tree: Path, tip_os: str) -> tuple[list
     return records, version, exe
 
 
+def local_cdn_has(cdn_url: str | None, *paths: str) -> bool:
+    """True when the local CDN tree (dist/cdn) served at cdn_url holds every path."""
+    root = UMBRELLA / "dist" / "cdn"
+    return bool(cdn_url) and all((root / p).is_file() for p in paths)
+
+
+def cdn_base(cdn_url: str | None, *paths: str) -> str:
+    """The local CDN when it has the files, else the IdleOT CDN."""
+    return cdn_url.rstrip("/") if cdn_url and local_cdn_has(cdn_url, *paths) else PUBLIC_CDN
+
+
 def resolve_assets(tip_os: str, cdn_url: str | None) -> tuple[str, str]:
     """Shared assetsurl across packages — CIP package/assets split."""
     assets_name = "assets-macos.json" if tip_os == "macos" else "assets.json"
-    local_assets = UMBRELLA / "dist" / "cdn" / "launcher" / "assets-current"
-    if cdn_url and (local_assets / assets_name).is_file() and (local_assets / "assets.json.sha256").is_file():
-        base = cdn_url.rstrip("/")
-        return (
-            f"{base}/launcher/assets-current/{assets_name}",
-            f"{base}/launcher/assets-current/assets.json.sha256",
-        )
-    # Fallback: CipSoft assets-current (demo tip behaviour).
-    return CIP_ASSETS[tip_os]
+    current = "launcher/assets-current"
+    base = cdn_base(cdn_url, f"{current}/{assets_name}", f"{current}/assets.json.sha256")
+    return (
+        f"{base}/{current}/{assets_name}",
+        f"{base}/{current}/assets.json.sha256",
+    )
 
 
 def emit_tip(
@@ -632,7 +629,7 @@ def emit_tip(
         "packages": packages,
         # CipSoft field: show name under each tile when several clients exist.
         "showpackagenames": len(packages) > 1,
-        "hints": "https://static.tibia.com/hints.json",
+        "hints": f"{cdn_base(cdn_url, 'hints.json')}/hints.json",
     }
     meta_path = out / "tibiametadata.json"
     meta_path.write_text(json.dumps(metadata, indent=2) + "\n")
@@ -690,12 +687,7 @@ def main() -> int:
         or os.environ.get("QTCLIENT_CDN_URL")
         or os.environ.get("IDLEOT_ASSET_BASE")
         or "http://127.0.0.1:9080",
-        help="local CDN base for shared assets-current (empty → CipSoft static)",
-    )
-    ap.add_argument(
-        "--cip-assets",
-        action="store_true",
-        help="force CipSoft static.tibia.com assetsurl (ignore local CDN)",
+        help="local CDN base for shared assets-current (empty → the IdleOT CDN)",
     )
     ap.add_argument(
         "--list",
@@ -717,7 +709,7 @@ def main() -> int:
             )
         print(f"[play-tip] {len(sources)} source(s)")
         return 0
-    cdn = None if args.cip_assets else (args.cdn_url or None)
+    cdn = args.cdn_url or None
     # file:// tip: package urls must be absolute file URLs so the launcher
     # resolves them the CipSoft way (resolveConfigurationUrl keeps absolutes).
     out = args.out.resolve()
