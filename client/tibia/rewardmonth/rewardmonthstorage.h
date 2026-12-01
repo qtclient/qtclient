@@ -50,8 +50,8 @@ struct TRewardMonthData
 {
     bool showHint = false;
     int experience = 0;
-    /// The most prey wildcards a player can hold.
-    int preyWildcardLimit = 0;
+    /// The most prey wildcards a player can hold (53 until the server says).
+    int preyWildcardLimit = 53;
     std::vector<TRewardData> days;
 };
 

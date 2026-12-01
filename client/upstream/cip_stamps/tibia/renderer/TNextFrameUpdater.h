@@ -7,7 +7,7 @@ namespace tibia {
   namespace renderer {
     class TNextFrameUpdater {
     public:
-      // b1/b1d06504a316841f @ 0x100f92190
+      // b1/b1d06504a316841f @ 0x100f922d0
       void v2();
     };
   } // namespace renderer

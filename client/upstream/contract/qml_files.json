@@ -3147,12 +3147,12 @@
     "score": 24.0
    },
    {
-    "class": "tibia::skillwheel::TInventoryGemSortFilterProxyModel",
+    "class": "tibia::qmlcomponents::TQmlSortFilterProxyModel",
     "matched": 3,
     "score": 17.6
    },
    {
-    "class": "tibia::qmlcomponents::TQmlSortFilterProxyModel",
+    "class": "tibia::skillwheel::TInventoryGemSortFilterProxyModel",
     "matched": 3,
     "score": 17.6
    },

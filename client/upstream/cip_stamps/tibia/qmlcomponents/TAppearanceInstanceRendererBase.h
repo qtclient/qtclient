@@ -7,17 +7,17 @@ namespace tibia {
   namespace qmlcomponents {
     class TAppearanceInstanceRendererBase {
     public:
-      // b1/e30cb9122edf8f83 @ 0x1010e8ed0
+      // b1/bbf260099dbf5f7d @ 0x1010e9010
       void componentComplete();
-      // b1/2a6defc4ad14d96d @ 0x1010e9090
+      // b1/2a6defc4ad14d96d @ 0x1010e91d0
       void geometryChange();
-      // b1/8764519cda7d15a7 @ 0x1010e9820
+      // b1/7b7ce6a4f348f23f @ 0x1010e9960
       void updatePolish();
-      // b1/712f8135dc4b5939 @ 0x1010e8e90
+      // b1/712f8135dc4b5939 @ 0x1010e8fd0
       void v0_10();
-      // b1/712f8135dc4b5939 @ 0x1010e8eb0
+      // b1/712f8135dc4b5939 @ 0x1010e8ff0
       void v1_10();
-      // b1/49a0a4ff23aa87e4 @ 0x1010e9080
+      // b1/49a0a4ff23aa87e4 @ 0x1010e91c0
       void v3_10();
     };
   } // namespace qmlcomponents

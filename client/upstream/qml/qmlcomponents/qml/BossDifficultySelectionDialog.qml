@@ -313,6 +313,7 @@ TibiaDialog {
                 }
 
                 TibiaButton {
+                    id: startFightButton
                     imageSourceUp: "/images/bossdifficultysel/bds_start_fight_icon_" + (enabled ? "enabled.png" : "disabled.png")
                     enabled: controller.isActiveUser
                     text: qsTrId("boss_difficulty_selection_start_fight")
@@ -378,6 +379,9 @@ TibiaDialog {
     }
 
     onReturnPressedFunction: function() {
-      controller.onStartClicked();
-  }
+      // Return must only start the fight when the start button itself is enabled
+      if (startFightButton.enabled) {
+        controller.onStartClicked();
+      }
+    }
 }

@@ -7,9 +7,9 @@ namespace tibia {
   namespace gamewindow {
     class THousesSortProxyModel {
     public:
-      // b1/85234ebf57e57a88 @ 0x100da3f90
+      // b1/5908bb48593f0089 @ 0x100da3fc0
       void filterAcceptsRow();
-      // b1/38adabdc3f0c39a4 @ 0x100da3490
+      // b1/226db541849ea9b7 @ 0x100da34c0
       void lessThan();
     };
   } // namespace gamewindow

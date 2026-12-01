@@ -1262,9 +1262,9 @@ message ProtocolTaskboardOffer {
 
 // CIP RewardMonthSingleReward: s32 value; u8 unit (one character, '%' or 'x'); string name; u8 type.
 message RewardMonthSingleReward {
-  optional string unit = 1;
-  optional string name = 2;
-  optional int32 value = 3;
+  optional int32 value = 1;
+  optional string unit = 2;
+  optional string name = 3;
   optional uint32 reward_type = 4;
 }
 
@@ -1272,8 +1272,8 @@ message RewardMonthSingleReward {
 message RewardMonthDay {
   repeated RewardMonthSingleReward rewards = 1;
   optional uint32 claim_type = 2;
-  optional uint32 claim_end_seconds = 3;
-  optional bool current_day = 4;
+  optional bool current_day = 3;
+  optional uint32 claim_end_seconds = 4;
   optional bool replaces_active_bonus = 5;
 }
 
@@ -2047,10 +2047,10 @@ message GameserverMessageBossDifficultySelection {
 // classic: u8 show hint (non-zero); u8 experience; u8 prey wildcard limit; u8 n x day
 // CIP TProtobufServerMessageTranslator::v211.
 message GameserverMessageRewardMonthDialog {
-  repeated RewardMonthDay days = 1;
+  optional bool show_hint = 1;
   optional uint32 experience = 2;
   optional uint32 prey_wildcard_limit = 3;
-  optional bool show_hint = 4;
+  repeated RewardMonthDay days = 4;
   extend GameserverMessage {
     optional GameserverMessageRewardMonthDialog gameserver_message_reward_month_dialog = 90;
   }

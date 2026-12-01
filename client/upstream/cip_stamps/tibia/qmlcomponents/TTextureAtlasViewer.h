@@ -7,11 +7,11 @@ namespace tibia {
   namespace qmlcomponents {
     class TTextureAtlasViewer {
     public:
-      // b1/4727d2bc46a66015 @ 0x1010c3cd0
+      // b1/a4384473141d914c @ 0x1010c3e10
       void updatePaintNode();
-      // b1/0debfd68b4dd9f05 @ 0x1010c4750
+      // b1/270beeebb32b26cd @ 0x1010c4890
       void v0_10();
-      // b1/671930606e3bdabe @ 0x1010c4830
+      // b1/b1057e90757cf68b @ 0x1010c4970
       void v1_10();
     };
   } // namespace qmlcomponents

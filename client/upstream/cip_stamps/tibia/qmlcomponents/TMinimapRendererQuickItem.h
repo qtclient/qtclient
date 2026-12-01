@@ -7,19 +7,19 @@ namespace tibia {
   namespace qmlcomponents {
     class TMinimapRendererQuickItem {
     public:
-      // b1/acf3c2c5a53b1663 @ 0x1010de670
+      // b1/e08aa9dad824fe03 @ 0x1010de7b0
       void componentComplete();
-      // b1/add23bdc9aac899b @ 0x1010dfb40
+      // b1/add23bdc9aac899b @ 0x1010dfc80
       void geometryChange();
-      // b1/5bb92faec6bb12e7 @ 0x1010ded10
+      // b1/6232680ccb19c7ef @ 0x1010dee50
       void updatePaintNode();
-      // b1/99a3acffe626ebcf @ 0x1010de530
+      // b1/99a3acffe626ebcf @ 0x1010de670
       void updatePolish();
-      // b1/c33aa0e50d35b9f6 @ 0x1010dd0b0
+      // b1/c33aa0e50d35b9f6 @ 0x1010dd1f0
       void v0_10();
-      // b1/8fcdbd711163a936 @ 0x1010dd0e0
+      // b1/8fcdbd711163a936 @ 0x1010dd220
       void v1_10();
-      // b1/6bc86f4475d23f70 @ 0x1010de950
+      // b1/6bc86f4475d23f70 @ 0x1010dea90
       void v3_10();
     };
   } // namespace qmlcomponents

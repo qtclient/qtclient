@@ -7,7 +7,7 @@ namespace tibia {
   namespace input {
     class TRecordKeyboardShortcutHandler {
     public:
-      // b1/aaeee8db4c075f27 @ 0x100ea9f80
+      // b1/07b93760bc7bca60 @ 0x100eaa0c0
       void eventFilter();
     };
   } // namespace input

@@ -1,12 +1,20 @@
 #include "npckeywordbuttonmodel.h"
 
+#include <map>
+
 namespace tibia::gamewindow {
 
 namespace {
 
-/// CIP DAT_1022b47a0: KEYWORDBUTTONICON_* -> strip cell (GENERALTRADE 0, POTIONTRADE 1,
-/// EQUIPMENTTRADE 2, SAIL 3, DEPOSITALL 4, WITHDRAW 5, BALANCE 6, YES 7, NO 8, BYE 9).
-constexpr int IconCells[] = { 1, 2, 3, 0, 5, 6, 4, 7, 8, 9 };
+/// KEYWORDBUTTONICON_* -> strip cell (GENERALTRADE 0, POTIONTRADE 1, EQUIPMENTTRADE 2, SAIL 3,
+/// DEPOSITALL 4, WITHDRAW 5, BALANCE 6, YES 7, NO 8, BYE 9).
+const std::map<int, int>& iconCells()
+{
+    static const std::map<int, int> Cells = {
+        { 0, 1 }, { 1, 2 }, { 2, 3 }, { 3, 0 }, { 4, 5 }, { 5, 6 }, { 6, 4 }, { 7, 7 }, { 8, 8 }, { 9, 9 },
+    };
+    return Cells;
+}
 
 }
 
@@ -29,9 +37,7 @@ QHash<int, QByteArray> TNpcKeywordButtonModel::roleNames() const
 
 QString TNpcKeywordButtonModel::imageOf(const int icon)
 {
-    if (icon < 0 || icon >= int(std::size(IconCells)))
-        return {};
-    return QStringLiteral("image://%1/%2").arg(QStringLiteral("icons-npcdialog")).arg(IconCells[icon]);
+    return QStringLiteral("image://%1/%2").arg(QStringLiteral("icons-npcdialog")).arg(iconCells().at(icon));
 }
 
 }

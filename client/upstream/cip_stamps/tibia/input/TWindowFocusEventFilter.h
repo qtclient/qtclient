@@ -7,11 +7,11 @@ namespace tibia {
   namespace input {
     class TWindowFocusEventFilter {
     public:
-      // b1/44dbefb3d96bc3a6 @ 0x100892f90
+      // b1/2ebc01556a157b2a @ 0x100892fa0
       void v0_10();
-      // b1/2f87547a5996fef5 @ 0x100892fb0
+      // b1/5824e853a399b1fa @ 0x100892fc0
       void v1_10();
-      // b1/5b1ee01dedea0fcb @ 0x100e7ee30
+      // b1/5b1ee01dedea0fcb @ 0x100e7ef70
       void v2_10();
     };
   } // namespace input

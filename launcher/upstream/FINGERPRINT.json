@@ -35,7 +35,7 @@
   "parseHints"
  ],
  "launcher_sha256": "c1817759462200420cd5fcb48d4393bb43016681eb9ca2b4617e792fe6da30b9",
- "client_sha256": "c91050954cc2ca1785b96578d6eeeeb0c94643cb659d76ef669bade3eda2f4fa",
+ "client_sha256": "9fa39f85d92591f09ab27a239a5002fad692a3e00fc7ef924e410d8ba694528d",
  "hints_sha256": "f0b93eeeddfeed71a3e5e7bcc645b74193ad2b21c3fcf680f06a34199a8c4d72",
  "hint_images": [
   "11.png",

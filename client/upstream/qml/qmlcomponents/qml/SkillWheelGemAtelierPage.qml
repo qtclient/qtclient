@@ -414,7 +414,7 @@ ColumnLayout {
                 messages.push(qsTrId("skill_wheel_atelier_socket_not_premium"))
               }
               if (!root.canBeChanged) {
-                messages.push(qsTrId("skill_wheel_atelier_socket_not_in_temple"))
+                messages.push(qsTrId("skill_wheel_atelier_socket_not_in_protection_zone"))
               }
               return messages.join("\n")
             }
@@ -551,7 +551,7 @@ ColumnLayout {
                         messages.push(qsTrId("skill_wheel_atelier_reshape_not_premium"))
                       }
                       if (!root.canBeChanged) {
-                        messages.push(qsTrId("skill_wheel_atelier_reshape_not_in_temple"))
+                        messages.push(qsTrId("skill_wheel_atelier_reshape_not_in_protection_zone"))
                       }
                       if (root.selectedGem.isLocked) {
                         messages.push(qsTrId("skill_wheel_atelier_reshape_still_locked"))
@@ -656,7 +656,7 @@ ColumnLayout {
                 messages.push(qsTrId("skill_wheel_atelier_dismantle_not_premium"))
               }
               if (!root.canBeChanged) {
-                messages.push(qsTrId("skill_wheel_atelier_dismantle_not_in_temple"))
+                messages.push(qsTrId("skill_wheel_atelier_dismantle_not_in_protection_zone"))
               }
               if (root.selectedGem.isSocketed) {
                 messages.push(qsTrId("skill_wheel_atelier_dismantle_still_socketed"))
@@ -878,7 +878,7 @@ ColumnLayout {
                     } else {
                       let messages = [];
                       if (!root.canBeChanged) {
-                        messages.push(qsTrId("skill_wheel_atelier_lock_not_in_temple"));
+                        messages.push(qsTrId("skill_wheel_atelier_lock_not_in_protection_zone"));
                       }
                       return messages.join("\n");
                     }
@@ -1046,7 +1046,7 @@ ColumnLayout {
                   messages.push(qsTrId("skill_wheel_atelier_reveal_not_premium"))
                 }
                 if (!root.canBeChanged) {
-                  messages.push(qsTrId("skill_wheel_atelier_reveal_not_in_temple"))
+                  messages.push(qsTrId("skill_wheel_atelier_reveal_not_in_protection_zone"))
                 }
                 return messages.join("\n")
               }

@@ -7,11 +7,11 @@ namespace tibia {
   namespace qmlcomponents {
     class TWorldMapQuickItem {
     public:
-      // b1/9f8d070154b4bd8d @ 0x1010ec2c0
+      // b1/9f8d070154b4bd8d @ 0x1010ec400
       void updatePaintNode();
-      // b1/cff6236908e555c3 @ 0x1010ec260
+      // b1/cff6236908e555c3 @ 0x1010ec3a0
       void v0_10();
-      // b1/cfd191142f1dbf81 @ 0x1010ec290
+      // b1/cfd191142f1dbf81 @ 0x1010ec3d0
       void v1_10();
     };
   } // namespace qmlcomponents
