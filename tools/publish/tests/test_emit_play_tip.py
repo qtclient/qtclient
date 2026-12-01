@@ -62,9 +62,10 @@ class EmitPackageFilesTest(unittest.TestCase):
 
 
 class ResolveAssetsTest(unittest.TestCase):
-    def test_falls_back_to_cip(self) -> None:
+    def test_falls_back_to_the_idleot_cdn(self) -> None:
         url, ver = play.resolve_assets("linux", None)
-        self.assertIn("static.tibia.com", url)
+        self.assertTrue(url.startswith(play.PUBLIC_CDN + "/"))
+        self.assertNotIn("static.tibia.com", url + ver)
         self.assertIn("assets.json.sha256", ver)
 
 
