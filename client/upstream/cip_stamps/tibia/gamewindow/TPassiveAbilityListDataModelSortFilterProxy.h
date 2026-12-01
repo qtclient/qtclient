@@ -7,11 +7,11 @@ namespace tibia {
   namespace gamewindow {
     class TPassiveAbilityListDataModelSortFilterProxy {
     public:
-      // b1/18c4643b51a754b9 @ 0x100e18c40
+      // b1/6304f8acae84c24f @ 0x100e18c70
       void data();
-      // b1/797131e4e7323cd8 @ 0x100e18e50
+      // b1/f5a951b76969280e @ 0x100e18e80
       void filterAcceptsRow();
-      // b1/2502d5e1e5c12fdd @ 0x100e18fe0
+      // b1/1f0114c90d79e7bb @ 0x100e19010
       void lessThan();
     };
   } // namespace gamewindow

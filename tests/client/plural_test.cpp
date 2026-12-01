@@ -25,6 +25,14 @@ TEST(Plural, NegativeCountOnlyDropsTheArticle)
     EXPECT_EQ(plural("dragon lord", -1), "dragon lord");
 }
 
+TEST(Plural, NameWithoutArticleIsUnchanged)
+{
+    EXPECT_EQ(plural("dragon lord", 0), "dragon lord");
+    EXPECT_EQ(plural("gold coins", 3), "gold coins");
+    EXPECT_EQ(plural("an", 2), "an");
+    EXPECT_EQ(plural("another sword", 0), "another sword");
+}
+
 TEST(Plural, SuffixRules)
 {
     EXPECT_EQ(plural("a sword", 0), "swords");

@@ -4697,20 +4697,20 @@
     "RewardMonthSingleReward": {
       "fields": [
         {
-          "name": "unit",
-          "type": "string",
+          "name": "value",
+          "type": "int32",
           "number": 1,
           "label": "optional"
         },
         {
-          "name": "name",
+          "name": "unit",
           "type": "string",
           "number": 2,
           "label": "optional"
         },
         {
-          "name": "value",
-          "type": "int32",
+          "name": "name",
+          "type": "string",
           "number": 3,
           "label": "optional"
         },
@@ -4738,14 +4738,14 @@
           "label": "optional"
         },
         {
-          "name": "claim_end_seconds",
-          "type": "uint32",
+          "name": "current_day",
+          "type": "bool",
           "number": 3,
           "label": "optional"
         },
         {
-          "name": "current_day",
-          "type": "bool",
+          "name": "claim_end_seconds",
+          "type": "uint32",
           "number": 4,
           "label": "optional"
         },
@@ -7157,10 +7157,10 @@
   "GameserverMessageRewardMonthDialog": {
     "fields": [
       {
-        "name": "days",
-        "type": "RewardMonthDay",
+        "name": "show_hint",
+        "type": "bool",
         "number": 1,
-        "label": "repeated"
+        "label": "optional"
       },
       {
         "name": "experience",
@@ -7175,10 +7175,10 @@
         "label": "optional"
       },
       {
-        "name": "show_hint",
-        "type": "bool",
+        "name": "days",
+        "type": "RewardMonthDay",
         "number": 4,
-        "label": "optional"
+        "label": "repeated"
       }
     ],
     "classic": "u8 show hint (non-zero); u8 experience; u8 prey wildcard limit; u8 n x day",

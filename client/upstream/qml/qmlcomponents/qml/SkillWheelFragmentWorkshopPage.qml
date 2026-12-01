@@ -779,7 +779,7 @@ RowLayout {
                   messages.push(qsTrId("skill_wheel_atelier_enhance_not_premium"))
                 }
                 if (!root.canBeChanged) {
-                  messages.push(qsTrId("skill_wheel_atelier_enhance_not_in_temple"))
+                  messages.push(qsTrId("skill_wheel_atelier_enhance_not_in_protection_zone"))
                 }
 
                 if (selectedMod.grade >= 3) {

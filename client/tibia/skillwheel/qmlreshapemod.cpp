@@ -2,17 +2,6 @@
 
 namespace tibia::skillwheel {
 
-namespace {
-
-/// A mod's grade, 0 for a mod without one.
-int gradeOf(const TGrades& grades, const int mod)
-{
-    const auto it = grades.find(mod);
-    return it != grades.end() ? it->second : 0;
-}
-
-}
-
 TQmlReshapeMod::TQmlReshapeMod(const TGemMods& mods, const int modIdx, const int vocationIndex, const TGrades& basicGrades,
                                const TGrades& supremeGrades, QObject* parent)
     : cip::tibia::skillwheel::TQmlReshapeMod(parent)
@@ -26,9 +15,9 @@ TQmlReshapeMod::TQmlReshapeMod(const TGemMods& mods, const int modIdx, const int
 int TQmlReshapeMod::modGrade() const
 {
     switch (m_modIdx) {
-        case 2: return m_mods.supreme ? gradeOf(m_supremeGrades, *m_mods.supreme) : 0;
-        case 1: return m_mods.basic2 ? gradeOf(m_basicGrades, *m_mods.basic2) : 0;
-        case 0: return gradeOf(m_basicGrades, m_mods.basic1);
+        case 2: return m_mods.supreme ? ::tibia::skillwheel::modGrade(m_supremeGrades, *m_mods.supreme) : 0;
+        case 1: return m_mods.basic2 ? ::tibia::skillwheel::modGrade(m_basicGrades, *m_mods.basic2) : 0;
+        case 0: return ::tibia::skillwheel::modGrade(m_basicGrades, m_mods.basic1);
         default: return 0;
     }
 }
@@ -50,7 +39,7 @@ QString TQmlReshapeMod::effectString() const
             return QString();
         const int mod = *m_mods.supreme;
         const QString name = supremeModName(mod, false, false);
-        const QString effect = supremeModEffect(mod, gradeOf(m_supremeGrades, mod));
+        const QString effect = supremeModEffect(mod, ::tibia::skillwheel::modGrade(m_supremeGrades, mod));
         return showsModName(mod) ? name + u'\n' + effect : effect;
     }
     int mod = 0;
@@ -63,7 +52,7 @@ QString TQmlReshapeMod::effectString() const
     } else {
         return QString();
     }
-    return basicModEffect(mod, m_vocationIndex, gradeOf(m_basicGrades, mod));
+    return basicModEffect(mod, m_vocationIndex, ::tibia::skillwheel::modGrade(m_basicGrades, mod));
 }
 
 bool TQmlReshapeMod::isSupremeMod() const { return m_modIdx == 2; }

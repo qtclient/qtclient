@@ -7,15 +7,15 @@ namespace tibia {
   namespace client {
     class TGameClient {
     public:
-      // b1/b8972fbdcd5e5863 @ 0x100917670
+      // b1/6d0f73de695d3273 @ 0x100917680
       void v12();
-      // b1/59b76e5ff6096749 @ 0x100918920
+      // b1/969c5c91325b8d1d @ 0x100918930
       void v13();
-      // b1/055cc0d71032c6ba @ 0x100921e10
+      // b1/ffc9cc14b2a2bbf9 @ 0x100921e20
       void v24();
-      // b1/a92d6b190de8c293 @ 0x10091f860
+      // b1/383b651663c94cc0 @ 0x10091f870
       void v25();
-      // b1/1c7a3fbb6c906671 @ 0x10091fad0
+      // b1/53028ca5ca881fb6 @ 0x10091fae0
       void v26();
     };
   } // namespace client

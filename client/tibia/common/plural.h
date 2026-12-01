@@ -7,7 +7,8 @@ namespace common {
 
 /// The English plural of an object or creature name.
 ///
-/// A leading "a " / "an " is dropped. A negative `count` returns the name
+/// A name without a leading "a " / "an " is returned unchanged. The article is
+/// dropped otherwise. A negative `count` returns the name
 /// without its article and nothing else; `count` 1 (or a one-letter name)
 /// returns the name unchanged. Otherwise the head noun is pluralised: the
 /// words before a lone "of" (or everything before " with ", whose part after

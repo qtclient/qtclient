@@ -31,8 +31,8 @@ public:
 
     QHash<int, QByteArray> roleNames() const override;
 
-    /// CIP : the button's cell of the "icons-npcdialog" strip; empty for an icon
-    /// CIP does not know (its map::at throws).
+    /// The button's cell of the "icons-npcdialog" strip; an unknown icon throws
+    /// std::out_of_range.
     static QString imageOf(int icon);
 
 protected:

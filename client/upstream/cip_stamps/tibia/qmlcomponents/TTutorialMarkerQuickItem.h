@@ -7,15 +7,15 @@ namespace tibia {
   namespace qmlcomponents {
     class TTutorialMarkerQuickItem {
     public:
-      // b1/611a4c38d189442a @ 0x1010cbc00
+      // b1/611a4c38d189442a @ 0x1010cbd40
       void componentComplete();
-      // b1/6adb37ff3ab6eadd @ 0x1010cbbf0
+      // b1/6adb37ff3ab6eadd @ 0x1010cbd30
       void updatePaintNode();
-      // b1/788573a6113b0c04 @ 0x1010cba80
+      // b1/b05f8d65b4930581 @ 0x1010cbbc0
       void v0_10();
-      // b1/c7e11c4a0dce05bd @ 0x1010cbb20
+      // b1/15d24fa23850a035 @ 0x1010cbc60
       void v1_10();
-      // b1/4c521a38c277e913 @ 0x1010cbc10
+      // b1/4c521a38c277e913 @ 0x1010cbd50
       void v3_10();
     };
   } // namespace qmlcomponents

@@ -71,7 +71,7 @@ Item {
         }
       }
       onHoverLeave: {
-        if (minimapMarkerItem.parent != null) {
+        if (minimapMarkerItem.parent != null && minimapMarkerItem.parent.infoOfCurrentlyHoveredMinimapMarker == minimapMarkerInfo) {
           minimapMarkerItem.parent.infoOfCurrentlyHoveredMinimapMarker = null;
         }
       }

@@ -7,9 +7,9 @@ namespace tibia {
   namespace gamewindow {
     class TItemSummaryModelSortFilterProxy {
     public:
-      // b1/b9d8870ecfadd726 @ 0x100d25910
+      // b1/40eb3522eed9bf24 @ 0x100d25940
       void filterAcceptsRow();
-      // b1/41c5f76fee4a9fc7 @ 0x100d25e10
+      // b1/357eb77c8d025aa3 @ 0x100d25e40
       void lessThan();
     };
   } // namespace gamewindow

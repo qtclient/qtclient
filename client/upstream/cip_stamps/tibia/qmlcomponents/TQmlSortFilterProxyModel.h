@@ -7,11 +7,11 @@ namespace tibia {
   namespace qmlcomponents {
     class TQmlSortFilterProxyModel {
     public:
-      // b1/956bc84c35bfeece @ 0x1010e51d0
+      // b1/5c22c6c685c53c71 @ 0x1010e5310
       void filterAcceptsRow();
-      // b1/449867f61fba60cd @ 0x1010e4dc0
+      // b1/c01d9d2cd9c006a8 @ 0x1010e4f00
       void lessThan();
-      // b1/167caa2a748c79eb @ 0x1010e5830
+      // b1/167caa2a748c79eb @ 0x1010e5970
       int rowCount();
     };
   } // namespace qmlcomponents

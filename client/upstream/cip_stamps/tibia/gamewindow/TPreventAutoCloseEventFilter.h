@@ -7,7 +7,7 @@ namespace tibia {
   namespace gamewindow {
     class TPreventAutoCloseEventFilter {
     public:
-      // b1/390e4f741a66f9e2 @ 0x100b85580
+      // b1/ee7e06a3ebe7b728 @ 0x100b855b0
       void eventFilter();
     };
   } // namespace gamewindow

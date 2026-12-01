@@ -39,11 +39,13 @@ TBossDifficultySelectionDialogController::TBossDifficultySelectionDialogControll
             session->bossDifficultySelectionProtocolMessageHandler()->sendDifficultySelectionPreview(
                 m_context, static_cast<uint32_t>(m_selectedDifficulty));
     });
+    m_startCooldownTimer.setInterval(1000);
+    m_startCooldownTimer.setSingleShot(true);
 }
 
 void TBossDifficultySelectionDialogController::connectToGameSession(const std::shared_ptr<game::IGameSession>& GameSession)
 {
-    dialog()->close();
+    close();
     m_gameSessionConnections.disconnectAll();
     m_gameSession = GameSession;
     auto* session = dynamic_cast<game::TGameSessionBase*>(m_gameSession.get());
@@ -54,11 +56,20 @@ void TBossDifficultySelectionDialogController::connectToGameSession(const std::s
     using Self = TBossDifficultySelectionDialogController;
     m_gameSessionConnections.add(connect(handler, &Handler::openBossDifficultySelectionDialog, this, &Self::showDialog));
     m_gameSessionConnections.add(connect(handler, &Handler::updateBossDifficultySelectionDialog, this, &Self::updateDialog));
-    m_gameSessionConnections.add(connect(handler, &Handler::closeBossDifficultySelectionDialog, this, [this] { dialog()->close(); }));
+    m_gameSessionConnections.add(connect(handler, &Handler::closeBossDifficultySelectionDialog, this, &Self::close));
+}
+
+void TBossDifficultySelectionDialogController::close()
+{
+    m_previewTimer.stop();
+    m_startCooldownTimer.stop();
+    dialog()->close();
 }
 
 void TBossDifficultySelectionDialogController::showDialog(const game::TBossDifficultySelectionDialogData& data)
 {
+    m_previewTimer.stop();
+    m_startCooldownTimer.stop();
     m_selectedDifficulty = data.selectedDifficulty;
     m_updateData = data;
     m_conModifiers = toStringList(data.conModifiers);
@@ -99,11 +110,18 @@ void TBossDifficultySelectionDialogController::setSelectedDifficulty(const int v
 
 void TBossDifficultySelectionDialogController::onCancelClicked()
 {
+    if (!m_gameSession)
+        return;
+    m_previewTimer.stop();
     sendSelection(Cancel, false);
 }
 
 void TBossDifficultySelectionDialogController::onStartClicked()
 {
+    if (!m_isActiveUser || !m_gameSession || m_startCooldownTimer.isActive())
+        return;
+    m_previewTimer.stop();
+    m_startCooldownTimer.start();
     sendSelection(Start, true);
 }
 

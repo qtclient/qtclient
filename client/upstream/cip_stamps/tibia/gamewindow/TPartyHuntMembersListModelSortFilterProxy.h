@@ -7,9 +7,9 @@ namespace tibia {
   namespace gamewindow {
     class TPartyHuntMembersListModelSortFilterProxy {
     public:
-      // b1/806e32bdff1a4df9 @ 0x100dace60
+      // b1/fabc59c5f4285d91 @ 0x100dace90
       void filterAcceptsRow();
-      // b1/32636f47697c10ed @ 0x100daced0
+      // b1/f938e43293d0bfeb @ 0x100dacf00
       void lessThan();
     };
   } // namespace gamewindow

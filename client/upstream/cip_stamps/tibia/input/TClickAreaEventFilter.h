@@ -7,7 +7,7 @@ namespace tibia {
   namespace input {
     class TClickAreaEventFilter {
     public:
-      // b1/c507d5d251e54b04 @ 0x100eaf380
+      // b1/6faa25f13c792716 @ 0x100eaf4c0
       void eventFilter();
     };
   } // namespace input

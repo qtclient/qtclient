@@ -172,11 +172,17 @@ std::string plural(const std::string& name, const int count)
     if (count == 1 || name.size() == 1)
         return name;
 
+    // Only a name with an article is pluralised; any other name comes back
+    // unchanged, whatever the count. A bare "a " keeps its article.
     std::string_view text(name);
-    if (text.size() >= 3 && text.starts_with("a "))
-        text.remove_prefix(2);
-    else if (text.size() >= 3 && text.starts_with("an "))
+    if (text.starts_with("a ")) {
+        if (text.size() >= 3)
+            text.remove_prefix(2);
+    } else if (text.size() != 2 && text.starts_with("an ")) {
         text.remove_prefix(3);
+    } else {
+        return name;
+    }
 
     if (count < 0)
         return std::string(text);

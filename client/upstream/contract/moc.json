@@ -80040,7 +80040,7 @@
  {
   "class": "TDuePaymentModel",
   "metaobject": "0x102790298",
-  "static_metacall": "0x100b8ee60",
+  "static_metacall": "0x100b8ee90",
   "revision": 13,
   "superclass": "QAbstractListModel",
   "classinfo": {},
@@ -80054,7 +80054,7 @@
  {
   "class": "TButtonBarModel",
   "metaobject": "0x102790950",
-  "static_metacall": "0x100baa910",
+  "static_metacall": "0x100baa940",
   "revision": 13,
   "superclass": "QAbstractListModel",
   "classinfo": {},
@@ -80068,7 +80068,7 @@
  {
   "class": "TOutfitPresetsModel",
   "metaobject": "0x1027911d0",
-  "static_metacall": "0x100bf11f0",
+  "static_metacall": "0x100bf1220",
   "revision": 13,
   "superclass": "QAbstractListModel",
   "classinfo": {},
@@ -80102,7 +80102,7 @@
  {
   "class": "TCustomiseCharacterModel",
   "metaobject": "0x102791b40",
-  "static_metacall": "0x100bf3340",
+  "static_metacall": "0x100bf3370",
   "revision": 13,
   "superclass": "QAbstractListModel",
   "classinfo": {},
@@ -80136,7 +80136,7 @@
  {
   "class": "TCustomizeCharacterSortProxyModel",
   "metaobject": "0x102791b90",
-  "static_metacall": "0x100bf3940",
+  "static_metacall": "0x100bf3970",
   "revision": 13,
   "superclass": "QSortFilterProxyModel",
   "classinfo": {},
@@ -80198,7 +80198,7 @@
  {
   "class": "TBossSkinModel",
   "metaobject": "0x102792288",
-  "static_metacall": "0x100bf6d60",
+  "static_metacall": "0x100bf6d90",
   "revision": 13,
   "superclass": "QAbstractListModel",
   "classinfo": {},
@@ -80232,7 +80232,7 @@
  {
   "class": "TBossSkinSortProxyModel",
   "metaobject": "0x1027922d8",
-  "static_metacall": "0x100bf6e40",
+  "static_metacall": "0x100bf6e70",
   "revision": 13,
   "superclass": "QSortFilterProxyModel",
   "classinfo": {},
@@ -80276,7 +80276,7 @@
  {
   "class": "TTraderInventorySortFilterProxyModel",
   "metaobject": "0x102792540",
-  "static_metacall": "0x100c0a730",
+  "static_metacall": "0x100c0a760",
   "revision": 13,
   "superclass": "QSortFilterProxyModel",
   "classinfo": {},
@@ -80326,7 +80326,7 @@
  {
   "class": "TTraderInventoryModel",
   "metaobject": "0x102792b60",
-  "static_metacall": "0x100c0bee0",
+  "static_metacall": "0x100c0bf10",
   "revision": 13,
   "superclass": "QAbstractListModel",
   "classinfo": {},
@@ -80340,7 +80340,7 @@
  {
   "class": "tibia::gamewindow::TKillTrackerWidgetController::TTaskMonsterModel",
   "metaobject": "0x102792ce8",
-  "static_metacall": "0x100c14060",
+  "static_metacall": "0x100c14090",
   "revision": 13,
   "superclass": "QAbstractListModel",
   "classinfo": {},
@@ -80354,7 +80354,7 @@
  {
   "class": "TQuestLinesSortFilterProxyModel",
   "metaobject": "0x102793140",
-  "static_metacall": "0x100c33410",
+  "static_metacall": "0x100c33440",
   "revision": 13,
   "superclass": "QSortFilterProxyModel",
   "classinfo": {},
@@ -80433,7 +80433,7 @@
  {
   "class": "TQuestLinesModel",
   "metaobject": "0x102793778",
-  "static_metacall": "0x100c34a90",
+  "static_metacall": "0x100c34ac0",
   "revision": 13,
   "superclass": "QAbstractListModel",
   "classinfo": {},
@@ -80447,7 +80447,7 @@
  {
   "class": "TQuestLinePartsModel",
   "metaobject": "0x102793d78",
-  "static_metacall": "0x100c359e0",
+  "static_metacall": "0x100c35a10",
   "revision": 13,
   "superclass": "QAbstractListModel",
   "classinfo": {},
@@ -80461,7 +80461,7 @@
  {
   "class": "TQuestLinePartsSortFilterProxyModel",
   "metaobject": "0x102793db8",
-  "static_metacall": "0x100c35a70",
+  "static_metacall": "0x100c35aa0",
   "revision": 13,
   "superclass": "QSortFilterProxyModel",
   "classinfo": {},
@@ -80492,7 +80492,7 @@
  {
   "class": "TNewsEntryModel",
   "metaobject": "0x102794738",
-  "static_metacall": "0x100c57900",
+  "static_metacall": "0x100c57930",
   "revision": 13,
   "superclass": "QAbstractListModel",
   "classinfo": {},
@@ -80516,7 +80516,7 @@
  {
   "class": "TNewsEntrySortProxyModel",
   "metaobject": "0x1027949c0",
-  "static_metacall": "0x100c58c20",
+  "static_metacall": "0x100c58c50",
   "revision": 13,
   "superclass": "QSortFilterProxyModel",
   "classinfo": {},
@@ -80573,7 +80573,7 @@
  {
   "class": "TPreyBestiarySelectionModel",
   "metaobject": "0x1027954b0",
-  "static_metacall": "0x100c78390",
+  "static_metacall": "0x100c783c0",
   "revision": 13,
   "superclass": "QAbstractListModel",
   "classinfo": {},
@@ -80607,7 +80607,7 @@
  {
   "class": "TGainWasteModel",
   "metaobject": "0x102796308",
-  "static_metacall": "0x100cd3430",
+  "static_metacall": "0x100cd3460",
   "revision": 13,
   "superclass": "QAbstractListModel",
   "classinfo": {},
@@ -80621,7 +80621,7 @@
  {
   "class": "TCreatureTrackerModel",
   "metaobject": "0x102797c50",
-  "static_metacall": "0x100d1c750",
+  "static_metacall": "0x100d1c780",
   "revision": 13,
   "superclass": "QAbstractListModel",
   "classinfo": {},
@@ -80635,7 +80635,7 @@
  {
   "class": "TFriendListModel",
   "metaobject": "0x1027997d8",
-  "static_metacall": "0x100d90120",
+  "static_metacall": "0x100d90150",
   "revision": 13,
   "superclass": "QAbstractListModel",
   "classinfo": {},
@@ -80669,7 +80669,7 @@
  {
   "class": "TInviteListModel",
   "metaobject": "0x102799c28",
-  "static_metacall": "0x100d92810",
+  "static_metacall": "0x100d92840",
   "revision": 13,
   "superclass": "QAbstractListModel",
   "classinfo": {},
@@ -80703,7 +80703,7 @@
  {
   "class": "TBlacklistModel",
   "metaobject": "0x10279a028",
-  "static_metacall": "0x100d93740",
+  "static_metacall": "0x100d93770",
   "revision": 13,
   "superclass": "QAbstractListModel",
   "classinfo": {},
@@ -80737,7 +80737,7 @@
  {
   "class": "TTeamMembersSortProxyModel",
   "metaobject": "0x10279b0c0",
-  "static_metacall": "0x100dbae70",
+  "static_metacall": "0x100dbaea0",
   "revision": 13,
   "superclass": "QSortFilterProxyModel",
   "classinfo": {},
@@ -80843,7 +80843,7 @@
  {
   "class": "TTeamMembersModel",
   "metaobject": "0x10279b710",
-  "static_metacall": "0x100dbc100",
+  "static_metacall": "0x100dbc130",
   "revision": 13,
   "superclass": "QAbstractListModel",
   "classinfo": {},
@@ -80857,7 +80857,7 @@
  {
   "class": "TActivitiesModel",
   "metaobject": "0x10279bcf0",
-  "static_metacall": "0x100dbe040",
+  "static_metacall": "0x100dbe070",
   "revision": 13,
   "superclass": "QAbstractListModel",
   "classinfo": {},
@@ -80871,7 +80871,7 @@
  {
   "class": "TActivitiesSortProxyModel",
   "metaobject": "0x10279bd30",
-  "static_metacall": "0x100dbe0d0",
+  "static_metacall": "0x100dbe100",
   "revision": 13,
   "superclass": "QSortFilterProxyModel",
   "classinfo": {},
@@ -80946,7 +80946,7 @@
  {
   "class": "TTeamsListSortProxyModel",
   "metaobject": "0x10279bda0",
-  "static_metacall": "0x100dbfba0",
+  "static_metacall": "0x100dbfbd0",
   "revision": 13,
   "superclass": "QSortFilterProxyModel",
   "classinfo": {},
@@ -81186,7 +81186,7 @@
  {
   "class": "TTeamsListModel",
   "metaobject": "0x10279c468",
-  "static_metacall": "0x100dc4bb0",
+  "static_metacall": "0x100dc4be0",
   "revision": 13,
   "superclass": "QAbstractListModel",
   "classinfo": {},
@@ -81200,7 +81200,7 @@
  {
   "class": "TTextualHighlightsSortProxyModel",
   "metaobject": "0x10279c558",
-  "static_metacall": "0x100dcf820",
+  "static_metacall": "0x100dcf850",
   "revision": 13,
   "superclass": "QSortFilterProxyModel",
   "classinfo": {},
@@ -81234,7 +81234,7 @@
  {
   "class": "TItemHighlightsSortProxyModel",
   "metaobject": "0x10279c5a8",
-  "static_metacall": "0x100dcff30",
+  "static_metacall": "0x100dcff60",
   "revision": 13,
   "superclass": "QSortFilterProxyModel",
   "classinfo": {},
@@ -81268,7 +81268,7 @@
  {
   "class": "TCharacterTradeNotificationsAbstractListModel",
   "metaobject": "0x10279c978",
-  "static_metacall": "0x100dd0c80",
+  "static_metacall": "0x100dd0cb0",
   "revision": 13,
   "superclass": "QAbstractListModel",
   "classinfo": {},
@@ -81302,7 +81302,7 @@
  {
   "class": "TTextualHighlightsAbstractListModel",
   "metaobject": "0x10279cf50",
-  "static_metacall": "0x100dd2190",
+  "static_metacall": "0x100dd21c0",
   "revision": 13,
   "superclass": "QAbstractListModel",
   "classinfo": {},
@@ -81336,7 +81336,7 @@
  {
   "class": "TItemHighlightsAbstractListModel",
   "metaobject": "0x10279d528",
-  "static_metacall": "0x100dd3140",
+  "static_metacall": "0x100dd3170",
   "revision": 13,
   "superclass": "QAbstractListModel",
   "classinfo": {},
@@ -81370,7 +81370,7 @@
  {
   "class": "TBossTrackerModel",
   "metaobject": "0x10279dbd8",
-  "static_metacall": "0x100ddb2d0",
+  "static_metacall": "0x100ddb300",
   "revision": 13,
   "superclass": "QAbstractListModel",
   "classinfo": {},
@@ -81384,7 +81384,7 @@
  {
   "class": "TExaltationForgeFusionPageController",
   "metaobject": "0x10279dc18",
-  "static_metacall": "0x100ddd400",
+  "static_metacall": "0x100ddd430",
   "revision": 13,
   "superclass": "tibia::gamewindow::IDialogTabPage",
   "classinfo": {},
@@ -81641,7 +81641,7 @@
  {
   "class": "TExaltationForgeTransferPageController",
   "metaobject": "0x10279de38",
-  "static_metacall": "0x100ddf1c0",
+  "static_metacall": "0x100ddf1f0",
   "revision": 13,
   "superclass": "tibia::gamewindow::IDialogTabPage",
   "classinfo": {},
@@ -81865,7 +81865,7 @@
  {
   "class": "TExaltationForgeConversionPageController",
   "metaobject": "0x10279df90",
-  "static_metacall": "0x100de0ab0",
+  "static_metacall": "0x100de0ae0",
   "revision": 13,
   "superclass": "tibia::gamewindow::IDialogTabPage",
   "classinfo": {},
@@ -82004,7 +82004,7 @@
  {
   "class": "TExaltationForgeHistoryPageController",
   "metaobject": "0x10279e0e0",
-  "static_metacall": "0x100de1480",
+  "static_metacall": "0x100de14b0",
   "revision": 13,
   "superclass": "tibia::gamewindow::IDialogTabPage",
   "classinfo": {},
@@ -82096,7 +82096,7 @@
  {
   "class": "TBossesModel",
   "metaobject": "0x10279ed08",
-  "static_metacall": "0x100debcf0",
+  "static_metacall": "0x100debd20",
   "revision": 13,
   "superclass": "QAbstractListModel",
   "classinfo": {},
@@ -82110,7 +82110,7 @@
  {
   "class": "TAssignableBossSortProxyModel",
   "metaobject": "0x10279ed48",
-  "static_metacall": "0x100dee950",
+  "static_metacall": "0x100dee980",
   "revision": 13,
   "superclass": "QSortFilterProxyModel",
   "classinfo": {},
@@ -82162,7 +82162,7 @@
  {
   "class": "TAssignableBossModel",
   "metaobject": "0x10279f348",
-  "static_metacall": "0x100defeb0",
+  "static_metacall": "0x100defee0",
   "revision": 13,
   "superclass": "QAbstractListModel",
   "classinfo": {},
@@ -82196,7 +82196,7 @@
  {
   "class": "tibia::gamewindow::TTileInformation",
   "metaobject": "0x10279f460",
-  "static_metacall": "0x100e04630",
+  "static_metacall": "0x100e04660",
   "revision": 13,
   "superclass": "QObject",
   "classinfo": {},
@@ -82381,7 +82381,7 @@
  {
   "class": "tibia::gamewindow::TLargePerkInformation",
   "metaobject": "0x10279f4e8",
-  "static_metacall": "0x100e04b80",
+  "static_metacall": "0x100e04bb0",
   "revision": 13,
   "superclass": "QObject",
   "classinfo": {},
@@ -82486,7 +82486,7 @@
  {
   "class": "TSkillWheelTileQMLInfo",
   "metaobject": "0x10279f6b8",
-  "static_metacall": "0x100e06120",
+  "static_metacall": "0x100e06150",
   "revision": 13,
   "superclass": "QObject",
   "classinfo": {},
@@ -82557,7 +82557,7 @@
  {
   "class": "TSkillWheelCornerQMLInfo",
   "metaobject": "0x10279f7c0",
-  "static_metacall": "0x100e065b0",
+  "static_metacall": "0x100e065e0",
   "revision": 13,
   "superclass": "QObject",
   "classinfo": {},
@@ -82609,7 +82609,7 @@
  {
   "class": "TPerkInfoModel",
   "metaobject": "0x10279fbe8",
-  "static_metacall": "0x100e10990",
+  "static_metacall": "0x100e109c0",
   "revision": 13,
   "superclass": "QAbstractListModel",
   "classinfo": {},
@@ -82623,7 +82623,7 @@
  {
   "class": "TPresetInfoModel",
   "metaobject": "0x10279ffd8",
-  "static_metacall": "0x100e112d0",
+  "static_metacall": "0x100e11300",
   "revision": 13,
   "superclass": "QAbstractListModel",
   "classinfo": {},
@@ -82646,7 +82646,7 @@
  {
   "class": "TImbuedObjectsModel",
   "metaobject": "0x1027a0738",
-  "static_metacall": "0x100e1dcf0",
+  "static_metacall": "0x100e1dd20",
   "revision": 13,
   "superclass": "QAbstractListModel",
   "classinfo": {},
@@ -82660,7 +82660,7 @@
  {
   "class": "TImbuedObjectsSortFilterProxyModel",
   "metaobject": "0x1027a0778",
-  "static_metacall": "0x100e1e360",
+  "static_metacall": "0x100e1e390",
   "revision": 13,
   "superclass": "QSortFilterProxyModel",
   "classinfo": {},
@@ -82683,7 +82683,7 @@
  {
   "class": "TSpellListModel",
   "metaobject": "0x1027a0e90",
-  "static_metacall": "0x100e32be0",
+  "static_metacall": "0x100e32c10",
   "revision": 13,
   "superclass": "QAbstractListModel",
   "classinfo": {},
@@ -82697,7 +82697,7 @@
  {
   "class": "TUnlockedPlayerGuideEntryListModel",
   "metaobject": "0x1027a1250",
-  "static_metacall": "0x100e33590",
+  "static_metacall": "0x100e335c0",
   "revision": 13,
   "superclass": "QAbstractListModel",
   "classinfo": {},
@@ -82711,7 +82711,7 @@
  {
   "class": "TShapedPerkOptionsSortFilterProxyModel",
   "metaobject": "0x1027a2330",
-  "static_metacall": "0x100e44b70",
+  "static_metacall": "0x100e44ba0",
   "revision": 13,
   "superclass": "QSortFilterProxyModel",
   "classinfo": {},
@@ -82735,7 +82735,7 @@
  {
   "class": "TOfflineSkillTrainingData",
   "metaobject": "0x1027a3438",
-  "static_metacall": "0x100e5c590",
+  "static_metacall": "0x100e5c5c0",
   "revision": 13,
   "superclass": "tibia::game::TSkillsWidgetEntryData",
   "classinfo": {},
@@ -82759,7 +82759,7 @@
  {
   "class": "TCreatureOtherIconModel",
   "metaobject": "0x1027b5088",
-  "static_metacall": "0x101087780",
+  "static_metacall": "0x1010878c0",
   "revision": 13,
   "superclass": "QAbstractListModel",
   "classinfo": {},
@@ -82773,7 +82773,7 @@
  {
   "class": "tibia::qmlcomponents::TQmlDynamicAbstractListModel",
   "metaobject": "0x1027b56a8",
-  "static_metacall": "0x10109e550",
+  "static_metacall": "0x10109e690",
   "revision": 13,
   "superclass": "QAbstractListModel",
   "classinfo": {
@@ -82918,7 +82918,7 @@
  {
   "class": "tibia::qmlcomponents::TQmlSortFilterProxyModel",
   "metaobject": "0x1027b5780",
-  "static_metacall": "0x10109e9f0",
+  "static_metacall": "0x10109eb30",
   "revision": 13,
   "superclass": "QSortFilterProxyModel",
   "classinfo": {
@@ -83087,7 +83087,7 @@
  {
   "class": "tibia::qmlcomponents::THelperProxyModel",
   "metaobject": "0x1027b57f8",
-  "static_metacall": "0x10109eeb0",
+  "static_metacall": "0x10109eff0",
   "revision": 13,
   "superclass": "QIdentityProxyModel",
   "classinfo": {},
@@ -83148,7 +83148,7 @@
  {
   "class": "tibia::qmlcomponents::TAbstractItemModelHelper",
   "metaobject": "0x1027b5888",
-  "static_metacall": "0x10109f0a0",
+  "static_metacall": "0x10109f1e0",
   "revision": 13,
   "superclass": "QObject",
   "classinfo": {
@@ -83231,7 +83231,7 @@
  {
   "class": "tibia::qmlcomponents::TAppearanceInstanceRendererBase",
   "metaobject": "0x1027b58c0",
-  "static_metacall": "0x10109f900",
+  "static_metacall": "0x10109fa40",
   "revision": 13,
   "superclass": "tibia::qmlcomponents::TScenegraphDrawCommandsRendererQuickItem",
   "classinfo": {},
@@ -83375,7 +83375,7 @@
  {
   "class": "tibia::qmlcomponents::TAppearanceInstanceRenderer",
   "metaobject": "0x1027b5950",
-  "static_metacall": "0x10109f320",
+  "static_metacall": "0x10109f460",
   "revision": 13,
   "superclass": "tibia::qmlcomponents::TAppearanceInstanceRendererBase",
   "classinfo": {
@@ -83470,7 +83470,7 @@
  {
   "class": "tibia::qmlcomponents::TScenegraphDrawCommandsRendererQuickItem",
   "metaobject": "0x1027b5988",
-  "static_metacall": "0x1010a5fb0",
+  "static_metacall": "0x1010a60f0",
   "revision": 13,
   "superclass": "QQuickItem",
   "classinfo": {},
@@ -83484,7 +83484,7 @@
  {
   "class": "tibia::qmlcomponents::TAppearanceTypeHelperQmlService",
   "metaobject": "0x1027b5a88",
-  "static_metacall": "0x10109fbb0",
+  "static_metacall": "0x10109fcf0",
   "revision": 13,
   "superclass": "QObject",
   "classinfo": {
@@ -83544,7 +83544,7 @@
  {
   "class": "tibia::qmlcomponents::TCachedOutlineTextTextureManager",
   "metaobject": "0x1027b5ad8",
-  "static_metacall": "0x10109fd70",
+  "static_metacall": "0x10109feb0",
   "revision": 13,
   "superclass": "QObject",
   "classinfo": {},
@@ -83575,7 +83575,7 @@
  {
   "class": "tibia::qmlcomponents::TOutlineTextQuickItem",
   "metaobject": "0x1027b5b10",
-  "static_metacall": "0x1010a26f0",
+  "static_metacall": "0x1010a2830",
   "revision": 13,
   "superclass": "QQuickItem",
   "classinfo": {
@@ -83924,7 +83924,7 @@
  {
   "class": "tibia::qmlcomponents::TCachedOutlineTextQuickItem",
   "metaobject": "0x1027b5ba0",
-  "static_metacall": "0x10109fe70",
+  "static_metacall": "0x10109ffb0",
   "revision": 13,
   "superclass": "tibia::qmlcomponents::TOutlineTextQuickItem",
   "classinfo": {
@@ -84026,7 +84026,7 @@
  {
   "class": "tibia::qmlcomponents::TClipboardHelperQmlService",
   "metaobject": "0x1027b5c40",
-  "static_metacall": "0x1010a0410",
+  "static_metacall": "0x1010a0550",
   "revision": 13,
   "superclass": "QObject",
   "classinfo": {
@@ -84136,7 +84136,7 @@
  {
   "class": "tibia::qmlcomponents::TColorHelperQmlService",
   "metaobject": "0x1027b5cc0",
-  "static_metacall": "0x1010a0690",
+  "static_metacall": "0x1010a07d0",
   "revision": 13,
   "superclass": "QObject",
   "classinfo": {
@@ -84208,7 +84208,7 @@
  {
   "class": "tibia::qmlcomponents::TDynamicallyLoadedImageQuickItem",
   "metaobject": "0x1027b5d70",
-  "static_metacall": "0x1010a0810",
+  "static_metacall": "0x1010a0950",
   "revision": 13,
   "superclass": "QQuickPaintedItem",
   "classinfo": {
@@ -84341,7 +84341,7 @@
  {
   "class": "tibia::qmlcomponents::TGlobalConstantsService",
   "metaobject": "0x1027b5dd8",
-  "static_metacall": "0x1010a0ba0",
+  "static_metacall": "0x1010a0ce0",
   "revision": 13,
   "superclass": "QObject",
   "classinfo": {
@@ -84378,7 +84378,7 @@
  {
   "class": "tibia::qmlcomponents::TNotMouseMoveEventFilter",
   "metaobject": "0x1027b5e20",
-  "static_metacall": "0x1010a0cc0",
+  "static_metacall": "0x1010a0e00",
   "revision": 13,
   "superclass": "QObject",
   "classinfo": {},
@@ -84401,7 +84401,7 @@
  {
   "class": "tibia::qmlcomponents::TLenshelpManager",
   "metaobject": "0x1027b5e80",
-  "static_metacall": "0x1010a0e10",
+  "static_metacall": "0x1010a0f50",
   "revision": 13,
   "superclass": "QObject",
   "classinfo": {},
@@ -84445,7 +84445,7 @@
  {
   "class": "tibia::qmlcomponents::TLenshelpQuickItem",
   "metaobject": "0x1027b5ef0",
-  "static_metacall": "0x1010a0f40",
+  "static_metacall": "0x1010a1080",
   "revision": 13,
   "superclass": "QQuickItem",
   "classinfo": {
@@ -84518,7 +84518,7 @@
  {
   "class": "tibia::qmlcomponents::TLightmapPaintedItem",
   "metaobject": "0x1027b5f30",
-  "static_metacall": "0x1010a12a0",
+  "static_metacall": "0x1010a13e0",
   "revision": 13,
   "superclass": "QQuickPaintedItem",
   "classinfo": {
@@ -84534,7 +84534,7 @@
  {
   "class": "tibia::qmlcomponents::TMinimapQuickItem",
   "metaobject": "0x1027b5f70",
-  "static_metacall": "0x1010a1330",
+  "static_metacall": "0x1010a1470",
   "revision": 13,
   "superclass": "QQuickItem",
   "classinfo": {
@@ -84550,7 +84550,7 @@
  {
   "class": "tibia::qmlcomponents::TMinimapRendererQuickItem",
   "metaobject": "0x1027b6040",
-  "static_metacall": "0x1010a13c0",
+  "static_metacall": "0x1010a1500",
   "revision": 13,
   "superclass": "tibia::qmlcomponents::TScenegraphDrawCommandsRendererQuickItem",
   "classinfo": {
@@ -84738,7 +84738,7 @@
  {
   "class": "tibia::qmlcomponents::TAreaCaptionController",
   "metaobject": "0x1027b60c8",
-  "static_metacall": "0x1010a1a90",
+  "static_metacall": "0x1010a1bd0",
   "revision": 13,
   "superclass": "QObject",
   "classinfo": {},
@@ -84826,7 +84826,7 @@
  {
   "class": "tibia::qmlcomponents::TNumericEffectsItemController",
   "metaobject": "0x1027b6150",
-  "static_metacall": "0x1010a1eb0",
+  "static_metacall": "0x1010a1ff0",
   "revision": 13,
   "superclass": "QObject",
   "classinfo": {},
@@ -84910,7 +84910,7 @@
  {
   "class": "tibia::qmlcomponents::TNumericalEffectOverlayQuickItem",
   "metaobject": "0x1027b6190",
-  "static_metacall": "0x1010a2180",
+  "static_metacall": "0x1010a22c0",
   "revision": 13,
   "superclass": "QQuickItem",
   "classinfo": {
@@ -84926,7 +84926,7 @@
  {
   "class": "tibia::qmlcomponents::TOffscreenOutlineTextToImageService",
   "metaobject": "0x1027b61f0",
-  "static_metacall": "0x1010a2210",
+  "static_metacall": "0x1010a2350",
   "revision": 13,
   "superclass": "QObject",
   "classinfo": {
@@ -84975,7 +84975,7 @@
  {
   "class": "tibia::qmlcomponents::TOutfitQmlModel",
   "metaobject": "0x1027b6260",
-  "static_metacall": "0x1010a23e0",
+  "static_metacall": "0x1010a2520",
   "revision": 13,
   "superclass": "QObject",
   "classinfo": {
@@ -85053,7 +85053,7 @@
  {
   "class": "tibia::qmlcomponents::TQmlJsonSettingsService",
   "metaobject": "0x1027b6460",
-  "static_metacall": "0x1010a34f0",
+  "static_metacall": "0x1010a3630",
   "revision": 13,
   "superclass": "QObject",
   "classinfo": {},
@@ -85136,7 +85136,7 @@
  {
   "class": "tibia::qmlcomponents::TWorldMapCoordinateQmlType",
   "metaobject": "0x1027b64e0",
-  "static_metacall": "0x1010a3700",
+  "static_metacall": "0x1010a3840",
   "revision": 13,
   "superclass": "QObject",
   "classinfo": {
@@ -85220,7 +85220,7 @@
  {
   "class": "tibia::qmlcomponents::TWorldMapSubfieldCoordinateQmlType",
   "metaobject": "0x1027b6550",
-  "static_metacall": "0x1010a3a60",
+  "static_metacall": "0x1010a3ba0",
   "revision": 13,
   "superclass": "QObject",
   "classinfo": {
@@ -85291,7 +85291,7 @@
  {
   "class": "tibia::qmlcomponents::TWorldMapCuboidQmlType",
   "metaobject": "0x1027b65b8",
-  "static_metacall": "0x1010a3d50",
+  "static_metacall": "0x1010a3e90",
   "revision": 13,
   "superclass": "QObject",
   "classinfo": {},
@@ -85351,7 +85351,7 @@
  {
   "class": "tibia::qmlcomponents::TOutfitColorQmlType",
   "metaobject": "0x1027b6680",
-  "static_metacall": "0x1010a3f10",
+  "static_metacall": "0x1010a4050",
   "revision": 13,
   "superclass": "QObject",
   "classinfo": {
@@ -85519,7 +85519,7 @@
  {
   "class": "tibia::qmlcomponents::TAppearanceInstanceInfoQmlType",
   "metaobject": "0x1027b6740",
-  "static_metacall": "0x1010a42f0",
+  "static_metacall": "0x1010a4430",
   "revision": 13,
   "superclass": "QObject",
   "classinfo": {
@@ -85682,7 +85682,7 @@
  {
   "class": "tibia::qmlcomponents::TObjectAppearanceInstanceInfoQmlType",
   "metaobject": "0x1027b67b8",
-  "static_metacall": "0x1010a47d0",
+  "static_metacall": "0x1010a4910",
   "revision": 13,
   "superclass": "tibia::qmlcomponents::TAppearanceInstanceInfoQmlType",
   "classinfo": {
@@ -85791,7 +85791,7 @@
  {
   "class": "tibia::qmlcomponents::TOutfitAppearanceInstanceQmlType",
   "metaobject": "0x1027b6868",
-  "static_metacall": "0x1010a4ab0",
+  "static_metacall": "0x1010a4bf0",
   "revision": 13,
   "superclass": "tibia::qmlcomponents::TAppearanceInstanceInfoQmlType",
   "classinfo": {
@@ -85951,7 +85951,7 @@
  {
   "class": "tibia::qmlcomponents::TWorldMapCameraQmlType",
   "metaobject": "0x1027b6910",
-  "static_metacall": "0x1010a4f00",
+  "static_metacall": "0x1010a5040",
   "revision": 13,
   "superclass": "QObject",
   "classinfo": {
@@ -86073,7 +86073,7 @@
  {
   "class": "tibia::qmlcomponents::TWorldMapCameraViewportQmlType",
   "metaobject": "0x1027b6a88",
-  "static_metacall": "0x1010a5280",
+  "static_metacall": "0x1010a53c0",
   "revision": 13,
   "superclass": "QObject",
   "classinfo": {
@@ -86367,7 +86367,7 @@
  {
   "class": "tibia::qmlcomponents::TOutfitPresetQmlType",
   "metaobject": "0x1027b6b60",
-  "static_metacall": "0x1010a57d0",
+  "static_metacall": "0x1010a5910",
   "revision": 13,
   "superclass": "QObject",
   "classinfo": {
@@ -86547,7 +86547,7 @@
  {
   "class": "tibia::qmlcomponents::TTibiaObjectCreatorQmlService",
   "metaobject": "0x1027b6cc0",
-  "static_metacall": "0x1010a5ca0",
+  "static_metacall": "0x1010a5de0",
   "revision": 13,
   "superclass": "QObject",
   "classinfo": {
@@ -86785,7 +86785,7 @@
  {
   "class": "tibia::qmlcomponents::TRenderDriver",
   "metaobject": "0x1027b6d00",
-  "static_metacall": "0x1010a5f20",
+  "static_metacall": "0x1010a6060",
   "revision": 13,
   "superclass": "QQuickItem",
   "classinfo": {
@@ -86801,7 +86801,7 @@
  {
   "class": "tibia::qmlcomponents::TSingleObjectAppearanceInstanceRenderer",
   "metaobject": "0x1027b6d88",
-  "static_metacall": "0x1010a5fe0",
+  "static_metacall": "0x1010a6120",
   "revision": 13,
   "superclass": "tibia::qmlcomponents::TAppearanceInstanceRendererBase",
   "classinfo": {
@@ -86880,7 +86880,7 @@
  {
   "class": "tibia::qmlcomponents::TSoundHelperService",
   "metaobject": "0x1027b6df0",
-  "static_metacall": "0x1010a6310",
+  "static_metacall": "0x1010a6450",
   "revision": 13,
   "superclass": "QObject",
   "classinfo": {
@@ -86948,7 +86948,7 @@
  {
   "class": "tibia::qmlcomponents::TSpeechBubbleController",
   "metaobject": "0x1027b6ea8",
-  "static_metacall": "0x1010a6530",
+  "static_metacall": "0x1010a6670",
   "revision": 13,
   "superclass": "QObject",
   "classinfo": {},
@@ -87097,7 +87097,7 @@
  {
   "class": "tibia::qmlcomponents::TSpeechBubbleOverlayQuickItem",
   "metaobject": "0x1027b6ef8",
-  "static_metacall": "0x1010a69b0",
+  "static_metacall": "0x1010a6af0",
   "revision": 13,
   "superclass": "QQuickItem",
   "classinfo": {
@@ -87130,7 +87130,7 @@
  {
   "class": "tibia::qmlcomponents::TTargetSelectionQuickItem",
   "metaobject": "0x1027b6f50",
-  "static_metacall": "0x1010a6ab0",
+  "static_metacall": "0x1010a6bf0",
   "revision": 13,
   "superclass": "QQuickItem",
   "classinfo": {
@@ -87164,7 +87164,7 @@
  {
   "class": "tibia::qmlcomponents::TTextHelperQmlService",
   "metaobject": "0x1027b7120",
-  "static_metacall": "0x1010a6d00",
+  "static_metacall": "0x1010a6e40",
   "revision": 13,
   "superclass": "QObject",
   "classinfo": {
@@ -87506,7 +87506,7 @@
  {
   "class": "tibia::qmlcomponents::TTextureAtlasViewerController",
   "metaobject": "0x1027b7160",
-  "static_metacall": "0x1010a71c0",
+  "static_metacall": "0x1010a7300",
   "revision": 13,
   "superclass": "QObject",
   "classinfo": {},
@@ -87520,7 +87520,7 @@
  {
   "class": "tibia::qmlcomponents::TTextureAtlasViewer",
   "metaobject": "0x1027b71b0",
-  "static_metacall": "0x1010a7250",
+  "static_metacall": "0x1010a7390",
   "revision": 13,
   "superclass": "QQuickItem",
   "classinfo": {
@@ -88046,7 +88046,7 @@
  {
   "class": "tibia::qmlcomponents::TMouseHoverEventFilter",
   "metaobject": "0x1027b7360",
-  "static_metacall": "0x1010a7360",
+  "static_metacall": "0x1010a74a0",
   "revision": 13,
   "superclass": "QObject",
   "classinfo": {},
@@ -88079,7 +88079,7 @@
  {
   "class": "tibia::qmlcomponents::TTooltipEventWatcher",
   "metaobject": "0x1027b73e8",
-  "static_metacall": "0x1010a75b0",
+  "static_metacall": "0x1010a76f0",
   "revision": 13,
   "superclass": "QObject",
   "classinfo": {},
@@ -88160,7 +88160,7 @@
  {
   "class": "tibia::qmlcomponents::TTooltipHelperQmlService",
   "metaobject": "0x1027b7488",
-  "static_metacall": "0x1010a7990",
+  "static_metacall": "0x1010a7ad0",
   "revision": 13,
   "superclass": "QObject",
   "classinfo": {
@@ -88262,7 +88262,7 @@
  {
   "class": "tibia::qmlcomponents::TTutorialHelperQmlService",
   "metaobject": "0x1027b7500",
-  "static_metacall": "0x1010a7c90",
+  "static_metacall": "0x1010a7dd0",
   "revision": 13,
   "superclass": "QObject",
   "classinfo": {
@@ -88330,7 +88330,7 @@
  {
   "class": "tibia::qmlcomponents::TTutorialMarkerQuickItem",
   "metaobject": "0x1027b7560",
-  "static_metacall": "0x1010a7e90",
+  "static_metacall": "0x1010a7fd0",
   "revision": 13,
   "superclass": "QQuickItem",
   "classinfo": {
@@ -88387,7 +88387,7 @@
  {
   "class": "tibia::qmlcomponents::TWorldMapQuickItem",
   "metaobject": "0x1027b75c0",
-  "static_metacall": "0x1010a8110",
+  "static_metacall": "0x1010a8250",
   "revision": 13,
   "superclass": "tibia::qmlcomponents::TScenegraphDrawCommandsRendererQuickItem",
   "classinfo": {
@@ -88441,7 +88441,7 @@
  {
   "class": "systemsurvey::TFPSCounter",
   "metaobject": "0x1027be548",
-  "static_metacall": "0x101102400",
+  "static_metacall": "0x101102540",
   "revision": 13,
   "superclass": "QObject",
   "classinfo": {},
@@ -88464,7 +88464,7 @@
  {
   "class": "systemsurvey::TFPSHistory",
   "metaobject": "0x1027be590",
-  "static_metacall": "0x1011024f0",
+  "static_metacall": "0x101102630",
   "revision": 13,
   "superclass": "QObject",
   "classinfo": {},
@@ -88487,7 +88487,7 @@
  {
   "class": "systemsurvey::TFPSHistoryController",
   "metaobject": "0x1027be5d8",
-  "static_metacall": "0x1011025d0",
+  "static_metacall": "0x101102710",
   "revision": 13,
   "superclass": "QObject",
   "classinfo": {},

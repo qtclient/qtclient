@@ -7,7 +7,7 @@ namespace tibia {
   namespace gamewindow {
     class TChatChannelController {
     public:
-      // b1/c48e6f950921d70c @ 0x100be48b0
+      // b1/4d6a5e03722d8607 @ 0x100be48e0
       void flags();
     };
   } // namespace gamewindow
