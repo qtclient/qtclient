@@ -10,7 +10,6 @@ Sync extracts, from the installed client:
                                 (C++ stays in third_party/Qt5LegacyControls)
   shaders/*.qsb                 the world shaders
   strings/client.en.qm          qsTrId translations
-  conf/clientoptions.json       default options
   conf/config.ini               bundled client settings (embedded :/conf/config.ini)
   proto/*.proto                 embedded protobuf schemas
   contract/                     moc metaobjects, QML elements and enum scopes, typed classes, option ids
@@ -322,7 +321,6 @@ def stage(contents: Path, work: Path, msgmap: Path | None) -> Path:
     (stage_dir / "strings").mkdir()
     shutil.copy2(contents / "MacOS/client.en.qm", stage_dir / "strings/client.en.qm")
     (stage_dir / "conf").mkdir()
-    shutil.copy2(contents / "Resources/conf/clientoptions.json", stage_dir / "conf/clientoptions.json")
     config_ini = [r / "conf/config.ini" for r in sorted(embedded.iterdir()) if (r / "conf/config.ini").is_file()]
     if len(config_ini) != 1:
         raise SystemExit(f"embedded conf/config.ini: expected 1 copy, carved {len(config_ini)}")

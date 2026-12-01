@@ -1025,7 +1025,6 @@ endif()
 # Desktop keeps CIP's multi-target qsbs. WebGL2 needs GLSL ES 300 in the pack —
 # CIP only ships 100 es, which Safari links as a version mismatch (black world).
 set(_cip_resource_files
-  "${CIPSOFT_CONF_DIR}/clientoptions.json"
   "${_cip_config_ini}"
   "${CIPSOFT_STRINGS_DIR}/client.en.qm")
 if(NOT EMSCRIPTEN)
