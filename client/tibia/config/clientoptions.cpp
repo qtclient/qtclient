@@ -4,6 +4,7 @@
 #include "config/clientoptionsmigration.h"
 #include "config/hotkeyoptions.h"
 #include "config/specialconditionsoptions.h"
+#include "platform/platform.h"
 #include "shared/tibiafilesystemhelper.h"
 
 #include "jsonhelper.h"
@@ -15,7 +16,6 @@
 #include <QHash>
 #include <QJsonArray>
 #include <QSaveFile>
-#include <QStandardPaths>
 
 #include <array>
 #include <vector>
@@ -293,7 +293,7 @@ bool TClientOptions::optionId(const QString& name, EClientOption& id)
 
 QString TClientOptions::userFilePath()
 {
-    return QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/conf/clientoptions.json");
+    return tibia::platform::dataDirectory() + QStringLiteral("/conf/clientoptions.json");
 }
 
 void TClientOptions::announceAllOptions()

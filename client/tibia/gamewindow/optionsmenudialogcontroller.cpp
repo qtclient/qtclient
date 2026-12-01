@@ -1,6 +1,7 @@
 #include "optionsmenudialogcontroller.h"
 
 #include "config/clientoptions.h"
+#include "platform/platform.h"
 
 #include "app/clientoptions.h"
 #include "app/graphicsrestart.h"
@@ -31,7 +32,6 @@
 #include <QFileInfo>
 #include <QJsonDocument>
 #include <QQuickWindow>
-#include <QStandardPaths>
 #include <QUrl>
 #include <protocol.pb.h>
 
@@ -99,7 +99,7 @@ constexpr auto MinimapDirectory = "minimap";
 
 QString dataDirectory()
 {
-    return QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+    return tibia::platform::dataDirectory();
 }
 
 QString localFile(const QString& url)

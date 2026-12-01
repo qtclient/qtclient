@@ -15,6 +15,7 @@
 #include "gamewindow/storedialogcontroller.h"
 #include "minimap/minimapmanager.h"
 #include "minimap/minimapvisiblearea.h"
+#include "platform/platform.h"
 #include "qmlcomponents/minimapquickitem.h"
 #include "qmlcomponents/minimaprendererquickitem.h"
 #include "sprites/spritesession.h"
@@ -540,6 +541,10 @@ int uiMinimapDir(char* buf, size_t buf_len)
 {
     return writeSizedOut(minimap::TMinimapManager::minimapDir(), buf, buf_len);
 }
+int uiDataDir(char* buf, size_t buf_len)
+{
+    return writeSizedOut(tibia::platform::dataDirectory(), buf, buf_len);
+}
 
 // --- Cyclopedia map renderer ---
 
@@ -866,6 +871,7 @@ const QtClientUiApiV1 g_uiApi = {
     .set_store_image_base = &uiSetStoreImageBase,
     .sprite_image = &uiSpriteImage,
     .sprite_image_release = &uiSpriteImageRelease,
+    .data_dir = &uiDataDir,
 };
 
 /// The game window's sidebar signals (re-bound for each game window).
