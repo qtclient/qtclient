@@ -118,6 +118,11 @@ ipch/
 /data/storeimages/
 # Qt QML plugins come from `make qt`, not this tree
 /data/qml/
+# Per-player runtime data the client writes next to its package data
+/data/characterdata/
+/data/conf/
+/data/cache/
+/data/minimap/
 
 # Public CIP-clone spin-out also ignores /upstream/ (builders run make tibia-sync).
 # This private qtclient fork keeps upstream/ tracked — see README.md (Layout).
