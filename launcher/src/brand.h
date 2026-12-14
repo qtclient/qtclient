@@ -17,8 +17,6 @@ struct LauncherBrand {
     QString productOrg = QStringLiteral(TIBIA_PRODUCT_ORG);
     QString productUrl = QStringLiteral(TIBIA_PRODUCT_URL);
     QString defaultCdn = QStringLiteral(TIBIA_DEFAULT_CDN);
-    QString clientPackageDir = QStringLiteral(TIBIA_CLIENT_PACKAGE_DIR);
-    QStringList clientPackageVariants;
     QString packRoot; // empty = stock qtclient (qrc chrome)
     bool loaded = false;
     /// `--no-mods`: stock CIP chrome; Play forwards --no-mods to client.

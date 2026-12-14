@@ -12,8 +12,6 @@ set(TIBIA_PRODUCT_ORG "CipSoft")
 set(TIBIA_PRODUCT_BUNDLE_ID "com.tibia.launcher")
 set(TIBIA_PRODUCT_URL "https://www.tibia.com/")
 set(TIBIA_DEFAULT_CDN "")
-# CipSoft directoryname: bare; the launcher adds ".app" on macOS only.
-set(TIBIA_CLIENT_PACKAGE_DIR "Tibia")
 
 # CipSoft's launcher classes on every platform, the browser included (/play):
 # hostprocess.cpp is the one platform seam (starting a program).
@@ -94,7 +92,6 @@ target_compile_definitions(launcher PRIVATE
   "TIBIA_PRODUCT_BUNDLE_ID=\"${TIBIA_PRODUCT_BUNDLE_ID}\""
   "TIBIA_PRODUCT_URL=\"${TIBIA_PRODUCT_URL}\""
   "TIBIA_DEFAULT_CDN=\"${TIBIA_DEFAULT_CDN}\""
-  "TIBIA_CLIENT_PACKAGE_DIR=\"${TIBIA_CLIENT_PACKAGE_DIR}\""
   "TIBIA_LAUNCHER_VERSION=\"${_launcher_version}\"")
 
 if(APPLE)

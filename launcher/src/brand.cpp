@@ -39,14 +39,6 @@ bool readBrandJson(const QString& path, LauncherBrand* out)
     str("productOrg", &out->productOrg);
     str("productUrl", &out->productUrl);
     str("defaultCdn", &out->defaultCdn);
-    str("clientPackageDir", &out->clientPackageDir);
-    out->clientPackageVariants.clear();
-    const QJsonArray variants = obj.value(QStringLiteral("clientPackageVariants")).toArray();
-    for (const QJsonValue& v : variants) {
-        const QString s = v.toString();
-        if (!s.isEmpty())
-            out->clientPackageVariants.append(s);
-    }
     out->loaded = true;
     return true;
 }
