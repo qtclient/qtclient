@@ -106,7 +106,11 @@ TNpcDialogController::TNpcDialogController(config::TClientOptions* ClientOptions
     });
     connect(this, &cip::tibia::gamewindow::TDialogControllerWithFocusHandlingBase::focusChanged, this,
             &TNpcDialogController::onFocusChanged);
-    for (const input::EGameAction type : { input::EGameAction::CHAT_CHANNEL_SELECT_ALL, input::EGameAction::REQUEST_SELECT_ALL_TEXT,
+    // CIP: Enter reaches the dialog only as PRESS_ENTER_IN_CHAT (its QML ignores Return); the chat
+    // controller yields that action while the dialog has the focus. SET_CURRENT_CHAT_CHANNEL_INPUT_TEXT
+    // comes through the chat controller, which forwards it while the dialog is shown.
+    for (const input::EGameAction type : { input::EGameAction::PRESS_ENTER_IN_CHAT, input::EGameAction::CHAT_CHANNEL_SELECT_ALL,
+                                           input::EGameAction::REQUEST_SELECT_ALL_TEXT,
                                            input::EGameAction::REQUEST_COPY_SELECTED_TEXT_TO_CLIPBOARD })
         m_gameActions.on(type, [this](const input::IGameAction& action) { handleGameAction(action); });
 }
