@@ -74,6 +74,15 @@ QNetworkRequest TDownloadPool::createRequest(QUrl url)
 {
     QNetworkRequest request(url);
     request.setTransferTimeout(1000);
+#ifdef Q_OS_WASM
+    // On the web the browser's HTTP cache sits between QNAM and the CDN, which
+    // desktop QNAM never has (no cache is set). A version file it kept (Safari
+    // honours an `immutable` response for a year) made the launcher take a
+    // stale install for current and skip the assets a release added. The
+    // launcher keeps its own copy in OPFS, so the browser cache only duplicates
+    // it: fetch with "no-store" (the Qt kit maps AlwaysNetwork to it).
+    request.setAttribute(QNetworkRequest::CacheLoadControlAttribute, QNetworkRequest::AlwaysNetwork);
+#endif
     const QString host = url.host(QUrl::FullyDecoded);
     if (host.isEmpty())
         return request;
