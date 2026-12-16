@@ -125,9 +125,12 @@ void resetVertexAttribArraysAfterFrames(QQuickWindow* window)
         Qt::DirectConnection);
 }
 
-void configureNaturalCollator(QCollator&)
+void configureNaturalCollator(QCollator& collator)
 {
-    // The POSIX collator logs and ignores numeric mode and case sensitivity.
+    // The Qt kit's wasm collator is the browser's Intl.Collator, which sorts
+    // like the desktop collators.
+    collator.setNumericMode(true);
+    collator.setCaseSensitivity(Qt::CaseInsensitive);
 }
 
 bool isCapsLockActive()
