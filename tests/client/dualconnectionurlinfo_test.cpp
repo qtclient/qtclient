@@ -48,6 +48,9 @@ TEST(DualConnectionUrlInfo, ConnectedUrlsAreNotOfferedAndReportedAsUsed)
 
 TEST(DualConnectionUrlInfo, BackoffDoublesUpToSixteenSeconds)
 {
+    // Matches Cmd+G character-switch flap when the stability secondary stays up
+    // after logout: primary retries at 1, 2, 4, 8, 16s until the backup dies.
+    // Session end must close both sockets (see check-session-end-closes-secondary.sh).
     TDualConnectionUrlInfo info(Primary, Secondary);
     info.setConnected(Secondary);
     const int64_t expected[] = { 1000, 2000, 4000, 8000, 16000, 16000 };

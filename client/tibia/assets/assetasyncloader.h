@@ -50,6 +50,8 @@ public:
     void clear();
     void addResult(TAssetLoadResult result);
     bool takeResult(TAssetLoadResult& result);
+    /// Browser diagnostics: waiting bulk, waiting prioritized, results not yet taken.
+    void sizes(size_t& bulk, size_t& prioritized, size_t& results);
 
 private:
     struct Hash
@@ -79,6 +81,10 @@ public:
     virtual bool load(const TAsset& asset, bool prioritized);
     /// Stops the workers once their current asset is loaded; waiting assets are dropped.
     virtual void stop();
+    /// Browser diagnostics.
+    TAssetAsyncLoaderWorkQueue& queue() { return *m_queue; }
+    bool isStopped() const { return *m_stopped; }
+    uint32_t priorityAsks() const { return m_priorityAsks; }
 
 Q_SIGNALS:
     void assetLoaded(const tibia::assets::TAsset& Asset, const std::shared_ptr<tibia::shared::TReadOnlyMemoryBlob>& MemoryBlob);
@@ -95,6 +101,7 @@ private:
     std::vector<QThread*> m_threads;
     std::shared_ptr<TAssetAsyncLoaderWorkQueue> m_queue;
     std::shared_ptr<bool> m_stopped;
+    uint32_t m_priorityAsks = 0;
 };
 
 }

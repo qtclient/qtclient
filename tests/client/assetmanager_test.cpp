@@ -208,3 +208,36 @@ TEST(AssetManager, AdditionalAssetWithoutLoaderIsAnError)
     EXPECT_EQ(errors[0], QStringLiteral("Could not add asset 'map.png' to queue: Loader is already terminated"));
     EXPECT_EQ(manager.queuedAssetCount(), 0u);
 }
+
+// Host: the browser opens spritesheets on their first miss (kPreloadAllCatalogSprites
+// is false there): TAssetAsyncLoader::priorityLoadOfSpritesheet queues them past the
+// manager, so they arrive without having been queued by it.
+TEST(AssetManager, UnqueuedAssetsDoNotHoldOffCompletion)
+{
+    Fixture f;
+    f.loadCatalogs();
+    f.manager->assetLoaded(TAsset(TAsset::Sprite, QStringLiteral("sprites-1.bmp.lzma")), blob("x"));
+    f.manager->assetLoaded(TAsset(TAsset::StaticData, QStringLiteral("staticdata.dat")), blob("x"));
+    f.manager->assetLoaded(TAsset(TAsset::Appearances, QStringLiteral("appearances.dat")), blob("x"));
+    f.manager->assetLoaded(TAsset(TAsset::Sounds, QStringLiteral("sounds.dat")), blob("x"));
+    EXPECT_EQ(f.manager->state(), TAssetManager::Complete);
+    EXPECT_EQ(f.completions, 1);
+    EXPECT_EQ(f.accessible.front(), QStringLiteral("sprites-1.bmp.lzma"));
+}
+
+TEST(AssetManager, UnqueuedAssetsAfterCompletionStillArrive)
+{
+    Fixture f;
+    f.loadCatalogs();
+    f.manager->assetLoaded(TAsset(TAsset::StaticData, QStringLiteral("staticdata.dat")), blob("x"));
+    f.manager->assetLoaded(TAsset(TAsset::Appearances, QStringLiteral("appearances.dat")), blob("x"));
+    f.manager->assetLoaded(TAsset(TAsset::Sounds, QStringLiteral("sounds.dat")), blob("x"));
+    ASSERT_EQ(f.manager->state(), TAssetManager::Complete);
+    const size_t progressCount = f.progresses.size();
+
+    f.manager->assetLoaded(TAsset(TAsset::Sprite, QStringLiteral("sprites-1.bmp.lzma")), blob("x"));
+    EXPECT_EQ(f.accessible.back(), QStringLiteral("sprites-1.bmp.lzma"));
+    EXPECT_EQ(f.manager->state(), TAssetManager::Complete);
+    EXPECT_EQ(f.completions, 1);
+    EXPECT_EQ(f.progresses.size(), progressCount);
+}

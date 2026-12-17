@@ -359,6 +359,13 @@ void TGameserverGameSession::createNetworkStack()
             [this](const network::EConnectionsUsed ConnectionsUsed) {
                 setGameConnected(ConnectionsUsed != network::EConnectionsUsed::None);
             });
+    // Session end (logout / Cmd+G character switch): stop dual-connection reconnect.
+    // If only the primary socket dies and the stability secondary stays up, the client
+    // flaps primary reconnects until the backup times out (connection-lost UI).
+    connect(this, &IGameSession::sessionEndInformation, this, [this](int) {
+        if (m_dualConnection)
+            m_dualConnection->disconnectFromGameserver();
+    });
 }
 
 void TGameserverGameSession::createSessionControllers()

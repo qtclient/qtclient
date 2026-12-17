@@ -61,6 +61,8 @@ public:
         uint32_t cacheCapacity = 0;
         uint32_t cacheSharedExternally = 0;
         uint32_t decodeFinished = 0;
+        uint32_t requests = 0;
+        uint32_t missing = 0;
         quint64 cacheImageBytes = 0;
     };
     Stats stats() const;
@@ -83,6 +85,8 @@ private:
     std::shared_ptr<TSpritesheetCache> m_cache;
     mutable QMutex m_mutex;
     uint32_t m_decodeFinished = 0;
+    uint32_t m_requests = 0;
+    uint32_t m_missing = 0;
 };
 
 }

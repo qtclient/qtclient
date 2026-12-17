@@ -3,7 +3,8 @@
 #   components: desktop (default) | launcher | browser
 #   lifecycles: build | run | check | test | clean | install | doc | package | publish
 #
-# Stock (default): CIP host only. `desktop run` is launcher-first (CIP tip).
+# Stock (default): CIP host only. `desktop run` starts the client binary.
+# `launcher run` is the CIP tip Update/Play path (local play tip).
 # Product (PRODUCT=1 + QTCLIENT_PACK): stock install/run, then the configured pack.
 # Umbrella: make stock …  |  make qtclient … (sets PRODUCT=1).
 SHELL := /bin/bash
@@ -55,23 +56,22 @@ ifeq ($(PRODUCT),1)
 	@echo "  make launcher install stock launcher install, then tip brand"
 	@echo "  make browser install  wasm SDK → pack static-ABI .a → tibia.wasm + mods/<id>"
 	@echo "  make package          SDK → pack → tip build with QTCLIENT_PACKS (no pack install step)"
-	@echo "  make desktop run      launcher-first CIP tip (worktrees + pack; shared assets)"
-	@echo "  DIRECT=1 make desktop run   debug hatch: tip binary (F5 / disk QML)"
+	@echo "  make desktop run      tip client binary (disk QML / F5; ARGS=…)"
+	@echo "  make launcher run     CIP tip Update/Play (worktrees + pack; shared assets)"
 	@echo "  DEV desktop: disk QML from QTCLIENT_PACK (edit qml/overrides; F5 clears cache)"
 	@echo "  Stock-only smoke: umbrella make stock desktop run"
 else
 	@echo "  make desktop build    desktop tibia (DEV=1 → disk QML; STOCK_HOST=1 skips packs)"
-	@echo "  make desktop run      launcher-first CIP tip (Update/Play; worktrees + packs)"
-	@echo "  DIRECT=1 make desktop run   debug hatch: client binary (--no-mods; ARGS=…)"
+	@echo "  make desktop run      client binary (--no-mods; ARGS=…)"
 	@echo "  make desktop check    --check-qml"
+	@echo "  make desktop install  build + point dist/cdn desktop slice at this binary"
 	@echo "  make launcher build   CIP tip launcher (stock brand)"
 	@echo "  make launcher install build the stock launcher"
-	@echo "  make launcher run     start stock qtclient launcher (--no-mods; ARGS=…)"
+	@echo "  make launcher run     CIP tip Update/Play (worktrees + packs; ARGS=…)"
 	@echo "  make demo-pack        stage demo Release (our package + CipSoft assetsurl + mods/default)"
 	@echo "  make demo-run         launcher with demo tip (Play → tip client + mods/default)"
 	@echo "  make browser build    qtclient wasm tip (needs make qt WASM=1; optional QTCLIENT_PACKS)"
 	@echo "  make browser install  build + stage into dist/cdn for portal /play"
-	@echo "  make desktop install  build + point dist/cdn desktop slice at this binary"
 	@echo "  make package          PACKAGE_KIND=sdk|desktop|wasm (sdk = QtClientSdk: abi/ + cmake config)"
 	@echo "  scripts/lifecycle/build/sdk.sh [--wasm]  pack SDK → build/qtclient-sdk/<desktop|wasm>"
 	@echo "  make publish          ORAS push PACKAGE_OUT to ghcr.io/…/client-*"
@@ -82,7 +82,7 @@ endif
 	@echo ""
 	@echo "  make qt               CIP Qt (WASM=1 + emsdk)"
 	@echo "  make sync / extract   CIP vendor + assets"
-	@echo "  PLAY_PACK_FLAGS=…     flags for desktop run tip emit (--current-only, --pack, …)"
+	@echo "  PLAY_PACK_FLAGS=…     flags for launcher run tip emit (--current-only, --pack, …)"
 
 # --- cargo-like multi-word goals ---
 _cargo_words := $(filter $(APP_COMPONENTS) $(APP_LIFECYCLES),$(MAKECMDGOALS))
@@ -114,15 +114,13 @@ $(_cargo_life):
 		PRODUCT="$(PRODUCT)" QTCLIENT_PACK="$(QTCLIENT_PACK)" \
 		$(if $(CLIENT_SDK),CLIENT_SDK="$(CLIENT_SDK)",) \
 		$(if $(DEV),DEV=$(DEV),) $(if $(DEBUG),DEBUG=$(DEBUG),) $(if $(ARGS),ARGS="$(ARGS)",) \
-		$(if $(DIRECT),DIRECT=$(DIRECT),) \
 		$(if $(PLAY_PACK_FLAGS),PLAY_PACK_FLAGS="$(PLAY_PACK_FLAGS)",)
 endif
 endif
 
 # Map Make component → lifecycle script stem (browser → wasm scripts on disk).
-# desktop run → launcher-first CIP tip unless DIRECT=1 (client binary hatch).
+# desktop run → client binary; launcher run → CIP tip Update/Play.
 PLAY_PACK_FLAGS ?=
-DIRECT ?= 0
 _cargo:
 	@comp="$(COMP)"; life="$(LIFE)"; \
 	case "$$comp" in \
@@ -166,7 +164,7 @@ _cargo:
 	          bash "$$pack/scripts/lifecycle/install/$$target.sh"; \
 	      fi ;; \
 	    run) \
-	      if [[ "$$comp" == desktop && "$(DIRECT)" != "1" ]]; then \
+	      if [[ "$$comp" == launcher ]]; then \
 	        bash "$(LIFEDIR)/package/play.sh" $(PLAY_PACK_FLAGS); \
 	        COMP="$$comp" PRODUCT=1 QTCLIENT_PACK="$$pack" QTCLIENT_ROOT="$(HERE)" \
 	          $(if $(ARGS),ARGS="$(ARGS)",) \
@@ -190,7 +188,7 @@ _cargo:
 	  package|publish) target="$(if $(PACKAGE_KIND),$(PACKAGE_KIND),sdk)" ;; \
 	  doc) target=help ;; \
 	  run) \
-	    if [[ "$$comp" == desktop && "$(DIRECT)" != "1" ]]; then \
+	    if [[ "$$comp" == launcher ]]; then \
 	      bash "$(LIFEDIR)/package/play.sh" $(PLAY_PACK_FLAGS); \
 	      COMP="$$comp" PRODUCT="$(PRODUCT)" QTCLIENT_PACK="$(QTCLIENT_PACK)" \
 	        DEV="$(DEV)" DEBUG="$(DEBUG)" ARGS="$(ARGS)" \
@@ -226,7 +224,7 @@ setup:
 	@$(MAKE) qt
 	@$(MAKE) sync
 	@$(MAKE) extract
-	@echo "[setup] done — make desktop build && make launcher build && make desktop run"
+	@echo "[setup] done — make desktop build && make desktop run (launcher: make launcher build && make launcher run)"
 
 sync tibia-sync:
 	@test -f "$(SYNC_PY)" || { echo "[sync] missing $(SYNC_PY)"; exit 1; }
