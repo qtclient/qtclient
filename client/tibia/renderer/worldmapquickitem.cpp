@@ -254,9 +254,11 @@ QSGNode* TWorldMapQuickItem::updatePaintNode(QSGNode* oldNode, UpdatePaintNodeDa
     };
 
     // The camera's children: the sprites, then the product's raycast lighting while it is on.
+    // The sprites sit under a root node so an extension's overlay can render the sprite pass
+    // into a layer of its own (QtClientWorldOverlayFactory.update_scene's after_sprites).
     QSGNode* sprites = camera->firstChild();
     if (!sprites) {
-        sprites = new QSGNode;
+        sprites = new QSGRootNode;
         camera->appendChildNode(sprites);
     }
 

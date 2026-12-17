@@ -99,6 +99,8 @@ private:
     void reportError(const QString& message);
     /// (0, 1) until the appearances have arrived, then (loaded assets, content catalog assets).
     tibia::shared::NormalizedProgress progress() const;
+    /// Counts an asset the loader took from this manager.
+    void queued(const TAsset& asset);
     /// Every queued asset has arrived: Complete, assetsComplete.
     void checkComplete();
     /// Queues every asset of the content catalog, the appearances prioritized.
@@ -114,6 +116,9 @@ private:
     EState m_state = Initial;
     QSet<QString> m_loadedAssets;
     size_t m_queuedAssetCount = 0;
+    /// Host: the files of the queued assets, to tell them from the spritesheets
+    /// the browser opens on demand.
+    QSet<QString> m_queuedFiles;
 };
 
 }

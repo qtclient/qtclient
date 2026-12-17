@@ -68,8 +68,8 @@ export QTCLIENT_URL="https://github.com/qtclient/qtclient/releases/latest/downlo
 ./client
 ```
 
-Local monorepo play is launcher-first (`make qtclient desktop run` from the
-umbrella). Direct Dist binary is the debug hatch (`DIRECT=1`).
+Local monorepo play starts the Dist binary (`make qtclient desktop run` from the
+umbrella). Launcher tip testing is `make qtclient launcher run`.
 
 ## Build from source
 
@@ -79,7 +79,8 @@ cd qtclient
 git submodule update --init third_party/Qt5LegacyControls
 export VCPKG_ROOT="${VCPKG_ROOT:-$HOME/vcpkg}"
 make setup
-make desktop build && make launcher build && make desktop run
+make desktop build && make desktop run
+# launcher tip: make launcher build && make launcher run
 ```
 
 `make setup` runs `make qt`, then `make sync` and `make extract` against the

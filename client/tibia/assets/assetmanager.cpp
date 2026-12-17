@@ -82,11 +82,20 @@ void TAssetManager::onNewAdditionalAssetToLoad(const TAsset& AssetToLoad, const 
         return;
     }
     if (m_loader->load(AssetToLoad, Prioritized))
-        ++m_queuedAssetCount;
+        queued(AssetToLoad);
 }
 
 void TAssetManager::assetLoaded(const TAsset& Asset, const std::shared_ptr<tibia::shared::TReadOnlyMemoryBlob>& ReadOnlyMemoryBlob)
 {
+    // Host: the browser opens spritesheets on their first miss
+    // (kPreloadAllCatalogSprites): TAssetAsyncLoader::priorityLoadOfSpritesheet
+    // queues them past this manager, before and after Complete. They reach the
+    // handler like any asset but count toward neither the progress nor the
+    // completion, which only the assets queued here decide.
+    if (m_state >= AppearancesLoaded && !m_queuedFiles.contains(Asset.file())) {
+        Q_EMIT assetDataAccessible(Asset, ReadOnlyMemoryBlob);
+        return;
+    }
     if (m_state == AppearancesLoaded || m_state == CatalogsLoaded) {
         m_loadedAssets.insert(Asset.file());
         Q_EMIT assetDataAccessible(Asset, ReadOnlyMemoryBlob);
@@ -170,6 +179,12 @@ tibia::shared::NormalizedProgress TAssetManager::progress() const
     return {static_cast<int32_t>(m_loadedAssets.size()), static_cast<int32_t>(m_contentCatalog->assetCount())};
 }
 
+void TAssetManager::queued(const TAsset& asset)
+{
+    ++m_queuedAssetCount;
+    m_queuedFiles.insert(asset.file());
+}
+
 void TAssetManager::checkComplete()
 {
     if (m_loadedAssets.isEmpty() || static_cast<size_t>(m_loadedAssets.size()) != m_queuedAssetCount)
@@ -188,7 +203,7 @@ void TAssetManager::queueContentAssets()
         if (!tibia::platform::kPreloadAllCatalogSprites && asset.type() == TAsset::Sprite)
             continue;
         if (m_loader->load(asset, asset.type() == TAsset::Appearances))
-            ++m_queuedAssetCount;
+            queued(asset);
     }
 }
 
@@ -198,7 +213,7 @@ void TAssetManager::queueSoundAssets()
         return;
     for (const TAsset& asset : m_soundCatalog->assets()) {
         if (m_loader->load(asset, asset.type() == TAsset::Sounds))
-            ++m_queuedAssetCount;
+            queued(asset);
     }
 }
 

@@ -100,6 +100,17 @@ bool TAssetAsyncLoaderWorkQueue::takeResult(TAssetLoadResult& result)
     return true;
 }
 
+void TAssetAsyncLoaderWorkQueue::sizes(size_t& bulk, size_t& prioritized, size_t& results)
+{
+    {
+        const QMutexLocker lock(&m_assetsMutex);
+        bulk = m_assets.size();
+        prioritized = m_prioritizedAssets.size();
+    }
+    const QMutexLocker lock(&m_resultsMutex);
+    results = m_results.size();
+}
+
 namespace {
 
 size_t workerThreadCount()
@@ -168,6 +179,7 @@ void TAssetAsyncLoader::priorityLoadOfSpritesheet(const sprites::TSpritesheetID&
 {
     // Promote a waiting bulk-queued sheet, or enqueue it when the browser
     // skipped catalog preload (kPreloadAllCatalogSprites).
+    ++m_priorityAsks;
     if (!m_queue->prioritize(spritesheetId))
         m_queue->add(TAsset(TAsset::Sprite, spritesheetId), true);
 }

@@ -56,9 +56,12 @@ TSpritesheetPointer TSpritesheetManager::getSpritesheet(const TSpritesheetID& sp
             // priority-queue another open of the same file.
             if (m_spritesheetsBeingDecompressed.contains(spritesheetId))
                 return nullptr;
+            ++m_requests;
             data = m_compressedSpritesheets.take(spritesheetId);
-            if (!data)
+            if (!data) {
+                ++m_missing;
                 Q_EMIT spritesheetMissing(spritesheetId);
+            }
             else
                 m_spritesheetsBeingDecompressed.insert(spritesheetId, data);
         }
@@ -127,6 +130,8 @@ TSpritesheetManager::Stats TSpritesheetManager::stats() const
     out.cacheSize = static_cast<uint32_t>(m_cache->size());
     out.cacheCapacity = m_cache->capacity();
     out.decodeFinished = m_decodeFinished;
+    out.requests = m_requests;
+    out.missing = m_missing;
     m_cache->accumulateStats(out.cacheImageBytes, out.cacheSharedExternally);
     return out;
 }

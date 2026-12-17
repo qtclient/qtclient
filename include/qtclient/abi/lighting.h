@@ -128,7 +128,9 @@ typedef struct QtClientLightingDriver {
 } QtClientLightingDriver;
 
 /// QSG world overlay after sprites. `window` / `camera` / `after_sprites` are QQuickWindow* / QSGNode*;
-/// pack uses QtClientHandle so the ABI stays POD-only.
+/// pack uses QtClientHandle so the ABI stays POD-only. `after_sprites` is a QSGRootNode holding the
+/// frame's sprites in `camera` coordinates (map pixels), so an overlay may render it into a layer
+/// of its own (QSGLayer::setItem) and sample the drawn world.
 typedef struct QtClientWorldOverlayFactory {
     void* self;
     int (*order)(void* self);

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Launcher-first local play (CipSoft path): Update/Play against a local tip.
+# Launcher local play (CipSoft path): Update/Play against a local tip.
 # Unsets DEV Play bypass so the real package + assets install runs.
 #
-# Usage (via make desktop run):
+# Usage (via make launcher run):
 #   bash scripts/lifecycle/run/play.sh
 set -euo pipefail
 
@@ -26,7 +26,7 @@ if [[ ! -x "$QTCLIENT_LAUNCHER_BIN" ]]; then
 fi
 
 if [[ ! -f "$TIP_DIR/tibiametadata.json" ]]; then
-  echo "[play] no tip at $TIP_DIR — make desktop run emits it (or: bash scripts/lifecycle/package/play.sh)" >&2
+  echo "[play] no tip at $TIP_DIR — make launcher run emits it (or: bash scripts/lifecycle/package/play.sh)" >&2
   exit 1
 fi
 
