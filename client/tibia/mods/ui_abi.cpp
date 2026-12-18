@@ -5,6 +5,7 @@
 // Sidebar widgets get host ids (stable while the widget lives).
 #include "mods/abi_internal.h"
 
+#include "client/gameclient.h"
 #include "game/currentgamesession.h"
 #include "game/gamesessionbase.h"
 #include "gamewindow/containerstoragecontroller.h"
@@ -13,11 +14,14 @@
 #include "gamewindow/sidebarwidgetcontrollerbase.h"
 #include "gamewindow/sidebarwidgetsmanager.h"
 #include "gamewindow/storedialogcontroller.h"
+#include "minimap/minimapdiskio.h"
 #include "minimap/minimapmanager.h"
+#include "minimap/minimaptilestorage.h"
 #include "minimap/minimapvisiblearea.h"
 #include "platform/platform.h"
 #include "qmlcomponents/minimapquickitem.h"
 #include "qmlcomponents/minimaprendererquickitem.h"
+#include "shared/tibiafilesystemhelper.h"
 #include "sprites/spritesession.h"
 #include "store/dynamicallyloadedimage.h"
 #include "store/storestorage.h"
@@ -545,6 +549,29 @@ int uiDataDir(char* buf, size_t buf_len)
 {
     return writeSizedOut(tibia::platform::dataDirectory(), buf, buf_len);
 }
+int uiMinimapReplaceFiles(void (*write)(void* user, const char* minimap_dir_utf8), void* user)
+{
+    const HostObjects* h = host();
+    client::TGameClient* client = h ? h->gameClient : nullptr;
+    if (!client || !write)
+        return 0;
+    const std::shared_ptr<minimap::TMinimapTileStorage> storage = client->minimapTileStorage();
+    const std::shared_ptr<minimap::TMinimapDiskIOAsync> diskIO = client->minimapTileDiskIO();
+    const std::shared_ptr<shared::TTibiaFileSystemHelper> files = client->tibiaFileSystemHelper();
+    // CipSoft's minimap export: the loaded tiles go to disk first; qtclient's tile writes
+    // are asynchronous, so none may land after `write`.
+    if (storage)
+        storage->saveAllTilesToDisk();
+    if (diskIO)
+        diskIO->waitForDone();
+    const QString dir = files ? files->getMinimapDirectory().absolutePath() : minimap::TMinimapManager::minimapDir();
+    write(user, dir.toUtf8().constData());
+    // CipSoft's options import (TOptionsMenuDialogController::importArchive): the visible
+    // minimap shows the new tiles.
+    if (storage)
+        Q_EMIT storage->reloadVisibleMinimap();
+    return 1;
+}
 
 // --- Cyclopedia map renderer ---
 
@@ -588,6 +615,37 @@ int uiRendererSetExtraZoneMasks(QtClientQQuickItemPtr item, const QtClientZoneMa
         list.push_back({ m.id, QString::fromUtf8(m.file_utf8 ? m.file_utf8 : ""), QRect(m.x, m.y, m.width, m.height), m.z });
     }
     renderer->setExtraZoneMasks(std::move(list));
+    return 1;
+}
+int uiRendererSetExtraZoneBits(QtClientQQuickItemPtr item, const QtClientZoneBits* zones, size_t count)
+{
+    qmlcomponents::TMinimapRendererQuickItem* renderer = rendererOf(item);
+    if (!renderer)
+        return 0;
+    std::vector<qmlcomponents::TMinimapRendererQuickItem::TExtraZoneBits> list;
+    for (size_t i = 0; zones && i < count; ++i) {
+        const QtClientZoneBits& zone = zones[i];
+        if (zone.width <= 0 || zone.height <= 0 || !zone.bits)
+            continue;
+        const size_t bytes = (static_cast<size_t>(zone.width) * static_cast<size_t>(zone.height) + 7) / 8;
+        list.push_back({ zone.id, zone.z, QRect(zone.x, zone.y, zone.width, zone.height),
+                         std::vector<uint8_t>(zone.bits, zone.bits + bytes) });
+    }
+    renderer->setExtraZoneBits(std::move(list));
+    return 1;
+}
+int uiRendererSetExtraCaptions(QtClientQQuickItemPtr item, const QtClientMapCaption* captions, size_t count)
+{
+    qmlcomponents::TMinimapRendererQuickItem* renderer = rendererOf(item);
+    if (!renderer)
+        return 0;
+    std::vector<qmlcomponents::TMinimapRendererQuickItem::TExtraCaption> list;
+    for (size_t i = 0; captions && i < count; ++i) {
+        const QtClientMapCaption& caption = captions[i];
+        list.push_back({ caption.id, caption.is_area != 0,
+                         QString::fromUtf8(caption.name_utf8 ? caption.name_utf8 : ""), caption.x, caption.y, caption.z });
+    }
+    renderer->setExtraCaptions(std::move(list));
     return 1;
 }
 int uiRendererLayer(QtClientQQuickItemPtr item)
@@ -872,6 +930,9 @@ const QtClientUiApiV1 g_uiApi = {
     .sprite_image = &uiSpriteImage,
     .sprite_image_release = &uiSpriteImageRelease,
     .data_dir = &uiDataDir,
+    .minimap_replace_files = &uiMinimapReplaceFiles,
+    .map_renderer_set_extra_zone_bits = &uiRendererSetExtraZoneBits,
+    .map_renderer_set_extra_captions = &uiRendererSetExtraCaptions,
 };
 
 /// The game window's sidebar signals (re-bound for each game window).

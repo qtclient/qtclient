@@ -5,8 +5,10 @@
 #include <QImage>
 #include <QPointer>
 #include <QQuickWindow>
+#include <rhi/qrhi.h>
 #include <QRunnable>
 #include <QSGTexture>
+#include <QThread>
 
 namespace tibia::sprites {
 
@@ -43,11 +45,23 @@ std::shared_ptr<QSGTexture> TQtTextureAtlasTextureCreator::createNonAtlasTexture
 void TQtTextureAtlasTextureCreator::deleteOnRenderThread(const QPointer<QQuickWindow>& window, QRhi* rhi,
                                                          QSGTexture* texture)
 {
+    if (!texture)
+        return;
     // Host: a texture let go while its window is being destroyed went with the
     // window's QRhi.
     if (!window)
         return;
     QQuickWindow* target = window.data();
+    // CIP Qt's scheduleRenderJob holds renderJobMutex for the whole call. NoStage
+    // on an unexposed window deletes the job without run(); ReleaseRenderResources
+    // then frees textures here. Nested scheduleRenderJob deadlocks on that mutex.
+    // Same when NoStage runs inline on the RHI thread while the mutex is held.
+    const bool onRhiThread = target->rhi() && target->rhi()->thread() == QThread::currentThread();
+    if (onRhiThread || !target->isExposed() || !target->isSceneGraphInitialized()) {
+        if (target->rhi() == rhi)
+            delete texture;
+        return;
+    }
     target->scheduleRenderJob(QRunnable::create([target, rhi, texture] {
                                   if (target->rhi() == rhi && texture)
                                       delete texture;

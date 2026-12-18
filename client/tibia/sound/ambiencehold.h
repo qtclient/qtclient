@@ -49,6 +49,8 @@ public:
     bool playEffect(uint16_t soundEffectId, float gain = 1.0f);
     /// A sound file once at `gain` × the ambience volume.
     bool playOneshot(const std::string& virtualPath, float gain = 1.0f);
+    /// A sound file once at `gain` × Classic Events volume (independent of Ambience).
+    bool playEventsOneshot(const std::string& virtualPath, float gain = 1.0f);
 
     /// Protocol ambience trigger while held: kept for end(). False when nothing holds the channel.
     bool deferAmbienceStream(uint16_t streamId);
@@ -58,6 +60,8 @@ public:
 private:
     TAmbienceHold();
     float ambienceVolume() const;
+    float eventsVolume() const;
+    bool playOneshotAtVolume(const std::string& virtualPath, float volume);
 
     QPointer<TSoundController> m_controller;
     bool m_held = false;
@@ -67,6 +71,8 @@ private:
     std::unique_ptr<TAudioSource> m_bed;
     std::array<std::unique_ptr<TAudioSource>, 8> m_oneshots;
     size_t m_nextOneshot = 0;
+    std::array<std::unique_ptr<TAudioSource>, 4> m_eventOneshots;
+    size_t m_nextEventOneshot = 0;
 };
 
 /// The host ABI's sound table over TAmbienceHold.

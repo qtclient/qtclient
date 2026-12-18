@@ -155,6 +155,8 @@ QImage TSpriteTextureProvider::resolvedImage(const SpriteIdentifier& identifier,
         return image;
     // Host: an extension's tint (image tint hook), then its HD scaler (the texture then holds
     // hdFactor texels per sprite pixel; creature marks and the baseplate stay native).
+    // Uncached sprites (whole asset spritesheets: satellite tiles, subarea masks) are
+    // rebuilt on every request, so they stay native too.
     if (identifier.tint) {
         if (const auto apply = tibia::mods::applyImageTintHook()) {
             image = image.convertToFormat(QImage::Format_RGBA8888);
@@ -163,7 +165,7 @@ QImage TSpriteTextureProvider::resolvedImage(const SpriteIdentifier& identifier,
     }
     using EKind = appearances::TAppearanceInstanceSpriteInfo::EKind;
     const bool native = info && (info->kind() == EKind::CreatureMark || info->kind() == EKind::HighlightBaseplate);
-    if (m_cache->hdMode() && !native && tibia::sprites::hdFactor() > 1) {
+    if (m_cache->hdMode() && sprite->isCacheable() && !native && tibia::sprites::hdFactor() > 1) {
         if (QImage scaled = tibia::sprites::scaleHd(image); !scaled.isNull())
             image = std::move(scaled);
     }

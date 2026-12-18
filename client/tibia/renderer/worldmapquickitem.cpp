@@ -116,9 +116,18 @@ void TWorldMapQuickItem::itemChange(const ItemChange change, const ItemChangeDat
 
 void TWorldMapQuickItem::releaseResources()
 {
-    if ((m_textures || m_nodes) && window())
-        window()->scheduleRenderJob(new ReleaseRenderResources(std::move(m_textures), std::move(m_nodes)),
-                                    QQuickWindow::NoStage);
+    if (!(m_textures || m_nodes) || !window())
+        return;
+    // CIP Qt scheduleRenderJob(NoStage) on an unexposed window deletes the job
+    // without run() while holding renderJobMutex. Destroying textures then
+    // nested-schedules and deadlocks. Reset on this thread instead.
+    if (!window()->isExposed()) {
+        m_nodes.reset();
+        m_textures.reset();
+        return;
+    }
+    window()->scheduleRenderJob(new ReleaseRenderResources(std::move(m_textures), std::move(m_nodes)),
+                                QQuickWindow::NoStage);
 }
 
 void TWorldMapQuickItem::recycleNode(QSGNode* node)

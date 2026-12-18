@@ -24,9 +24,9 @@ else
   RES="$(cd "$(dirname "$BIN")" && pwd)/Resources"
 fi
 
-# Per-player runtime state the client writes into Resources (CIP
-# TTibiaFileSystemHelper). Never link these to the repo: they belong to the
-# build tree, like a packaged install keeps them inside its own .app.
+# Per-player runtime state. Never link these to the repo. Packaged installs
+# keep them inside Resources; the DEV client (see .qtclient-dev-resources) stores
+# them in AppData so rebuilds do not wipe login email / sidebars / minimap.
 RUNTIME_ENTRIES=" conf characterdata cache minimap log crashdump screenshots "
 
 if [[ -L "$RES" ]]; then
