@@ -59,7 +59,8 @@ constexpr auto UpperPaneHeight = "gameWindowUpperPaneHeight";
 constexpr auto LowerPaneHeight = "gameWindowLowerPaneHeight";
 constexpr auto ResizingMode = "gameWindowResizingMode";
 constexpr auto LoginEmail = "loginEmailAddress";
-constexpr auto RememberEmail = "rememberEmail";
+/// CIP conf option (same bit the login mask checkbox must drive).
+constexpr auto RememberEmail = "rememberLoginEmail";
 /// CIP option showEMailAsPlainText (0x80).
 constexpr auto ShowEmailAsPlainText = "showEMailAsPlainText";
 
@@ -182,12 +183,13 @@ TGameWindowController::TGameWindowController(std::shared_ptr<game::TGameActionRo
             m_statusBarVisible = m_pClientOptions->boolOption(config::EClientOption::statusBarEnabled);
             Q_EMIT statusBarVisibilityChanged();
         });
-    // CIP Misc stayLoggedInByDefault (sessionRemainLoggedIn) seeds the login
-    // "remember email" checkbox when rememberEmail has never been stored.
-    if (options.contains(QLatin1String(RememberEmail)))
-        m_rememberEmail = options.value(QLatin1String(RememberEmail)).toBool(true);
-    else
+    // CIP rememberLoginEmail; when never stored, Misc stayLoggedInByDefault seeds it.
+    if (options.contains(QLatin1String(RememberEmail))) {
+        m_rememberEmail = options.value(QLatin1String(RememberEmail)).toBool(false);
+    } else {
         m_rememberEmail = options.value(QLatin1String("sessionRemainLoggedIn")).toBool(true);
+        app::ClientOptions::store(QLatin1String(RememberEmail), m_rememberEmail);
+    }
     m_initialLoginEmail = options.value(QLatin1String(LoginEmail)).toString();
     m_showCreateAccountOption = false;
     syncAnthemButton();
@@ -680,6 +682,9 @@ void TGameWindowController::rememberLoginEmailIfEnabled(const QString& email)
 
 void TGameWindowController::loginPressed(const QString& EMailAddress, const QString& Password)
 {
+    // Persist before auth: loginWithCredentials clears loginEmailAddress when
+    // rememberLoginEmail is false; the checkbox must already agree with CIP.
+    rememberLoginEmailIfEnabled(EMailAddress);
     Q_EMIT loginRequested(EMailAddress, Password);
 }
 

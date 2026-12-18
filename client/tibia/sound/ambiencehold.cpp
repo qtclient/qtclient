@@ -27,6 +27,14 @@ float TAmbienceHold::ambienceVolume() const
     return controller->configuration()->ambienceVolume();
 }
 
+float TAmbienceHold::eventsVolume() const
+{
+    const TSoundController* controller = m_controller;
+    if (!controller || !controller->configuration()->isSoundEnabled())
+        return 0.0f;
+    return controller->configuration()->eventsVolume();
+}
+
 uint16_t TAmbienceHold::currentAmbienceId() const
 {
     const TSoundController* controller = m_controller;
@@ -118,13 +126,34 @@ bool TAmbienceHold::playEffect(const uint16_t soundEffectId, const float gain)
     return true;
 }
 
-bool TAmbienceHold::playOneshot(const std::string& virtualPath, const float gain)
+bool TAmbienceHold::playOneshotAtVolume(const std::string& virtualPath, const float volume)
 {
-    const float volume = ambienceVolume() * std::clamp(gain, 0.0f, 1.0f);
     if (virtualPath.empty() || volume <= 0.0f)
         return false;
     std::unique_ptr<TAudioSource>& source = m_oneshots[m_nextOneshot];
     m_nextOneshot = (m_nextOneshot + 1) % m_oneshots.size();
+    if (!source)
+        source = std::make_unique<TAudioSource>();
+    if (!source->openFile(virtualPath))
+        return false;
+    source->setLooping(false);
+    source->setVolume(volume);
+    source->play();
+    return true;
+}
+
+bool TAmbienceHold::playOneshot(const std::string& virtualPath, const float gain)
+{
+    return playOneshotAtVolume(virtualPath, ambienceVolume() * std::clamp(gain, 0.0f, 1.0f));
+}
+
+bool TAmbienceHold::playEventsOneshot(const std::string& virtualPath, const float gain)
+{
+    const float volume = eventsVolume() * std::clamp(gain, 0.0f, 1.0f);
+    if (virtualPath.empty() || volume <= 0.0f)
+        return false;
+    std::unique_ptr<TAudioSource>& source = m_eventOneshots[m_nextEventOneshot];
+    m_nextEventOneshot = (m_nextEventOneshot + 1) % m_eventOneshots.size();
     if (!source)
         source = std::make_unique<TAudioSource>();
     if (!source->openFile(virtualPath))
@@ -177,6 +206,11 @@ int abiPlayOneshot(const char* virtualPath, const float gain)
     return virtualPath && TAmbienceHold::instance().playOneshot(virtualPath, gain) ? 1 : 0;
 }
 
+int abiPlayEventsOneshot(const char* virtualPath, const float gain)
+{
+    return virtualPath && TAmbienceHold::instance().playEventsOneshot(virtualPath, gain) ? 1 : 0;
+}
+
 const QtClientSoundApiV1 g_soundApi = {
     .current_ambience_id = &abiCurrentAmbienceId,
     .begin_ambience_hold = &abiBeginHold,
@@ -186,6 +220,7 @@ const QtClientSoundApiV1 g_soundApi = {
     .set_ambience_hold_gain = &abiSetHoldGain,
     .play_ambience_effect = &abiPlayEffect,
     .play_ambience_oneshot = &abiPlayOneshot,
+    .play_events_oneshot = &abiPlayEventsOneshot,
 };
 
 } // namespace

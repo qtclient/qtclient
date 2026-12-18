@@ -364,6 +364,8 @@ void TChatProtocolMessageHandler::handleTalkMessage(const ::tibia::protobuf::pro
     const int level = static_cast<uint16_t>(TalkMessage.speaker_level());
     const uint32_t statementId = TalkMessage.statement_id();
     const bool traded = TalkMessage.traded();
+    // Host extension: packs observe what creatures say (talk mode, speaker, text).
+    tibia::game::notify("onTalk", static_cast<int>(TalkMessage.mode()), TalkMessage.speaker(), TalkMessage.text());
     if (!TWhiteBlacklist::isExemptMode(mode) && m_whiteBlacklist && m_whiteBlacklist->isBlacklisted(name))
         return;
     switch (mode) {

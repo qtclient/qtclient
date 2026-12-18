@@ -1482,12 +1482,13 @@ void TGameClient::onWorldEntered()
 
     if (m_options.playForSeconds > 0) {
         QTimer::singleShot(m_options.playForSeconds * 1000, this, [this] {
+            // Same path as Exit in the quit dialog (shutdown + clientReadyToClose),
+            // not a bare QCoreApplication::exit — so --play-for catches hang-on-exit.
             const bool online = sessionOnline();
-            if (game::TGameserverGameSession* live = session())
-                live->disconnectNow();
-            else if (game::TSessiondumpGameSession* dump = sessiondump())
-                dump->disconnectNow();
-            QCoreApplication::exit(online ? 0 : 1);
+            shutdown();
+            Q_EMIT clientReadyToClose();
+            if (!online)
+                QCoreApplication::exit(1);
         });
     }
 }

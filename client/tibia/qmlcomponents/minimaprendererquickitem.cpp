@@ -359,6 +359,25 @@ void TMinimapRendererQuickItem::setExtraZoneMasks(std::vector<TExtraZoneMask> ma
     scheduleUpdate();
 }
 
+void TMinimapRendererQuickItem::setExtraZoneBits(std::vector<TExtraZoneBits> zones)
+{
+    m_extraZoneBits.clear();
+    for (TExtraZoneBits& zone : zones) {
+        const qint64 fields = qint64(zone.fields.width()) * zone.fields.height();
+        if (zone.id <= 0 || fields <= 0 || qint64(zone.bits.size()) * 8 < fields)
+            continue;
+        m_extraZoneBits.push_back(std::move(zone));
+    }
+    m_extraZoneBitsImages.assign(m_extraZoneBits.size(), QImage{});
+    scheduleUpdate();
+}
+
+void TMinimapRendererQuickItem::setExtraCaptions(std::vector<TExtraCaption> captions)
+{
+    m_extraCaptions = std::move(captions);
+    scheduleUpdate();
+}
+
 void TMinimapRendererQuickItem::setMinimapTileStorage(minimap::TMinimapTileStorage* storage) { g_minimapTiles = storage; }
 
 void TMinimapRendererQuickItem::onCameraViewportChanged()
@@ -456,6 +475,7 @@ void TMinimapRendererQuickItem::updatePolish()
         m_rebuildRequested = false;
         m_zoneImages.clear();
         m_extraZoneMaskImages.clear();
+        m_extraZoneBitsImages.assign(m_extraZoneBits.size(), QImage{});
     }
     m_worldCamera->applyPendingCenter();
     if (!m_drawCommandsOutdated && !m_rescaling)
@@ -480,8 +500,10 @@ void TMinimapRendererQuickItem::updateDrawCommands()
     updateCaptions();
     // Host: the extra zone masks and the marker rectangles under the mouse.
     m_extraZoneDraws.clear();
-    if (m_showZones)
+    if (m_showZones) {
         addExtraZoneMasks(m_extraZoneDraws);
+        addExtraZoneBits(m_extraZoneDraws);
+    }
     updateMarkerHits();
     update();
 }
@@ -524,6 +546,59 @@ void TMinimapRendererQuickItem::addExtraZoneMasks(std::vector<TImageDraw>& draws
             draws.push_back({ mask, target, QRectF(QPointF(0, 0), QSizeF(fields.size())), true, opacity });
         }
     }
+}
+
+// Host: the field-bit zones of the highlighted ids on the viewed floor only
+// (no stacking of the floors below), field-exact (nearest) and pulsing like
+// the overlays.
+void TMinimapRendererQuickItem::addExtraZoneBits(std::vector<TImageDraw>& draws)
+{
+    if (m_extraZoneBits.empty() || m_highlighted.empty())
+        return;
+    const QRectF viewport = boundingRect();
+    const int layer = m_worldCamera->layer();
+    const qreal opacity = renderer::highlightStrength();
+    for (size_t i = 0; i < m_extraZoneBits.size(); ++i) {
+        const TExtraZoneBits& zone = m_extraZoneBits[i];
+        if (zone.z != layer || !m_highlighted.contains(zone.id))
+            continue;
+        const QRect& fields = zone.fields;
+        const QRectF target(m_worldCamera->pixelOf(fields.x(), fields.y(), layer),
+                            m_worldCamera->pixelOf(fields.x() + fields.width(), fields.y() + fields.height(), layer));
+        if (!target.intersects(viewport))
+            continue;
+        const QImage image = extraZoneBitsImage(i);
+        if (image.isNull())
+            continue;
+        draws.push_back({ image, target, QRectF(QPointF(0, 0), QSizeF(fields.size())), false, opacity });
+    }
+}
+
+// The zone colour (zoneImage's 0xffffe137) where a field's bit is set.
+QImage TMinimapRendererQuickItem::extraZoneBitsImage(const size_t index)
+{
+    if (index >= m_extraZoneBitsImages.size() || index >= m_extraZoneBits.size())
+        return {};
+    QImage& cached = m_extraZoneBitsImages[index];
+    if (!cached.isNull())
+        return cached;
+    const TExtraZoneBits& zone = m_extraZoneBits[index];
+    const int width = zone.fields.width();
+    const int height = zone.fields.height();
+    QImage colored(width, height, QImage::Format_ARGB32);
+    if (colored.isNull())
+        return {};
+    const QRgb on = 0xffffe137;
+    const QRgb off = qRgba(0, 0, 0, 0);
+    for (int y = 0; y < height; ++y) {
+        auto* line = reinterpret_cast<QRgb*>(colored.scanLine(y));
+        for (int x = 0; x < width; ++x) {
+            const size_t bit = size_t(y) * size_t(width) + size_t(x);
+            line[x] = (zone.bits[bit >> 3] >> (bit & 7)) & 1 ? on : off;
+        }
+    }
+    cached = colored;
+    return cached;
 }
 
 // CIP (effect 1) with 0xffffe137: the mask's alpha in the zone colour.
@@ -731,7 +806,7 @@ void TMinimapRendererQuickItem::updateCaptions()
         QMetaObject::invokeMethod(this, [this] { updateCaptions(); }, Qt::QueuedConnection);
         return;
     }
-    std::set<int> shown;
+    std::set<TCaptionKey> shown;
     if (m_showAreaCaptions && m_captionComponent && m_captionComponent->isReady()) {
         const float scale = m_worldCamera->scaleFactor();
         const int layer = m_worldCamera->layer();
@@ -747,13 +822,18 @@ void TMinimapRendererQuickItem::updateCaptions()
             QString name;
             worldmap::TWorldMapCoordinate label;
             bool isSubarea;
+            int source;
         };
         std::vector<TLabel> labels;
         const auto& staticData = TStaticData::instance();
         for (const auto& [areaId, area] : staticData.areas())
-            labels.push_back({ areaId, area.name, area.labelCoordinate, false });
+            labels.push_back({ areaId, area.name, area.labelCoordinate, false, TCaptionKey::MapDat });
         for (const auto& [subAreaId, subArea] : staticData.subAreas())
-            labels.push_back({ subAreaId, subArea.name, subArea.labelCoordinate, true });
+            labels.push_back({ subAreaId, subArea.name, subArea.labelCoordinate, true, TCaptionKey::MapDat });
+        // Host: a pack's captions after map.dat's.
+        for (const TExtraCaption& extra : m_extraCaptions)
+            labels.push_back({ extra.id, extra.name, worldmap::TWorldMapCoordinate(extra.x, extra.y, extra.z), !extra.isArea,
+                               TCaptionKey::Extra });
         for (const TLabel& area : labels) {
             if (area.label.x == 0 && area.label.y == 0 && area.label.z == 0)
                 continue;
@@ -769,7 +849,8 @@ void TMinimapRendererQuickItem::updateCaptions()
             const QRectF rect(topLeft, bottomRight);
             if (!rect.adjusted(-100, -50, 100, 50).intersects(viewport))
                 continue;
-            TCaption& caption = m_captions[area.id];
+            const TCaptionKey key{ area.source, !area.isSubarea, area.id, area.label.z };
+            TCaption& caption = m_captions[key];
             if (!caption.item) {
                 caption.controller = new TAreaCaptionController(area.id, !area.isSubarea, this);
                 connect(caption.controller, &TAreaCaptionController::clicked, this, &TMinimapRendererQuickItem::areaClicked);
@@ -778,7 +859,7 @@ void TMinimapRendererQuickItem::updateCaptions()
                 if (!caption.item) {
                     delete object;
                     delete caption.controller;
-                    m_captions.erase(area.id);
+                    m_captions.erase(key);
                     continue;
                 }
                 caption.item->setParentItem(this);
@@ -799,7 +880,7 @@ void TMinimapRendererQuickItem::updateCaptions()
             caption.item->setHeight(rect.height());
             caption.item->setOpacity(opacity);
             caption.item->setZ(1);
-            shown.insert(area.id);
+            shown.insert(key);
         }
     }
     for (auto it = m_captions.begin(); it != m_captions.end();) {

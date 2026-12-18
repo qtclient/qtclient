@@ -12,6 +12,7 @@
 #     [MOD_JSON path]
 #     [QML_MODULE name]
 #     [GUI_PRIVATE]            # link Qt6::GuiPrivate + Qt6::QuickPrivate (RHI scene-graph nodes)
+#     [QT_COMPONENTS name…]    # more Qt modules the tip links too (e.g. Network)
 #     [NO_QT]                  # pure C ABI pack (no Qt link); may stay a wasm SIDE_MODULE
 #     [STATIC_ABI | MODULE]    # force the mode (default: the SDK's QTCLIENT_SDK_PACK_MODE)
 #   )
@@ -65,7 +66,7 @@ endfunction()
 
 function(qtclient_add_mod MOD_ID)
   cmake_parse_arguments(ARG "GUI_PRIVATE;NO_QT;STATIC_ABI;MODULE"
-    "QML_DIR;OVERRIDES_DIR;RESOURCES_DIR;MOD_JSON;QML_MODULE" "SOURCES" ${ARGN})
+    "QML_DIR;OVERRIDES_DIR;RESOURCES_DIR;MOD_JSON;QML_MODULE" "SOURCES;QT_COMPONENTS" ${ARGN})
   if("ABSORB_INTO_QTCLIENT" IN_LIST ARG_UNPARSED_ARGUMENTS)
     message(FATAL_ERROR "qtclient_add_mod(${MOD_ID}): ABSORB_INTO_QTCLIENT was removed (host API v9) — "
       "packs build against QtClientSdk as MODULE (desktop) / STATIC_ABI (wasm)")
@@ -168,6 +169,9 @@ function(qtclient_add_mod MOD_ID)
     if(ARG_GUI_PRIVATE AND NOT TARGET Qt6::GuiPrivate)
       find_package(Qt6 REQUIRED COMPONENTS GuiPrivate QuickPrivate)
     endif()
+    if(ARG_QT_COMPONENTS)
+      find_package(Qt6 REQUIRED COMPONENTS ${ARG_QT_COMPONENTS})
+    endif()
     if(QTCLIENT_SDK_QT_VERSION AND NOT Qt6_VERSION VERSION_EQUAL QTCLIENT_SDK_QT_VERSION)
       message(FATAL_ERROR "qtclient_add_mod(${MOD_ID}): Qt ${Qt6_VERSION} found, but the SDK's host "
         "was built with Qt ${QTCLIENT_SDK_QT_VERSION} (${QTCLIENT_SDK_QT_PREFIX}) — use that kit")
@@ -238,6 +242,9 @@ function(qtclient_add_mod MOD_ID)
     if(ARG_GUI_PRIVATE)
       target_link_libraries(${_mod_target} PRIVATE Qt6::GuiPrivate Qt6::QuickPrivate)
     endif()
+    foreach(_component IN LISTS ARG_QT_COMPONENTS)
+      target_link_libraries(${_mod_target} PRIVATE Qt6::${_component})
+    endforeach()
   endif()
 
   # --- MODULE: shared library loaded by the tip -----------------------------------
@@ -297,6 +304,7 @@ function(qtclient_add_mod MOD_ID)
   set_property(GLOBAL PROPERTY QTCLIENT_MOD_${_c_id}_MODE "${_mode}")
   set_property(GLOBAL PROPERTY QTCLIENT_MOD_${_c_id}_STAGE "${_outdir}")
   set_property(GLOBAL PROPERTY QTCLIENT_MOD_${_c_id}_GUI_PRIVATE "${ARG_GUI_PRIVATE}")
+  set_property(GLOBAL PROPERTY QTCLIENT_MOD_${_c_id}_QT_COMPONENTS "${ARG_QT_COMPONENTS}")
   set_property(GLOBAL PROPERTY QTCLIENT_MOD_${_c_id}_NO_QT "${ARG_NO_QT}")
 
   if(NOT TARGET qtclient_mods)
@@ -320,6 +328,7 @@ function(qtclient_mod_install MOD_ID)
   get_property(_mode GLOBAL PROPERTY QTCLIENT_MOD_${_c_id}_MODE)
   get_property(_outdir GLOBAL PROPERTY QTCLIENT_MOD_${_c_id}_STAGE)
   get_property(_gui_private GLOBAL PROPERTY QTCLIENT_MOD_${_c_id}_GUI_PRIVATE)
+  get_property(_extra_qt GLOBAL PROPERTY QTCLIENT_MOD_${_c_id}_QT_COMPONENTS)
   get_property(_no_qt GLOBAL PROPERTY QTCLIENT_MOD_${_c_id}_NO_QT)
 
   # FS tree (configure-time stage + whatever the pack copied into it).
@@ -344,6 +353,9 @@ function(qtclient_mod_install MOD_ID)
     if(_gui_private)
       string(APPEND _qt_components " GuiPrivate QuickPrivate")
     endif()
+    foreach(_component IN LISTS _extra_qt)
+      string(APPEND _qt_components " ${_component}")
+    endforeach()
     set(_find_qt "")
     if(NOT _no_qt)
       set(_find_qt "find_dependency(Qt6 COMPONENTS ${_qt_components})\n")

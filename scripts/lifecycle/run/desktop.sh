@@ -17,6 +17,12 @@ fi
 echo "[tibia] starting $QTCLIENT_CLIENT_BIN (cwd $QTCLIENT)"
 cd "$QTCLIENT"
 bash "$QTCLIENT/scripts/lifecycle/lib/link-cip-resources.sh" "$QTCLIENT_CLIENT_BIN" "$QTCLIENT/data" || true
+# Dev Resources are rebuild-volatile; the client persists conf/characterdata in AppData
+# when it sees .qtclient-dev-resources (see platform_desktop.cpp dataDirectory).
+if [[ -f "$(cd "$(dirname "$QTCLIENT_CLIENT_BIN")/.." && pwd)/Resources/.qtclient-dev-resources" ]] \
+  || [[ -f "$(cd "$(dirname "$QTCLIENT_CLIENT_BIN")" && pwd)/Resources/.qtclient-dev-resources" ]]; then
+  echo "[tibia] dev tip: login/sidebar state → Application Support (not build Resources)"
+fi
 # Avoid empty-array "${arr[@]}" under bash 3.2 + set -u (macOS).
 # Stock default: --no-mods.
 # Product (make qtclient run): QTCLIENT_LOAD_TIP_MODS=1 → tip mods/<id>.

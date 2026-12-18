@@ -1,8 +1,10 @@
 #pragma once
 
-/// Host-pushed sound table (v8): an extension holds CipSoft's ambience channel and plays its own
+/// Host-pushed sound table (v8+): an extension holds CipSoft's ambience channel and plays its own
 /// bed and one-shots at the ambience volume. Without a hold the server's ambience streams play
-/// as in CipSoft.
+/// as in CipSoft. Additive tail: events one-shots use Classic Events volume (not Ambience).
+/// No struct_size here: Mods are matched to the host by host_build_id, so a Mod never sees a
+/// shorter table than its header.
 
 #include "qtclient/abi/types.h"
 
@@ -27,6 +29,8 @@ typedef struct QtClientSoundApiV1 {
     int (*play_ambience_effect)(uint16_t sound_effect_id, float gain);
     /** A sound file once at `gain` x the ambience volume. Nonzero when it plays. */
     int (*play_ambience_oneshot)(const char* virtual_path_utf8, float gain);
+    /** A sound file once at `gain` x Classic Events volume (master × events). Nonzero when it plays. */
+    int (*play_events_oneshot)(const char* virtual_path_utf8, float gain);
 } QtClientSoundApiV1;
 
 #ifdef __cplusplus

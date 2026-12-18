@@ -9,6 +9,8 @@
 #include <QRect>
 #include <QTimer>
 
+#include <compare>
+#include <cstdint>
 #include <map>
 #include <memory>
 #include <set>
@@ -123,7 +125,8 @@ private:
 /// commands its TMinimapRendererScenegraphDrawCommandProvider builds from a
 /// TMinimapRenderInfoStorage (map images, floor separators, highlighted
 /// subareas, markers), plus the area captions (AreaCaptionTemplate.qml).
-/// Host: the extra zone masks are drawn above the tree, and the marker
+/// Host: the extra zone masks and field-bit zones are drawn above the tree,
+/// a pack's extra captions join map.dat's, and the marker
 /// rectangles under the mouse are kept for tooltips and clicks.
 class TMinimapRendererQuickItem : public cip::tibia::qmlcomponents::TMinimapRendererQuickItem
 {
@@ -155,6 +158,30 @@ public:
         int z = 7;
     };
     void setExtraZoneMasks(std::vector<TExtraZoneMask> masks);
+    /// Host: a zone given as field bits (a pack's extension point): bit i is
+    /// field (fields.x + i % width, fields.y + i / width), LSB first, drawn in
+    /// the zone colour on floor `z` only while `id` is one of the highlighted
+    /// subareas. Several zones may share an id (one per floor).
+    struct TExtraZoneBits
+    {
+        int id = 0;
+        int z = 7;
+        QRect fields;
+        std::vector<uint8_t> bits;
+    };
+    void setExtraZoneBits(std::vector<TExtraZoneBits> zones);
+    /// Host: a caption drawn like map.dat's area / subarea captions on floor
+    /// `z` (a pack's extension point); a click emits areaClicked(id, isArea).
+    struct TExtraCaption
+    {
+        int id = 0;
+        bool isArea = false;
+        QString name;
+        int x = 0;
+        int y = 0;
+        int z = 7;
+    };
+    void setExtraCaptions(std::vector<TExtraCaption> captions);
     /// The local minimap tiles LocalMinimap draws (process-wide).
     static void setMinimapTileStorage(minimap::TMinimapTileStorage* storage);
     /// Rebuild flag pins after TMinimapMarkerStorage CRUD.
@@ -216,6 +243,8 @@ private:
     /// Rebuilds the draw commands for the item's size, then the captions.
     void updateDrawCommands();
     void addExtraZoneMasks(std::vector<TImageDraw>& draws);
+    void addExtraZoneBits(std::vector<TImageDraw>& draws);
+    QImage extraZoneBitsImage(size_t index);
     /// The marker rectangles under the mouse (host: tooltips and clicks).
     void updateMarkerHits();
     void ensureMarkerIcons();
@@ -251,6 +280,10 @@ private:
     std::vector<TImageDraw> m_extraZoneDraws;
     std::map<int, QImage> m_zoneImages;
     std::map<int, QImage> m_extraZoneMaskImages;
+    std::vector<TExtraZoneBits> m_extraZoneBits;
+    /// The coloured image of m_extraZoneBits[i] (null until first drawn).
+    std::vector<QImage> m_extraZoneBitsImages;
+    std::vector<TExtraCaption> m_extraCaptions;
     QImage m_npcIcon;
     QImage m_playerIcon;
     QImage m_houseIcon;
@@ -259,7 +292,22 @@ private:
     QImage m_raidIcon;
     QImage m_flagStrip;
     QQmlComponent* m_captionComponent = nullptr;
-    std::map<int, TCaption> m_captions;
+    /// A caption's identity: map.dat's areas and subareas and the extra
+    /// captions may share ids.
+    struct TCaptionKey
+    {
+        enum ESource
+        {
+            MapDat = 0,
+            Extra = 1,
+        };
+        int source = MapDat;
+        bool isArea = false;
+        int id = 0;
+        int z = 0;
+        auto operator<=>(const TCaptionKey&) const = default;
+    };
+    std::map<TCaptionKey, TCaption> m_captions;
     std::vector<TMarker> m_markers;
     QTimer m_playerTimer;
     QPoint m_playerField;

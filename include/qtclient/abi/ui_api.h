@@ -109,6 +109,31 @@ typedef struct QtClientZoneMask {
     int z;
 } QtClientZoneMask;
 
+/** A zone given as field bits (CipSoft TMinimapRendererQuickItem host extension): drawn in the zone colour,
+ *  pulsing like the subarea overlays, on floor `z` only, while `id` is one of the highlighted subareas. */
+typedef struct QtClientZoneBits {
+    int id;
+    int z;
+    int x;          /* top-left field */
+    int y;
+    int width;      /* fields */
+    int height;
+    /** width*height bits, bit i = field (x + i % width, y + i / width), LSB first. */
+    const uint8_t* bits;
+} QtClientZoneBits;
+
+/** A caption drawn like map.dat's area / subarea captions (AreaCaptionTemplate, the same fade by scale,
+ *  the progress colour of `id`), only while floor `z` is shown; a click reports
+ *  QTCLIENT_MAP_RENDERER_AREA_CLICKED with (id, is_area). */
+typedef struct QtClientMapCaption {
+    int id;
+    int is_area;
+    const char* name_utf8;
+    int x;
+    int y;
+    int z;
+} QtClientMapCaption;
+
 enum {
     /** map_renderer_subscribe events. */
     QTCLIENT_MAP_RENDERER_VIEWPORT_CHANGED = 1, /* a, b = 0 */
@@ -267,6 +292,22 @@ typedef struct QtClientUiApiV1 {
      *  the package's Resources next to the binary; sized out). Packs keep their own files
      *  there too. Any thread. */
     int (*data_dir)(char* buf, size_t buf_len);
+
+    /* --- minimap files --- */
+
+    /** Replaces files of the minimap directory while the game runs, the way CipSoft's options
+     *  import does: the loaded tiles are written and the pending tile writes finish, `write`
+     *  runs on the calling thread with the minimap directory (UTF-8) to change its files, and
+     *  the visible minimap then reads its tiles from disk again. Main thread; nonzero when
+     *  `write` ran (0 without a game client). */
+    int (*minimap_replace_files)(void (*write)(void* user, const char* minimap_dir_utf8), void* user);
+
+    /* --- the Cyclopedia map renderer, continued --- */
+
+    /** Copied; replaces the previous list. Several zones may share an id (one per floor). */
+    int (*map_renderer_set_extra_zone_bits)(QtClientQQuickItemPtr renderer, const QtClientZoneBits* zones, size_t count);
+    /** Copied; replaces the previous list. Never collides with map.dat's own captions. */
+    int (*map_renderer_set_extra_captions)(QtClientQQuickItemPtr renderer, const QtClientMapCaption* captions, size_t count);
 } QtClientUiApiV1;
 
 #ifdef __cplusplus
