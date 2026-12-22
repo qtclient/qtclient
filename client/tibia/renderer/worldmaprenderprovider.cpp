@@ -1496,9 +1496,10 @@ void TWorldMapRenderProvider::addRenderInfos(const appearances::TAppearanceInsta
         }
 
         // An opaque sprite drawn at its field's corner hides the lower floors
-        // under the whole fields it covers.
+        // under the whole fields it covers. A creature never does: its infos carry
+        // the placeholder's type, which has no sprites and so reads as opaque.
         const worldmap::TWorldMapSubfieldExtent offset = info.drawPosition().offset;
-        if (info.type->isOpaque() && offset.width == 0 && offset.height == 0 && offset.depth == 0) {
+        if (!creature && info.type->isOpaque() && offset.width == 0 && offset.height == 0 && offset.depth == 0) {
             for (size_t i = firstRecord; i < m_records.size(); ++i)
                 occlude(grid, m_records[i], m_floor);
         }
