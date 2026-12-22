@@ -1,6 +1,8 @@
 #pragma once
 
 #include "minimap/minimaptile.h"
+#include "minimap/waypointsectors.h"
+#include "worldmap/coordinates.h"
 
 #include <client/position.h>
 
@@ -9,6 +11,7 @@
 
 #include <cstdint>
 #include <memory>
+#include <set>
 #include <unordered_map>
 
 namespace tibia {
@@ -24,14 +27,20 @@ class TWaypointCosts
 {
 public:
     /// `waypoints` / `colors`: Indexed8 images keyed by `coordinateKey` of the tile id.
+    /// `avoidedFields`: the tile storage's fields to avoid.
     TWaypointCosts(std::unordered_map<uint64_t, QImage> waypoints,
                    std::unordered_map<uint64_t, QImage> colors,
-                   QString minimapDir);
+                   QString minimapDir,
+                   std::set<worldmap::TWorldMapCoordinate> avoidedFields = {});
 
     uint8_t costAt(int x, int y, int z);
     /// Automap palette index (0 = unknown / empty). CIP Minimap_Color_*.png.
     uint8_t colorIndexAt(int x, int y, int z);
     bool isWalkable(int x, int y, int z) { return costAt(x, y, z) <= MaxCost; }
+
+    /// The path planner's costs of the tiles within `range` of `center`, on its floor.
+    TWaypointSectors sectorsAround(const Position& center, int range);
+    const std::set<worldmap::TWorldMapCoordinate>& avoidedFields() const { return m_avoidedFields; }
 
     static constexpr uint8_t MaxCost = 250;
     static constexpr uint8_t UnknownCost = 0xfe;
@@ -47,6 +56,7 @@ private:
     std::unordered_map<uint64_t, QImage> m_colors;
     std::unordered_map<uint64_t, QImage> m_diskColors;
     QString m_dir;
+    std::set<worldmap::TWorldMapCoordinate> m_avoidedFields;
 };
 
 /// Snapshot qtclient in-memory tiles + disk dir for off-thread pathfinding (CIP

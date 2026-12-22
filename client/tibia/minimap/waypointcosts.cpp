@@ -6,6 +6,8 @@
 
 #include <QDir>
 
+#include <algorithm>
+
 namespace tibia::minimap {
 
 namespace {
@@ -20,10 +22,12 @@ bool isValidIndexed8Tile(const QImage& image)
 
 TWaypointCosts::TWaypointCosts(std::unordered_map<uint64_t, QImage> waypoints,
                                std::unordered_map<uint64_t, QImage> colors,
-                               QString minimapDir)
+                               QString minimapDir,
+                               std::set<worldmap::TWorldMapCoordinate> avoidedFields)
     : m_waypoints(std::move(waypoints))
     , m_colors(std::move(colors))
     , m_dir(std::move(minimapDir))
+    , m_avoidedFields(std::move(avoidedFields))
 {}
 
 uint8_t TWaypointCosts::sampleIndexed8(const QImage& image, const int px, const int py, const uint8_t fallback)
@@ -74,6 +78,24 @@ uint8_t TWaypointCosts::costAt(const int x, const int y, const int z)
     return sampleIndexed8(diskWaypoint(id), px, py, UnknownCost);
 }
 
+TWaypointSectors TWaypointCosts::sectorsAround(const Position& center, const int range)
+{
+    const auto clamped = [](const int value) { return std::clamp(value, 0, 0xffff); };
+    const Position first = TMinimapTile::idOf(Position(clamped(center.x - range), clamped(center.y - range), center.z));
+    const Position last = TMinimapTile::idOf(Position(clamped(center.x + range), clamped(center.y + range), center.z));
+    TWaypointSectors sectors;
+    for (int x = first.x; x <= last.x; x += TMinimapTile::Size) {
+        for (int y = first.y; y <= last.y; y += TMinimapTile::Size) {
+            const Position id(x, y, center.z);
+            const auto it = m_waypoints.find(coordinateKey(id));
+            const QImage& image = it != m_waypoints.end() && isValidIndexed8Tile(it->second) ? it->second : diskWaypoint(id);
+            if (isValidIndexed8Tile(image))
+                sectors.setSector(id, image);
+        }
+    }
+    return sectors;
+}
+
 uint8_t TWaypointCosts::colorIndexAt(const int x, const int y, const int z)
 {
     if (x < 0 || y < 0 || x > 0xffff || y > 0xffff)
@@ -101,7 +123,8 @@ std::shared_ptr<TWaypointCosts> snapshotWaypointCosts(TMinimapTileStorage* stora
             colors.emplace(key, tile->colorImage());
         }
     }
-    return std::make_shared<TWaypointCosts>(std::move(waypoints), std::move(colors), TMinimapManager::minimapDir());
+    return std::make_shared<TWaypointCosts>(std::move(waypoints), std::move(colors), TMinimapManager::minimapDir(),
+                                            storage ? storage->avoidedFields() : std::set<worldmap::TWorldMapCoordinate>());
 }
 
 }

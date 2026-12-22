@@ -14,6 +14,7 @@
 #include "gamewindow/imbuingdialogcontroller.h"
 #include "gamewindow/npctradecontroller.h"
 #include "imbuing/imbuingstorage.h"
+#include "input/movementpathplanner.h"
 #include "input/playermovementintent.h"
 #include "input/playermovementintenthandler.h"
 #include "protocol/clientmessages.h"
@@ -817,6 +818,30 @@ void sessWaypointCostsRelease(QtClientHandle costs)
     delete static_cast<WaypointCostsRef*>(costs.ptr);
 }
 
+size_t sessPlanWalkSteps(QtClientHandle costs, QtClientMapPos from, QtClientMapPos goal, QtClientMapPos* out, size_t cap)
+{
+    // The path planner's range (movementpathplanner.cpp).
+    constexpr int PlanRange = 110;
+    auto* ref = static_cast<WaypointCostsRef*>(costs.ptr);
+    const Position start = toTipPosition(from);
+    const Position target = toTipPosition(goal);
+    if (!ref || !*ref || !start.isValid() || !target.isValid())
+        return 0;
+    std::vector<tibia::creatures::EMovementDirection> path;
+    tibia::worldmap::TWorldMapCoordinate at(start);
+    // As sessAutoWalk's intent: onto an unwalkable goal, no diagonal step to a neighbour.
+    const int result = tibia::input::planMovementPath(at, tibia::worldmap::TWorldMapCoordinate(target), true, false,
+                                                      (*ref)->sectorsAround(start, PlanRange), (*ref)->avoidedFields(), path);
+    if (result != tibia::input::PathComplete && result != tibia::input::PathPartial)
+        return 0;
+    for (size_t i = 0; i < path.size() && out && i < cap; ++i) {
+        const auto offset = tibia::creatures::stepOffset(path[i]);
+        at = tibia::worldmap::TWorldMapCoordinate(at.x + offset.width, at.y + offset.height, at.z);
+        out[i] = QtClientMapPos{ at.x, at.y, at.z };
+    }
+    return path.size();
+}
+
 uint16_t sessStaticMapSubAreaAt(QtClientMapPos pos)
 {
     return tibia::game::staticMapSubAreaAt(toGameMapPos(pos));
@@ -1390,6 +1415,7 @@ const QtClientSessionApiV1 g_sessionApi = {
     .imbuing_selected_astral_sources = &sessImbuingSelectedAstralSources,
     .npc_trade_option = &sessNpcTradeOption,
     .set_attack_mark = &sessSetAttackMark,
+    .plan_walk_steps = &sessPlanWalkSteps,
 };
 
 } // namespace

@@ -387,6 +387,13 @@ typedef struct QtClientSessionApiV1 {
      *  map and in the battle list) without sending anything; 0 clears it. Pair it with
      *  set_attacking_creature_id. */
     void (*set_attack_mark)(uint32_t creature_id);
+
+    /** The fields local_player_auto_walk steps on next, walking from `from` to `goal`: CipSoft's
+     *  path finder on a waypoint_costs_snapshot (same threads as waypoint_cost_at). It plans at
+     *  most ten steps, then plans again from where they end; so does a caller who wants the whole
+     *  walk. Fills up to `cap`, returns the total; 0: no way, out of range or already there. */
+    size_t (*plan_walk_steps)(QtClientHandle costs, QtClientMapPos from, QtClientMapPos goal,
+                              QtClientMapPos* out, size_t cap);
 } QtClientSessionApiV1;
 
 #ifdef __cplusplus
