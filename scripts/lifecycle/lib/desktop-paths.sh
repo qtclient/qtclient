@@ -79,9 +79,15 @@ qtclient_desktop_paths() {
   export QTCLIENT_CLIENT_APP QTCLIENT_LAUNCHER_APP
 
   # Dev client.app is not macdeployqt'd — QPA/QML only search the .app tree
-  # unless the kit paths below point at the Qt used to build.
+  # unless the kit paths below point at the Qt used to build. That is the kit the binary
+  # links, which is not the pinned one between a kit bump and the next build.
   local qt_prefix=""
-  if [[ -x "$otc/tools/qt/qt-prefix.sh" ]]; then
+  if [[ "$(uname -s)" == Darwin && -x "$QTCLIENT_CLIENT_BIN" ]]; then
+    qt_prefix="$(otool -l "$QTCLIENT_CLIENT_BIN" 2>/dev/null \
+      | sed -n 's|^ *path \(/.*/cip-[^/]*/macos\)/lib (offset.*|\1|p' | head -n 1 || true)"
+    [[ -d "$qt_prefix/plugins/platforms" ]] || qt_prefix=""
+  fi
+  if [[ -z "$qt_prefix" && -x "$otc/tools/qt/qt-prefix.sh" ]]; then
     qt_prefix="$(bash "$otc/tools/qt/qt-prefix.sh" 2>/dev/null || true)"
   fi
   if [[ -n "$qt_prefix" ]]; then
