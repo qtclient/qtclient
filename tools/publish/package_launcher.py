@@ -170,11 +170,19 @@ def adhoc_sign_macos(app: Path) -> None:
     )
 
 
+def restore_executable_bits(app: Path) -> None:
+    """GitHub artifacts drop file modes: without this the app cannot be started."""
+    for path in (app / "Contents" / "MacOS").iterdir():
+        if path.is_file():
+            path.chmod(0o755)
+
+
 def stage_macos(build: Path, dest: Path, qt: Path, mods: Path | None, metadata: Path | None) -> Path:
     shutil.rmtree(dest, ignore_errors=True)
     dest.mkdir(parents=True)
     staged = dest / build.name
     subprocess.run(["ditto", str(build), str(staged)], check=True)
+    restore_executable_bits(staged)
     deploy = [
         str(qt / "bin" / "macdeployqt"),
         str(staged),

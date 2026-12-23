@@ -73,6 +73,14 @@ class PackageLauncher(unittest.TestCase):
             self.assertIn("mods/demo/brand.json", tar.getnames())
         self.assertNotIn(b"@", b"".join(lines[: int(start) - 1]))
 
+    def test_macos_app_can_be_started_after_an_artifact_upload(self) -> None:
+        macos = self.tmp / "launcher.app" / "Contents" / "MacOS"
+        (macos / "mods").mkdir(parents=True)
+        (macos / "launcher").write_bytes(b"binary")
+        (macos / "launcher").chmod(0o644)
+        pl.restore_executable_bits(self.tmp / "launcher.app")
+        self.assertEqual((macos / "launcher").stat().st_mode & 0o777, 0o755)
+
     def test_ico_png_picks_the_largest(self) -> None:
         def png(size: int) -> bytes:
             return b"\x89PNG\r\n\x1a\n" + struct.pack(">I4sII", 13, b"IHDR", size, size)
