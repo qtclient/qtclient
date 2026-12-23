@@ -640,33 +640,6 @@ size_t fillCreatureMessage(GameserverMessage& msg, const int opcode, ClassicRead
             if (!readExtraIcons(r, creature))
                 return 0;
             break;
-        // Product server party extensions.
-        case 16:
-        case 17: {
-            uint8_t percent = 0;
-            uint32_t value = 0, maximum = 0;
-            if (!r.u8(percent) || !r.u32(value) || !r.u32(maximum))
-                return 0;
-            if (type == 16) {
-                m->set_health_percent(percent);
-                m->set_health(value);
-                m->set_max_health(maximum);
-            } else {
-                m->set_mana_percent(percent);
-                m->set_mana(value);
-                m->set_max_mana(maximum);
-            }
-            break;
-        }
-        case 18: {
-            uint8_t vocation = 0;
-            uint16_t level = 0;
-            if (!r.u8(vocation) || !r.u16(level))
-                return 0;
-            m->set_vocation(vocation);
-            m->set_level(level);
-            break;
-        }
         default:
             break;
         }

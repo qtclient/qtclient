@@ -2660,18 +2660,10 @@ message GameserverMessageExaltationResult {
 
 // server opcode 0x8B (139) — CreatureUpdate
 // classic: u32 creatureId; u8 type: 0 u16 kind + creature (0x61-0x63), 11 u8 mana percent, 12 bool show status, 13 u8 vocation (kept % 10), 14 u8 count x (u8 icon, u8 category, u16 value, bool flag), 15 u8 count x u8
-// CIP GameserverMessageCreatureUpdate (TProtobufServerMessageTranslator::v42): CreatureData 1 (id in id and remove_id; type 0 a creature (0x61-0x63, remove_id from the creature), 11 mana percent, 12 show status, 13 vocation % 10, 14 / 15 one icon list). Fields 100+ are host: the classic update type (party notifications) and the product server party extensions (16: u8 health percent, u32 health, u32 max; 17: u8 mana percent, u32 mana, u32 max; 18: u8 vocation, u16 level), not in CIP.
+// CIP GameserverMessageCreatureUpdate (TProtobufServerMessageTranslator::v42): CreatureData 1 (id in id and remove_id; type 0 a creature (0x61-0x63, remove_id from the creature), 11 mana percent, 12 show status, 13 vocation % 10, 14 / 15 one icon list). Field 100 is host: the classic update type, not in CIP.
 message GameserverMessageCreatureUpdate {
   optional CreatureData creature = 1;
   optional uint32 type = 100;
-  optional uint32 health_percent = 101;
-  optional uint32 health = 102;
-  optional uint32 max_health = 103;
-  optional uint32 mana_percent = 104;
-  optional uint32 mana = 105;
-  optional uint32 max_mana = 106;
-  optional uint32 vocation = 107;
-  optional uint32 level = 108;
   extend GameserverMessage {
     optional GameserverMessageCreatureUpdate gameserver_message_creature_update = 139;
   }

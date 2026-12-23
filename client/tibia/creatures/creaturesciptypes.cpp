@@ -219,7 +219,6 @@ void TCreatureProtocolMessageHandler::handleSessionDumpStartMessage(const Gamese
 
 void TCreatureProtocolMessageHandler::handleCreatureUpdateMessage(const GameserverMessageCreatureUpdate& message)
 {
-    const uint32_t id = message.creature().id();
     switch (message.type()) {
     case 0:
     case 11:
@@ -230,25 +229,6 @@ void TCreatureProtocolMessageHandler::handleCreatureUpdateMessage(const Gameserv
         // A creature on the map, or one field of a known creature.
         if (message.has_creature())
             applyProtocolCreature(message.creature());
-        break;
-    // Host: update types 16 to 18 are not CipSoft's (server party fields).
-    case 16:
-        updateCreature(m_creatureStorage.get(), id, [&](TCreatureStorage&, const std::shared_ptr<TCreature>& creature) {
-            const auto healthPercent = static_cast<uint8_t>(message.health_percent());
-            if (creature->healthPercent() == healthPercent)
-                return;
-            creature->setHealthPercent(healthPercent);
-            // Pack ABI field: (creature id, health percent).
-            tibia::game::notify("onHealthPercentChange", static_cast<uint32_t>(id), static_cast<int>(healthPercent));
-        });
-        break;
-    case 17:
-        // The party member's mana: the battle list shows no mana.
-        break;
-    case 18:
-        updateCreature(m_creatureStorage.get(), id, [&](TCreatureStorage&, const std::shared_ptr<TCreature>& creature) {
-            creature->setVocation(static_cast<uint8_t>(message.vocation()));
-        });
         break;
     default:
         break;
