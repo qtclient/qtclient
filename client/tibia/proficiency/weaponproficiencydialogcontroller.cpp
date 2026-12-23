@@ -11,7 +11,6 @@
 #include "game/playerdata.h"
 #include "gamewindow/messagedialogcontroller.h"
 #include "input/gameaction.h"
-#include "input/gameactionhandlers.h"
 #include "proficiency/proficiencyperks.h"
 
 #include <client/staticdata.h>

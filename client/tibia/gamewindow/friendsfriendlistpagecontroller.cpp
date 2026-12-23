@@ -5,7 +5,6 @@
 #include "gamewindow/contextmenucontroller.h"
 #include "gamewindow/messagedialogcontroller.h"
 #include "input/gameaction.h"
-#include "input/gameactionhandlers.h"
 #include "protocol/clientmessages.h"
 
 #include <memory>

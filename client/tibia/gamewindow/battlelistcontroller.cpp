@@ -16,7 +16,7 @@
 #include "gamewindow/genericentertextdialogcontroller.h"
 #include "gamewindow/mousecursorcontroller.h"
 #include "gamewindow/sidebarmanager.h"
-#include "input/gameactionhandlers.h"
+#include "input/gameaction.h"
 #include "input/genericobjectgameactionprovider.h"
 #include "renderer/worldmaprenderprovider.h"
 #include "worldmap/worldmapgameactionprovider.h"

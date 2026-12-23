@@ -8,7 +8,6 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QJsonDocument>
-#include <QSaveFile>
 #include <QStandardPaths>
 
 namespace launcher {
@@ -304,11 +303,6 @@ int TLauncherFilesystemHelper::downloadErrorTimeout() const
     return m_settings->intValue(kGroupTiming, QStringLiteral("downloadErrorTimeout"), 0);
 }
 
-int TLauncherFilesystemHelper::clientStartTimeout() const
-{
-    return m_settings->intValue(kGroupTiming, QStringLiteral("clientStartTimeout"), 0);
-}
-
 bool TLauncherFilesystemHelper::eulaAccepted() const
 {
     return m_settings->boolValue(kGroupUser, QStringLiteral("eulaAccepted"), false);
@@ -341,7 +335,7 @@ int TLauncherFilesystemHelper::configurationTransportTimeout() const
 
 int TLauncherFilesystemHelper::chunkTransportTimeout() const
 {
-    return m_settings->intValue(kGroupOptions, QStringLiteral("chunkTransportTimeOut"), 0);
+    return m_settings->intValue(kGroupOptions, QStringLiteral("chunkTransportTimeOut"), 10000);
 }
 
 int TLauncherFilesystemHelper::retries() const
@@ -418,12 +412,10 @@ QByteArray TLauncherFilesystemHelper::readFile(const QString& path)
 bool TLauncherFilesystemHelper::writeFile(const QString& path, const QByteArray& data)
 {
     QDir().mkpath(QFileInfo(path).absolutePath());
-    QSaveFile file(path);
-    if (!file.open(QIODevice::WriteOnly))
+    QFile file(path);
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate))
         return false;
-    if (file.write(data) != data.size())
-        return false;
-    return file.commit();
+    return file.write(data) == data.size() && file.flush();
 }
 
 bool TLauncherFilesystemHelper::removeFile(const QString& path)
@@ -433,31 +425,57 @@ bool TLauncherFilesystemHelper::removeFile(const QString& path)
 
 bool TLauncherFilesystemHelper::renameFile(const QString& from, const QString& to)
 {
+    if (!fileExists(from))
+        return false;
     removeFile(to);
-    return QFile::rename(from, to);
+    QFile file(from);
+    if (file.rename(to))
+        return true;
+    qCritical() << "Failed to rename file" << from << "to" << to << ":" << file.errorString();
+    return false;
+}
+
+bool TLauncherFilesystemHelper::copyFile(const QString& from, const QString& to)
+{
+    QFile file(from);
+    if (!fileExists(from))
+        return false;
+    if (fileExists(to))
+        removeFile(to);
+    QDir().mkpath(QFileInfo(to).absolutePath());
+    if (file.copy(to))
+        return true;
+    qCritical() << "Failed to duplicate file" << from << "to" << to << ":" << file.errorString();
+    return false;
+}
+
+QByteArray TLauncherFilesystemHelper::loadFile(const QString& path)
+{
+    qDebug() << "Loading File " << path;
+    return readFile(path);
 }
 
 QByteArray TLauncherFilesystemHelper::localPackageMetaData(const TPackage& package)
 {
-    return readFile(packageDirectory(package).filePath(packageMetaDataFileName()));
+    return loadFile(packageDirectory(package).filePath(packageMetaDataFileName()));
 }
 
 QByteArray TLauncherFilesystemHelper::localAssetMetaData(const TPackage& package)
 {
-    return readFile(packageDirectory(package).filePath(assetMetaDataFileName()));
+    return loadFile(packageDirectory(package).filePath(assetMetaDataFileName()));
 }
 
 QByteArray TLauncherFilesystemHelper::localPackageVersion(const TPackage& package)
 {
     const QDir directory = packageDirectory(package);
     if (fileExists(directory.filePath(packageMarkerFileName())))
-        return readFile(directory.filePath(packageMarkerFileName()));
-    return readFile(directory.filePath(partialPackageMarkerFileName()));
+        return loadFile(directory.filePath(packageMarkerFileName()));
+    return loadFile(directory.filePath(partialPackageMarkerFileName()));
 }
 
 QByteArray TLauncherFilesystemHelper::localAssetVersion(const TPackage& package)
 {
-    return readFile(packageDirectory(package).filePath(assetVersionFileName()));
+    return loadFile(packageDirectory(package).filePath(assetVersionFileName()));
 }
 
 } // namespace launcher

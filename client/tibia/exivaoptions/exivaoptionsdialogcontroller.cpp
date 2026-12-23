@@ -2,7 +2,7 @@
 #include "game/gamesessionbase.h"
 
 #include "exivaoptions/exivaoptionsstorage.h"
-#include "input/gameactionhandlers.h"
+#include "input/gameaction.h"
 
 #include <QStringList>
 

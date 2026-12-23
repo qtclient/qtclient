@@ -9,7 +9,7 @@
 #include "qmlcomponents/texthelper.h"
 
 #include "game/gamesessionbase.h"
-#include "input/gameactionhandlers.h"
+#include "input/gameaction.h"
 #include "prey/preygameactionhandler.h"
 #include "prey/preyprotocolmessagehandler.h"
 

@@ -6,7 +6,6 @@
 #include "gamewindow/messagedialogcontroller.h"
 #include "qmlcomponents/qmlcomponentsciptypes.h"
 #include "input/gameaction.h"
-#include "input/gameactionhandlers.h"
 #include "game/gamesessionbase.h"
 #include "taskboard/taskboardciptypes.h"
 #include "taskboard/taskboardweeklytasksstorage.h"

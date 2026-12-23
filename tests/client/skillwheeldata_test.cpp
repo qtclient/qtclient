@@ -129,6 +129,23 @@ TEST(SkillWheelVessels, SocketChecksTheQualityAndMovesTheGem)
     EXPECT_EQ(tibia::skillwheel::vesselOfGem(wheel, 7), 3);
 }
 
+TEST(SkillWheelVessels, GemsWithoutIdDoNotLeaveEachOther)
+{
+    using tibia::skillwheel::NoGemId;
+    TWheel wheel;
+    EXPECT_TRUE(tibia::skillwheel::socketGem(wheel, gem(NoGemId, 0, 2), 0));
+    EXPECT_TRUE(tibia::skillwheel::socketGem(wheel, gem(NoGemId, 0, 4), 3));
+    EXPECT_TRUE(wheel.vessels[0].has_value());
+    EXPECT_TRUE(wheel.vessels[3].has_value());
+}
+
+TEST(SkillWheelVessels, SameGemAndModsNeedsBoth)
+{
+    EXPECT_TRUE(tibia::skillwheel::sameGemAndMods(gem(7, 1, 2, 3), gem(7, 1, 2, 3)));
+    EXPECT_FALSE(tibia::skillwheel::sameGemAndMods(gem(7, 1, 2, 3), gem(8, 1, 2, 3)));
+    EXPECT_FALSE(tibia::skillwheel::sameGemAndMods(gem(7, 1, 2, 3), gem(7, 1, 2, 4)));
+}
+
 TEST(SkillWheelVessels, ExportCodeKeepsTheVesselMods)
 {
     TWheel wheel;
@@ -142,12 +159,12 @@ TEST(SkillWheelVessels, ExportCodeKeepsTheVesselMods)
     ASSERT_TRUE(decoded.has_value());
     EXPECT_EQ(decoded->vocation, 1);
     EXPECT_EQ(decoded->points, wheel.points);
-    // A decoded gem's id is its vessel index; the domain is not in the code.
+    // A decoded gem has no id; the domain is not in the code either.
     ASSERT_TRUE(decoded->vessels[0].has_value());
-    EXPECT_EQ(decoded->vessels[0]->id, 0);
+    EXPECT_EQ(decoded->vessels[0]->id, tibia::skillwheel::NoGemId);
     EXPECT_EQ(decoded->vessels[0]->basic1, 5);
     ASSERT_TRUE(decoded->vessels[2].has_value());
-    EXPECT_EQ(decoded->vessels[2]->id, 2);
+    EXPECT_EQ(decoded->vessels[2]->id, tibia::skillwheel::NoGemId);
     EXPECT_EQ(decoded->vessels[2]->quality, 2);
     EXPECT_EQ(decoded->vessels[2]->supreme, 0x70);
     EXPECT_FALSE(decoded->vessels[1].has_value());

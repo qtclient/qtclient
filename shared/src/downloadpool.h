@@ -8,6 +8,7 @@
 #include <QNetworkReply>
 #include <QNetworkRequest>
 #include <QObject>
+#include <QSet>
 #include <QUrl>
 
 #include <list>
@@ -82,6 +83,8 @@ private:
     QMap<QUrl, TActiveDownload> m_activeDownloads;
     int m_maxParallelDownloads = 0;
     std::list<TWaitingDownload> m_waitingDownloads;
+    /// Urls of m_waitingDownloads (the launcher queues thousands of files at once).
+    QSet<QUrl> m_waitingUrls;
     TNetworkAccessManagerAuthenticationHandler m_authenticationHandler;
     qint64 m_retryDelayMs = 250;
 };

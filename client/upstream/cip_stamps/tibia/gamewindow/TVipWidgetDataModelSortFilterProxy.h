@@ -7,9 +7,9 @@ namespace tibia {
   namespace gamewindow {
     class TVipWidgetDataModelSortFilterProxy {
     public:
-      // b1/cc119295a55777fb @ 0x100bfceb0
+      // b1/86f016082fce7ee9 @ 0x100bff2b0
       void filterAcceptsRow();
-      // b1/d218ea8ea3933631 @ 0x100bfd0e0
+      // b1/97be49a874ab1700 @ 0x100bff4e0
       void lessThan();
     };
   } // namespace gamewindow

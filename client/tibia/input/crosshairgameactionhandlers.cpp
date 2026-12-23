@@ -1,7 +1,7 @@
 #include "crosshairgameactionhandlers.h"
 
 #include "chat/chatchannel.h"
-#include "gameactionhandlers.h"
+#include "gameaction.h"
 #include "protocol/gameactioncontexthelper.h"
 #include "spells/spellinfostorage.h"
 
@@ -102,7 +102,6 @@ void TUseWithGameActionHandler::handleUseWith(const std::shared_ptr<const TGameA
     if (!action->hasTarget()) {
         // The target is selected first; a pending crosshair spell gives way.
         Q_EMIT publishGameAction(makeGameAction(A::CANCEL_CROSSHAIR_SPELL));
-        startTargetSelectionBridge();
         m_pPendingAction = action;
         Q_EMIT publishGameAction(std::make_shared<TGameActionStartTargetSelection>());
         return;
@@ -126,9 +125,6 @@ void TUseWithGameActionHandler::handleUseOnCreature(const TGameActionUseOnCreatu
 
 void TUseWithGameActionHandler::handleTargetSelected(const TTargetSelectedPtr& target)
 {
-    // qtclient's callback selections (loot containers, trade, ...) end here too.
-    if (isSelectingTarget())
-        finishTargetSelection(target);
     std::shared_ptr<const TGameActionUseWith> pending = std::exchange(m_pPendingAction, nullptr);
     if (!pending || !target)
         return;
@@ -137,22 +133,6 @@ void TUseWithGameActionHandler::handleTargetSelected(const TTargetSelectedPtr& t
         return;
     }
     Q_EMIT publishGameAction(std::make_shared<TGameActionUseWith>(pending->context(), target->context()));
-}
-
-void TUseWithGameActionHandler::startTargetSelectionBridge()
-{
-    // The world map hands its click to the selection callback; it comes back
-    // as the TARGET_SELECTED every window publishes.
-    // A selection that ends without a target drops the pending use with.
-    QPointer<TUseWithGameActionHandler> self(this);
-    ::tibia::input::startTargetSelection([self](const TTargetSelectedPtr& target) {
-        if (!self)
-            return;
-        if (target)
-            Q_EMIT self->publishGameAction(target);
-        else
-            self->m_pPendingAction.reset();
-    });
 }
 
 TCrossHairSpellGameActionHandler::TCrossHairSpellGameActionHandler(QObject* parent)
@@ -182,19 +162,8 @@ void TCrossHairSpellGameActionHandler::handleGameAction(const IGameActionPtr pGa
 void TCrossHairSpellGameActionHandler::handleCrossHairSpell(const std::shared_ptr<const TGameActionCrossHairSpell>& action)
 {
     if (!action->target()) {
-        // The target is selected first; a pending use with gives way. The
-        // world map's click comes back as a TARGET_SELECTED; a selection that
-        // ends without one drops the spell.
+        // The target is selected first; a pending use with gives way.
         Q_EMIT publishGameAction(makeGameAction(A::CANCEL_USE_WITH));
-        QPointer<TCrossHairSpellGameActionHandler> self(this);
-        ::tibia::input::startTargetSelection([self](const TTargetSelectedPtr& target) {
-            if (!self)
-                return;
-            if (target)
-                Q_EMIT self->publishGameAction(target);
-            else
-                self->m_pPendingAction.reset();
-        });
         m_pPendingAction = action;
         Q_EMIT publishGameAction(std::make_shared<TGameActionStartTargetSelection>());
         return;

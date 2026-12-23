@@ -1,6 +1,6 @@
 #include "naggingmessagedialogcontroller.h"
 
-#include "input/gameactionhandlers.h"
+#include "input/gameaction.h"
 
 #include <algorithm>
 

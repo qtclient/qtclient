@@ -3,7 +3,7 @@
 #include "colorhelper.h"
 
 #include "chat/chatgameactionhandler.h"
-#include "input/gameactionhandlers.h"
+#include "input/gameaction.h"
 #include "config/clientoptions.h"
 
 #include "trade/tradeciptypes.h"
@@ -33,6 +33,9 @@ namespace tibia::gamewindow {
 namespace {
 
 using ::tibia::shared::outfitColor;
+
+/// Between the length variants of a text (QML takes the first one that fits).
+constexpr QChar LengthVariantSeparator(0x9c);
 
 }
 
@@ -94,12 +97,20 @@ TNpcDialogController::TNpcDialogController(config::TClientOptions* ClientOptions
     m_chatController = ChatController;
     if (ChatController)
         ChatController->setNpcDialog(this);
+    connect(ChatController, &TChatController::chatModeChanged, this, &TNpcDialogController::chatModeChanged);
     m_positionAndSize = QRect(-1, -1, 0, 0);
     connect(m_clientOptions, &config::TClientOptions::npcDialogOptionsChanged, this, &TNpcDialogController::onNpcDialogOptionsChanged);
     if (m_clientOptions->npcDialogOptions().isValid())
         onNpcDialogOptionsChanged();
     // CIP / : while the trade has the keyboard the dialog's chat input lets go of it.
     m_tradeFocus.setActive(false);
+    m_talkPartnersTimer.setSingleShot(true);
+    m_talkPartnersTimer.setInterval(0);
+    connect(&m_talkPartnersTimer, &QTimer::timeout, this, [this] {
+        const auto* session = dynamic_cast<const game::TGameSessionBase*>(m_gameSession.get());
+        if (const chat::TChatStorage* talk = session ? session->chatStorage().get() : nullptr)
+            onNpcChatWindow(talk->npcTalkPartners(), talk->keywordButtons());
+    });
     connect(&m_tradeFocus, &TUiFocusManager::focusChanged, this, [this] {
         setFocusAllowed(!m_tradeFocus.hasFocus());
         Q_EMIT tradeFocusChanged();
@@ -117,7 +128,7 @@ TNpcDialogController::TNpcDialogController(config::TClientOptions* ClientOptions
 
 void TNpcDialogController::connectToGameSession(const std::shared_ptr<game::IGameSession>& GameSession)
 {
-    dialog()->close();
+    closeButtonPressed();
     for (const QMetaObject::Connection& connection : m_gameSessionConnections)
         disconnect(connection);
     m_gameSessionConnections.clear();
@@ -132,12 +143,22 @@ void TNpcDialogController::connectToGameSession(const std::shared_ptr<game::IGam
     if (!session)
         return;
     chat::TChatStorage* talk = session->chatStorage().get();
-    m_gameSessionConnections.push_back(connect(talk, &chat::TChatStorage::npcTalkPartnersChanged, this,
-                                               [this, talk] { onNpcChatWindow(talk->npcTalkPartners(), talk->keywordButtons()); }));
+    m_gameSessionConnections.push_back(
+        connect(talk, &chat::TChatStorage::npcTalkPartnersChanged, &m_talkPartnersTimer, qOverload<>(&QTimer::start)));
     m_gameSessionConnections.push_back(connect(talk, &chat::TChatStorage::keywordButtonsChanged, this,
                                                [this, talk] { m_keywordButtons.setItems(talk->keywordButtons()); }));
     chat::TChatChannelStorage* channels = session->chatChannelStorage().get();
-    m_gameSessionConnections.push_back(connect(channels, &chat::TChatChannelStorage::channelAdded, this, &TNpcDialogController::bindNpcChannel));
+    const auto bindChannel = [this](const chat::TChatChannelIdentifier& identifier) {
+        if (identifier.type == chat::TChatChannelIdentifier::Npc)
+            bindNpcChannel();
+    };
+    m_gameSessionConnections.push_back(connect(channels, &chat::TChatChannelStorage::newChatChannelOpened, this, bindChannel));
+    m_gameSessionConnections.push_back(connect(channels, &chat::TChatChannelStorage::chatChannelReopend, this, bindChannel));
+    m_gameSessionConnections.push_back(
+        connect(channels, &chat::TChatChannelStorage::chatChannelRemoved, this, [this](const chat::TChatChannelIdentifier& identifier) {
+            if (identifier.type == chat::TChatChannelIdentifier::Npc)
+                m_chat.resetChannel();
+        }));
     trade::TNPCTradeProtocolMessageHandler* npcTrade = session->npcTradeProtocolMessageHandler().get();
     m_gameSessionConnections.push_back(
         connect(npcTrade, &trade::TNPCTradeProtocolMessageHandler::requestOpenNpcTrade, this, &TNpcDialogController::onRequestOpenNPCTrade));
@@ -152,18 +173,28 @@ tibia::creatures::TCreatureStorage* TNpcDialogController::creatureStorage() cons
     return session ? session->creatureStorage().get() : nullptr;
 }
 
+/// The talk partners in every length the caption may need, the longest first:
+/// all of the names, then ever fewer names and "others", at last the first name.
 QString TNpcDialogController::partnerNamesOf(const std::vector<uint32_t>& npcIds) const
 {
-    QStringList names;
     tibia::creatures::TCreatureStorage* storage = creatureStorage();
+    if (!storage)
+        return qtTrId("npc_dialog_talk_partner_name_fallback");
+    QStringList names;
     for (const uint32_t id : npcIds) {
-        const std::shared_ptr<tibia::creatures::TCreature> row = storage ? storage->creatureAt(id) : nullptr;
+        const std::shared_ptr<tibia::creatures::TCreature> row = storage->creatureAt(id);
         names << (row ? row->name() : qtTrId("npc_dialog_talk_partner_name_fallback"));
     }
-    if (names.size() <= 1)
-        return names.isEmpty() ? qtTrId("npc_dialog_talk_partner_name_fallback") : names.front();
-    const QString last = names.takeLast();
-    return names.join(QStringLiteral(", ")) + qtTrId("connecting_and") + last;
+    QStringList variants;
+    QString last = names.isEmpty() ? QString() : names.back();
+    while (names.size() > 1) {
+        names.removeLast();
+        variants << names.join(QStringLiteral(", ")) + qtTrId("connecting_and") + last;
+        last = qtTrId("npc_dialog_talk_partner_elide_to_others");
+    }
+    if (!names.isEmpty())
+        variants << (variants.isEmpty() ? names.front() : names.front() + QStringLiteral("..."));
+    return variants.join(LengthVariantSeparator);
 }
 
 void TNpcDialogController::onNpcChatWindow(const std::vector<uint32_t>& npcIds, std::vector<TNpcKeywordButtonModel::Button> buttons)
@@ -203,7 +234,7 @@ void TNpcDialogController::postTalkingTo(const QString& names)
     if (!m_chatStorage || names.isEmpty())
         return;
     if (chat::TChatChannel* channel = m_chatStorage->open({ chat::TChatChannelIdentifier::Npc }, false, false))
-        channel->addEntry(chat::TClientChatEntryFactory::systemEntry(QColor(240, 240, 240), qtTrId("npc_dialog_talking_to").arg(names)));
+        channel->addEntry(chat::TClientChatEntryFactory::systemEntry(QColor(240, 240, 240), qtTrId("npc_dialog_talking_to").arg(names.section(LengthVariantSeparator, 0, 0))));
 }
 
 TNpcDialogController::~TNpcDialogController()

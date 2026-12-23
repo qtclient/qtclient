@@ -16,7 +16,6 @@
 
 #include "creatures/creaturestorage.h"
 #include "input/gameaction.h"
-#include "input/gameactionhandlers.h"
 #include "game/cooldownstorage.h"
 #include "game/playerdata.h"
 #include "input/playermovementintenthandler.h"

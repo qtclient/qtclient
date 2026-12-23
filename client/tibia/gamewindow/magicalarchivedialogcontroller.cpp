@@ -2,7 +2,6 @@
 
 #include "game/gamesessionbase.h"
 #include "input/gameaction.h"
-#include "input/gameactionhandlers.h"
 #include "spells/spellinfostorage.h"
 
 #include <QFile>

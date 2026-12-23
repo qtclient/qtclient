@@ -137,6 +137,10 @@ bool TPackageConfiguration::load(const QByteArray& packageMetaData, const QByteA
             return false;
         }
     }
+    // CipSoft appends to an earlier load; a retried installation then lists every
+    // file twice and duplicates it onto itself.
+    m_files.clear();
+    m_parameters.clear();
     const QJsonObject object = package.object();
     m_executable = object.value(QStringLiteral("executable")).toString();
     const QString generation = object.value(QStringLiteral("generation")).toString();
@@ -166,8 +170,15 @@ bool TPackageConfiguration::load(const QByteArray& packageMetaData, const QByteA
         if (!m_executable.isEmpty() && file.localFile == m_executable)
             file.executable = true;
     }
-    std::sort(m_files.begin(), m_files.end(),
-              [](const TFileInPackage& a, const TFileInPackage& b) { return a.localFile < b.localFile; });
+    std::stable_sort(m_files.begin(), m_files.end(),
+                     [](const TFileInPackage& a, const TFileInPackage& b) { return a.localFile < b.localFile; });
+    // Host: a path listed twice keeps its last record (the assets' over the
+    // package's); two records would be stored over each other.
+    const auto duplicate = std::unique(m_files.rbegin(), m_files.rend(),
+                                       [](const TFileInPackage& a, const TFileInPackage& b) {
+                                           return a.localFile == b.localFile;
+                                       });
+    m_files.erase(m_files.begin(), duplicate.base());
     return true;
 }
 

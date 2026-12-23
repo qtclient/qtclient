@@ -18,7 +18,7 @@ QJsonObject THotkeyOptions::builtInSets()
 
 TEST(ClientOptionsMigration, CurrentVersionIsUntouched)
 {
-    const QJsonObject root{ { QStringLiteral("clientOptionsVersion"), 9 }, { QStringLiteral("options"), QJsonObject{ { QStringLiteral("x"), 1 } } } };
+    const QJsonObject root{ { QStringLiteral("clientOptionsVersion"), 10 }, { QStringLiteral("options"), QJsonObject{ { QStringLiteral("x"), 1 } } } };
     EXPECT_EQ(clientoptionsmigration::migrate(root), root);
 }
 
@@ -30,7 +30,7 @@ TEST(ClientOptionsMigration, VersionZeroRunsTheWholeChain)
         { QStringLiteral("graphicsOptions"), QJsonObject{ { QStringLiteral("noFrameRateLimit"), true }, { QStringLiteral("ambientLight"), 40 } } },
     };
     const QJsonObject out = clientoptionsmigration::migrate(root);
-    EXPECT_EQ(out.value(QLatin1String("clientOptionsVersion")).toInt(), 9);
+    EXPECT_EQ(out.value(QLatin1String("clientOptionsVersion")).toInt(), 10);
     EXPECT_FALSE(out.contains(QLatin1String("generalOptions")));
     EXPECT_FALSE(out.contains(QLatin1String("graphicsOptions")));
     const QJsonObject options = out.value(QLatin1String("options")).toObject();
@@ -57,4 +57,42 @@ TEST(ClientOptionsMigration, ActionBarRenamesAtVersionSix)
     EXPECT_TRUE(options.value(QLatin1String("actionBarsShowRight")).toBool());
     EXPECT_FALSE(options.contains(QLatin1String("actionBarShowRight")));
     EXPECT_TRUE(options.value(QLatin1String("quickLootAllCorpsesInAreaEnabled")).toBool());
+}
+
+namespace {
+
+QJsonArray condition(int type, int value)
+{
+    return QJsonArray{ type, value };
+}
+
+QJsonObject migrateConditions(const QJsonObject& section)
+{
+    const QJsonObject root{ { QStringLiteral("clientOptionsVersion"), 9 }, { QStringLiteral("specialConditionsOptions"), section } };
+    return clientoptionsmigration::migrate(root).value(QLatin1String("specialConditionsOptions")).toObject();
+}
+
+}
+
+TEST(ClientOptionsMigration, HungryIsRenumberedAtVersionNine)
+{
+    const QJsonObject out = migrateConditions({
+        { QStringLiteral("specialConditionsOrder"), QJsonArray{ condition(1, 1), condition(0, 3), condition(1, 2) } },
+        { QStringLiteral("visibleInHUD"), QJsonArray{ condition(1, 1), condition(0, 3) } },
+        { QStringLiteral("visibleInBar"), QJsonArray{ condition(1, 2), condition(0, 30) } },
+    });
+    EXPECT_EQ(out.value(QLatin1String("specialConditionsOrder")).toArray(), (QJsonArray{ condition(0, 3), condition(1, 1) }));
+    EXPECT_EQ(out.value(QLatin1String("visibleInHUD")).toArray(), (QJsonArray{ condition(0, 3), condition(0, 30) }));
+    EXPECT_EQ(out.value(QLatin1String("visibleInBar")).toArray(), (QJsonArray{ condition(1, 1), condition(0, 30) }));
+}
+
+TEST(ClientOptionsMigration, RenumberedHungryStaysAtVersionNine)
+{
+    const QJsonObject out = migrateConditions({
+        { QStringLiteral("visibleInHUD"), QJsonArray{ condition(1, 1) } },
+        { QStringLiteral("visibleInBar"), QJsonArray() },
+    });
+    EXPECT_FALSE(out.contains(QLatin1String("specialConditionsOrder")));
+    EXPECT_EQ(out.value(QLatin1String("visibleInHUD")).toArray(), (QJsonArray{ condition(1, 1), condition(0, 30) }));
+    EXPECT_EQ(out.value(QLatin1String("visibleInBar")).toArray(), (QJsonArray{ condition(0, 30) }));
 }

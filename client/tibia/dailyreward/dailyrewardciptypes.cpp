@@ -1,7 +1,7 @@
 #include "dailyreward/dailyrewardciptypes.h"
 #include "appearances/appearanceinstance.h"
 #include "container/objectappearanceinstanceinfostorage.h"
-#include "input/gameactionhandlers.h"
+#include "input/gameaction.h"
 #include "protocol/protocolciptypes.h"
 #include <client/staticdata.h>
 #include <tibia/appearances/appearancetype.h>

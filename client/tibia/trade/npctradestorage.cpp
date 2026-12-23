@@ -210,10 +210,6 @@ uint32_t TNPCTradeStorage::ownedCount(const TNPCTradeGood& good, const bool incl
 
 uint64_t TNPCTradeStorage::money() const
 {
-    if (currencyIsItem()) {
-        const auto it = m_playerGoods.find(currencyTypeId());
-        return it == m_playerGoods.end() ? 0 : it->second;
-    }
     if (currencyIsName())
         return static_cast<uint64_t>(std::max(m_questFlagCurrencyBalance, 0));
     return m_playerData ? m_playerData->totalMoney() : 0;

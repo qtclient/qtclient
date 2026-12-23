@@ -10,7 +10,6 @@
 #include "game/playerskillstats.h"
 #include "gamewindow/contextmenucontroller.h"
 #include "input/gameaction.h"
-#include "input/gameactionhandlers.h"
 
 #include <QQuickItem>
 

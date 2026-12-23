@@ -2,17 +2,17 @@
 // names (the QMetaEnum --smoke-action reads, app/smokeactions.cpp) published through the
 // game client's router and seen first through the router's pre-dispatch hook; context menu
 // extensions and custom menus on CipSoft's TContextMenuController; CipSoft's crosshair
-// target selection (input::startTargetSelection) and target cursor.
+// target selection (START_TARGET_SELECTION .. TARGET_SELECTION_FINISHED).
 #include "mods/abi_internal.h"
 
+#include "client/gameclient.h"
 #include "game/currentgamesession.h"
 #include "game/gameactionrouter.h"
 #include "game/playerdata.h"
 #include "gamewindow/contextmenucontroller.h"
-#include "gamewindow/mousecursorcontroller.h"
+#include "gamewindow/targetselectioncontroller.h"
 #include "input/gameaction.h"
 #include "input/gameactioncontext.h"
-#include "input/gameactionhandlers.h"
 
 #include <QJsonObject>
 #include <QMetaEnum>
@@ -24,6 +24,7 @@
 #include <map>
 #include <optional>
 #include <memory>
+#include <utility>
 #include <vector>
 
 /// A context menu being built (abi/action_api.h).
@@ -396,39 +397,75 @@ void actMenuAddSeparator(QtClientContextMenu* menu)
 
 // --- target selection ---
 
-void setTargetCursor(const bool on)
+/// The selection a pack waits for: its target, told once the selection finished.
+struct TPendingSelection
 {
-    if (gamewindow::TMouseCursorController* cursor = gamewindow::TMouseCursorController::instance())
-        cursor->setTargetSelection(on);
+    QtClientTargetSelectedFn fn = nullptr;
+    void* user = nullptr;
+    input::TTargetSelectedPtr target;
+};
+
+TPendingSelection& pendingSelection()
+{
+    static TPendingSelection pending;
+    return pending;
 }
 
-void actStartTargetSelection(QtClientTargetSelectedFn fn, void* user, int set_cursor)
+void finishPendingSelection()
 {
-    const bool cursor = set_cursor != 0;
-    if (cursor)
-        setTargetCursor(true);
-    input::startTargetSelection([fn, user, cursor](const input::TTargetSelectedPtr& target) {
-        if (cursor)
-            setTargetCursor(false);
-        if (!fn)
-            return;
-        if (!target) {
+    const TPendingSelection pending = std::exchange(pendingSelection(), {});
+    if (!pending.fn)
+        return;
+    if (!pending.target) {
+        pending.fn(pending.user, nullptr);
+        return;
+    }
+    const QtClientObjectContext context = contextOf(pending.target->context());
+    pending.fn(pending.user, &context);
+}
+
+void onSelectionAction(const IGameActionPtr& action)
+{
+    if (!action || !pendingSelection().fn)
+        return;
+    if (auto target = std::dynamic_pointer_cast<const input::TGameActionTargetSelected>(action))
+        pendingSelection().target = std::move(target);
+    else if (action->gameActionType() == EGameAction::TARGET_SELECTION_FINISHED)
+        finishPendingSelection();
+}
+
+gamewindow::TTargetSelectionController* targetSelectionController()
+{
+    const HostObjects* host = hostObjects();
+    return host && host->gameClient ? host->gameClient->targetSelectionController() : nullptr;
+}
+
+void actStartTargetSelection(QtClientTargetSelectedFn fn, void* user, int /*set_cursor*/)
+{
+    finishPendingSelection();
+    const HostObjects* host = hostObjects();
+    if (!host || !host->router) {
+        if (fn)
             fn(user, nullptr);
-            return;
-        }
-        const QtClientObjectContext context = contextOf(target->context());
-        fn(user, &context);
-    });
+        return;
+    }
+    static QMetaObject::Connection connection;
+    QObject::disconnect(connection);
+    connection = QObject::connect(host->router, &game::TInternalGameActionRouter::publishGameActionInternal, host->router, &onSelectionAction);
+    pendingSelection() = { fn, user, nullptr };
+    host->router->handleGameActionInternal(std::make_shared<input::TGameActionStartTargetSelection>());
 }
 
 void actCancelTargetSelection()
 {
-    input::finishTargetSelection(nullptr);
+    if (gamewindow::TTargetSelectionController* controller = targetSelectionController(); controller && controller->isSelecting())
+        controller->onTargetSelectionFinished();
 }
 
 int actIsSelectingTarget()
 {
-    return input::isSelectingTarget() ? 1 : 0;
+    const gamewindow::TTargetSelectionController* controller = targetSelectionController();
+    return controller && controller->isSelecting() ? 1 : 0;
 }
 
 const QtClientActionApiV1 g_actionApi = {

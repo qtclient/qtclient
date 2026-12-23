@@ -1,7 +1,7 @@
 #include "calendardialogcontroller.h"
 
 #include "gamewindow/markerevents.h"
-#include "input/gameactionhandlers.h"
+#include "input/gameaction.h"
 #include "news/eventqmlentry.h"
 #include "news/eventsuploader.h"
 #include "iclockservice.h"

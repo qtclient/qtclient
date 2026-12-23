@@ -7,9 +7,9 @@ namespace tibia {
   namespace qmlcomponents {
     class TLightmapPaintedItem {
     public:
-      // b1/5a4538a05002e50a @ 0x1010a8bf0
+      // b1/f2b2092c5f8f1b6f @ 0x1010ab080
       void v0_10();
-      // b1/9131049626b8b90a @ 0x1010a8c90
+      // b1/b1bb3b20f09c7c09 @ 0x1010ab120
       void v1_10();
     };
   } // namespace qmlcomponents

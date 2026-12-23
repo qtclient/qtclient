@@ -1,6 +1,8 @@
 #include "analysers/analyserstorages.h"
 #include "analysers/itempricestorage.h"
 #include "appearances/appearanceinstance.h"
+#include "appearances/objectappearanceinstancetypeid.h"
+#include "container/objectappearanceinstanceinfostorage.h"
 #include "qmlcomponents/appearanceinstancerenderer.h"
 
 #include <tibia/appearances/appearancetype.h>
@@ -34,28 +36,33 @@ double readTarget(const QJsonObject& json, const char* key)
     return std::clamp(json.value(QLatin1String(key)).toDouble(0), 0.0, MaxGaugeTarget);
 }
 
-QString itemName(const uint16_t itemId)
+/// The object with the liquid or the tier its instance carries.
+appearances::TObjectAppearanceInstanceTypeID instanceTypeOf(const TGainWasteStorage::Entry& entry)
 {
-    const TAppearanceTypePtr& type = tibia::appearances::TAppearanceInstanceFactory::installed()->appearanceType(ThingCategoryItem, itemId);
-    if (!type)
-        return {};
-    if (!type->getName().empty())
-        return QString::fromStdString(type->getName());
-    const auto* market = type->marketProperties();
-    return market ? market->name : QString();
+    using appearances::TObjectAppearanceInstanceTypeID;
+    if (const auto* liquid = dynamic_cast<const appearances::TLiquidObjectAppearanceInstance*>(entry.instance.get()))
+        return TObjectAppearanceInstanceTypeID::withLiquid(entry.itemId, liquid->fluid());
+    if (const auto* upgradeable = dynamic_cast<const appearances::TUpgradeableObjectAppearanceInstance*>(entry.instance.get()))
+        return TObjectAppearanceInstanceTypeID::withTier(entry.itemId, upgradeable->tier());
+    return TObjectAppearanceInstanceTypeID::plain(entry.itemId);
 }
 
 }
 
-TGainWasteStorage::TGainWasteStorage(TItemPriceStorage* prices, QObject* parent)
+TGainWasteStorage::TGainWasteStorage(TItemPriceStorage* prices, std::shared_ptr<container::TObjectAppearanceInstanceInfoStorage> objectInfos,
+                                     QObject* parent)
     : cip::tibia::cyclopedia::TGainWasteStorage(parent)
     , m_prices(prices)
+    , m_objectInfos(std::move(objectInfos))
     , m_weights(linearWeights(PerHourBins))
 {
     if (prices) {
         connect(prices, &TItemPriceStorage::configurationChangedFromUserInput, this, &TGainWasteStorage::onItemPriceConfigurationChanged);
         connect(prices, &TItemPriceStorage::marketPricesAvailable, this, &TGainWasteStorage::onItemPriceConfigurationChanged);
     }
+    if (m_objectInfos)
+        connect(m_objectInfos.get(), &container::TObjectAppearanceInstanceInfoStorage::objectInfosChanged, this,
+                &TGainWasteStorage::onObjectInfosChanged);
 }
 
 void TGainWasteStorage::Entry::addCount(const quint32 count)
@@ -105,6 +112,8 @@ void TGainWasteStorage::onItemPriceConfigurationChanged()
 void TGainWasteStorage::onObjectInfosChanged()
 {
     // Items that came without a name take it once the object's info is known.
+    if (!m_objectInfos)
+        return;
     for (const Side side : { Waste, Loot }) {
         SideData& data = m_sides[side];
         if (data.entries.empty())
@@ -113,7 +122,7 @@ void TGainWasteStorage::onObjectInfosChanged()
         for (auto& [itemId, entry] : data.entries) {
             if (!entry.name.isEmpty())
                 continue;
-            const QString name = itemName(itemId);
+            const QString name = m_objectInfos->name(instanceTypeOf(entry));
             if (!name.isEmpty()) {
                 named = true;
                 entry.name = name;
@@ -169,9 +178,7 @@ void TGainWasteStorage::addLoot(const uint16_t itemId, const quint32 count, cons
         entry.totalCount = count;
         entry.lastHourCount = count;
         entry.price = m_prices ? m_prices->lootPrice(itemId) : 0;
-        // The message's name is used as it is; an empty one is looked up later.
-        if (entry.name.isEmpty())
-            entry.name = itemName(itemId);
+        // The message's name is used as it is; an empty one comes with the object's info.
         side.entries.emplace(itemId, std::move(entry));
     }
     side.records.push_front({ nowMs, count, itemId, false });
@@ -189,7 +196,10 @@ void TGainWasteStorage::addWaste(const uint16_t itemId, const quint32 count, con
         entry.instance = instance;
         entry.totalCount = count;
         entry.lastHourCount = count;
-        entry.name = itemName(itemId);
+        const appearances::TObjectAppearanceInstanceTypeID instanceType = instanceTypeOf(entry);
+        entry.name = m_objectInfos ? m_objectInfos->name(instanceType) : QString();
+        if (entry.name.isEmpty())
+            Q_EMIT requestGetObjectInfo(instanceType);
         entry.price = m_prices ? m_prices->wastePrice(itemId) : 0;
         side.entries.emplace(itemId, std::move(entry));
     }

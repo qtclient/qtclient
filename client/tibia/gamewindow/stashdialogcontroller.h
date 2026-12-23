@@ -13,11 +13,13 @@
 #include <cip_gen.h>
 
 #include <QCollator>
+#include <QPointF>
 #include <QSortFilterProxyModel>
 
 #include <cstdint>
 #include <map>
 #include <memory>
+#include <optional>
 #include <set>
 #include <variant>
 #include <vector>
@@ -157,6 +159,11 @@ public Q_SLOTS:
     void connectToGameSession(const std::shared_ptr<game::IGameSession>& GameSession);
     void onMarketDialogClosed() override;
     void onManageLootContainerDialogClosed() override;
+    /// CIP: after the market the dialog comes back where it was.
+    void onDialogsBecomesVisible() override { beforeShow(); }
+
+protected:
+    void beforeShow() override;
 
 private:
     /// An entry of the category list: a market category or a flag.
@@ -210,7 +217,8 @@ private:
     TAppearanceTypeListModel m_model;
     TStashProxyModel m_proxy;
     TMessageDialogController* m_info;
-    bool m_reopenAfterMarket = false;
+    /// Where the dialog was when it made way for the market.
+    std::optional<QPointF> m_positionBeforeMarket;
     bool m_reopenAfterManageLoot = false;
 
 public Q_SLOTS:

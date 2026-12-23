@@ -197,10 +197,10 @@ bool TMarketStorage::offerLess(const TMarketOffer& a, const TMarketOffer& b)
     return a.counter < b.counter;
 }
 
-void TMarketStorage::mergeOffers(const TMarketOfferList& received, TMarketOfferList& stored, const bool sameBrowse, const bool sort)
+void TMarketStorage::mergeOffers(const TMarketOfferList& received, TMarketOfferList& stored, const bool merge, const bool sort)
 {
     TMarketOfferList merged;
-    if (!sameBrowse) {
+    if (!merge) {
         merged.buyOffers = withAmount(received.buyOffers);
         merged.sellOffers = withAmount(received.sellOffers);
     } else {
@@ -219,38 +219,51 @@ void TMarketStorage::mergeOffers(const TMarketOfferList& received, TMarketOfferL
 
 void TMarketStorage::setOffers(const uint16_t typeId, const std::optional<uint8_t> tier, const TMarketOfferList& offers)
 {
-    const bool sameBrowse = m_lastBrowse == typeId && m_lastBrowseTier == tier;
-    mergeOffers(offers, m_offers, sameBrowse, true);
-    m_lastBrowse = typeId;
-    m_lastBrowseTier = tier;
+    const TBrowsedItem item{ typeId, tier };
+    const bool requested = m_requestedItem == item;
+    if (!requested && m_shownItem != item)
+        return;
+    mergeOffers(offers, m_offers, !requested, true);
+    if (requested)
+        m_requestedItem.reset();
+    m_shownItem = item;
     Q_EMIT marketOffersChanged(m_offers);
 }
 
 void TMarketStorage::setHistory(const TMarketOfferList& offers)
 {
-    mergeOffers(offers, m_history, m_lastBrowse == HistoryBrowse, false);
-    m_lastBrowse = HistoryBrowse;
-    m_lastBrowseTier.reset();
+    mergeOffers(offers, m_history, !m_historyRequested, false);
+    m_historyRequested = false;
     Q_EMIT marketHistoryChanged(m_history);
 }
 
 void TMarketStorage::setOwnOffers(const TMarketOfferList& offers)
 {
-    mergeOffers(offers, m_ownOffers, m_lastBrowse == OwnOffersBrowse, false);
-    m_lastBrowse = OwnOffersBrowse;
-    m_lastBrowseTier.reset();
+    mergeOffers(offers, m_ownOffers, !m_ownOffersRequested, false);
+    m_ownOffersRequested = false;
     Q_EMIT marketOwnOffersChanged(m_ownOffers);
 }
+
+void TMarketStorage::setItemRequested(const uint16_t typeId, const std::optional<uint8_t> tier)
+{
+    m_requestedItem = TBrowsedItem{ typeId, tier };
+}
+
+void TMarketStorage::setOwnOffersRequested() { m_ownOffersRequested = true; }
+
+void TMarketStorage::setHistoryRequested() { m_historyRequested = true; }
 
 void TMarketStorage::reset()
 {
     m_activeOfferCount = 0;
-    m_lastBrowse = 0;
-    m_lastBrowseTier.reset();
+    m_shownItem = {};
     m_itemDetails = {};
     m_offers.clear();
     m_ownOffers.clear();
     m_history.clear();
+    m_requestedItem.reset();
+    m_ownOffersRequested = false;
+    m_historyRequested = false;
 }
 
 }

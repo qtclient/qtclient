@@ -6,7 +6,7 @@
 #include "config/characterconfigurationmanager.h"
 #include "game/gameciptypes.h"
 #include "game/gamesessionbase.h"
-#include "input/gameactionhandlers.h"
+#include "input/gameaction.h"
 #include "platform/platform.h"
 #include "spells/spellinfostorage.h"
 
@@ -404,8 +404,14 @@ void TSkillWheelPageController::validatePresets()
         for (int vessel = 0; vessel < VesselCount; ++vessel) {
             if (!resolved.vessels[vessel])
                 continue;
-            if (const std::optional<TGem> found = m_storage->findGem(*resolved.vessels[vessel])) {
-                socketGem(resolved, *found, vessel);
+            const TGem& gem = *resolved.vessels[vessel];
+            const std::vector<TGem> found = m_storage->findGems(gem);
+            if (std::ranges::any_of(found, [&gem](const TGem& g) { return sameGemAndMods(g, gem); }))
+                continue;
+            // The gem is gone: the first one with its mods that no vessel holds yet takes its place.
+            const auto unused = std::ranges::find_if(found, [&resolved](const TGem& g) { return !vesselOfGem(resolved, g.id); });
+            if (unused != found.end()) {
+                socketGem(resolved, *unused, vessel);
             } else {
                 unsocketGem(resolved, vessel);
                 changed = true;
@@ -473,7 +479,7 @@ void TSkillWheelPageController::selectMatchingPreset()
             int vessels = 0;
             for (int vessel = 0; vessel < VesselCount; ++vessel)
                 vessels += current.vessels[vessel].has_value() != preset.vessels[vessel].has_value()
-                        || (current.vessels[vessel] && !sameGem(*current.vessels[vessel], *preset.vessels[vessel]))
+                        || (current.vessels[vessel] && !sameGemAndMods(*current.vessels[vessel], *preset.vessels[vessel]))
                     ? 1
                     : 0;
             if (points < bestPoints || (points == bestPoints && vessels < bestVessels)) {
@@ -1286,6 +1292,7 @@ void TSkillWheelPageController::apply()
     Q_EMIT prepareToSkipNextOpenForOwnPlayer();
     m_storage->addOrReplacePreset(m_currentPresetName, *current);
     Q_EMIT publishGameAction(std::make_shared<input::gameactions::TGameActionSaveSkillWheel>(*current));
+    m_presetWheel = m_storage->currentSkillWheel();
 }
 
 // ---------------------------------------------------------------------------

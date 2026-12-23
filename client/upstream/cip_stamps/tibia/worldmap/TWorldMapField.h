@@ -7,67 +7,67 @@ namespace tibia {
   namespace worldmap {
     class TWorldMapField {
     public:
-      // b1/30c23a796ed3c85a @ 0x10107c6d0
+      // b1/9ae2063ea59c22b6 @ 0x10107eb60
       void v16();
-      // b1/17c6744ee60c84b1 @ 0x10107aac0
+      // b1/2c24eec2a53f66f6 @ 0x10107cf50
       void v17();
-      // b1/31cf0236750675e3 @ 0x10107b520
+      // b1/7c9f1e0cdd454581 @ 0x10107d9b0
       void v18();
-      // b1/7f0ce7aa653ce194 @ 0x10107bae0
+      // b1/097e51785699e3ec @ 0x10107df70
       void v19();
-      // b1/964fcbd157469da3 @ 0x10107be80
+      // b1/50b9ca16c578166c @ 0x10107e310
       void v20();
-      // b1/78f45b6b568fb76f @ 0x10107c990
+      // b1/78f45b6b568fb76f @ 0x10107ee20
       void v21();
-      // b1/148a7d84ef6f43b4 @ 0x10107cd50
+      // b1/ac566cdc400c3bc5 @ 0x10107f1e0
       void v22();
-      // b1/b517a1a70898eb18 @ 0x10107d040
+      // b1/98ec28894072df6a @ 0x10107f4d0
       void v23();
-      // b1/cd72dd81144f0a82 @ 0x10107d1f0
+      // b1/53d64d8a26a30d89 @ 0x10107f680
       void v24();
-      // b1/b08a0fc51f0d6043 @ 0x10107d320
+      // b1/0bed2f559505f557 @ 0x10107f7b0
       void v25();
-      // b1/4a0a7bf74f70c1f8 @ 0x10107d4c0
+      // b1/4b18b351fb70f57a @ 0x10107f950
       void v26();
-      // b1/8cd87d72d8835b0b @ 0x10107d670
+      // b1/6653c9d461cbc04a @ 0x10107fb00
       void v27();
-      // b1/5580f6f7556dac46 @ 0x10107d780
+      // b1/5580f6f7556dac46 @ 0x10107fc10
       void v28();
-      // b1/296dfec4bc7bed22 @ 0x10107c5c0
+      // b1/32265b723d539373 @ 0x10107ea50
       void v29();
-      // b1/2426230072468aae @ 0x10107c010
+      // b1/411d85b652c9e163 @ 0x10107e4a0
       void v30();
-      // b1/d810189652324b9a @ 0x10107aca0
+      // b1/010c0ff1688bb406 @ 0x10107d130
       void v31();
-      // b1/423d8ba010b1d88c @ 0x10107ad80
+      // b1/346a16bcbcc3ff61 @ 0x10107d210
       void v32();
-      // b1/0dba987c1efda77a @ 0x10107ae30
+      // b1/6c4ba1b1499e22e7 @ 0x10107d2c0
       void v33();
-      // b1/b570505a350508a7 @ 0x10107aee0
+      // b1/42ed2fff5338705e @ 0x10107d370
       void v34();
-      // b1/575cd1ddb7b7fbc7 @ 0x10107af90
+      // b1/4fce7fc4e9282c76 @ 0x10107d420
       void v35();
-      // b1/475cc50bf2df6506 @ 0x10107b040
+      // b1/46a77e56d2e0563b @ 0x10107d4d0
       void v36();
-      // b1/8d3056033ef9fc10 @ 0x10107b0f0
+      // b1/d3f02044ac709ee9 @ 0x10107d580
       void v37();
-      // b1/0c574900236dd2fa @ 0x10107b230
+      // b1/02d0a6010505748a @ 0x10107d6c0
       void v38();
-      // b1/25ec925f8620d825 @ 0x10107b420
+      // b1/e516234597ebef01 @ 0x10107d8b0
       void v39();
-      // b1/b2b649d20f4596a3 @ 0x10107c9d0
+      // b1/00f5cacce26fde41 @ 0x10107ee60
       void v43();
-      // b1/3b86bc91d6a95faa @ 0x10107ca30
+      // b1/39ab8bd5b3499891 @ 0x10107eec0
       void v44();
-      // b1/a2047301c3ffa34b @ 0x10107c8d0
+      // b1/a2047301c3ffa34b @ 0x10107ed60
       void v45();
-      // b1/dc56f730aeafdb92 @ 0x10107c910
+      // b1/3c0e1d76a68c6442 @ 0x10107eda0
       void v46();
-      // b1/e58f9b419dadcc91 @ 0x10107c100
+      // b1/c1c281241d52791c @ 0x10107e590
       void v47();
-      // b1/953f5cf0b1993d9a @ 0x10107c280
+      // b1/178da965d47368ca @ 0x10107e710
       void v48();
-      // b1/ffdc8aadd4c222d1 @ 0x10107c340
+      // b1/c135c4e3eb18087a @ 0x10107e7d0
       void v49();
     };
   } // namespace worldmap

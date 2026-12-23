@@ -133,7 +133,6 @@ void TPartyHuntStorage::setMembers(const std::vector<Member>& members, const std
         return;
     m_members = members;
     recompute();
-    Q_EMIT changed();
     Q_EMIT partyHuntDataChanged();
 }
 
@@ -157,11 +156,6 @@ void TPartyHuntStorage::recompute()
         m_totalSupplies += member.supplies;
         m_totalBalance += member.balance;
     }
-}
-
-quint32 TPartyHuntStorage::sessionSeconds() const
-{
-    return m_sessionStart == 0 ? 0 : static_cast<quint32>(QDateTime::currentSecsSinceEpoch() - m_sessionStart);
 }
 
 void TPartyHuntStorage::clear()

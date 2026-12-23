@@ -5,7 +5,6 @@
 #include "gamewindow/battlelistcontroller.h"
 #include "gamewindow/vocationselectiondialogcontroller.h"
 #include "input/gameaction.h"
-#include "input/gameactionhandlers.h"
 #include "qmlcomponents/tutorialhelper.h"
 
 #include <QQuickItem>

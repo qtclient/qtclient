@@ -9,7 +9,6 @@
 #include "gamewindow/dialogmanager.h"
 #include "gamewindow/draganddropcontroller.h"
 #include "input/gameaction.h"
-#include "input/gameactionhandlers.h"
 #include "qmlcomponents/lenshelpmanager.h"
 #include "qmlcomponents/numericaleffectoverlay.h"
 #include "qmlcomponents/speechbubbleoverlay.h"
@@ -476,10 +475,6 @@ void TMapWindowController::onMapWindowClicked(const int mouseX, const int mouseY
 {
     if (!m_provider || !m_actions || !m_mapWindow || !m_worldMap || !sessionIsOnline(m_gameSession))
         return;
-    if (input::isSelectingTarget()) {
-        input::finishTargetSelection(mouseButton == Qt::LeftButton ? targetAt(QPointF(mouseX, mouseY)) : nullptr);
-        return;
-    }
     const input::TGameActionList candidates = m_actions->actionsAt(toMapPixel(QPointF(mouseX, mouseY)));
     const input::IGameActionPtr action =
 m_pGameActionMapper->map(candidates, input::TGameActionMapper::WorldMapContext,
@@ -530,13 +525,11 @@ input::TTargetSelectedPtr TMapWindowController::targetAt(const QPointF& mapWindo
 {
     if (!m_provider || !m_actions || !m_mapWindow || !m_worldMap)
         return nullptr;
-    input::TTargetSelectedPtr target;
     for (const input::IGameActionPtr& candidate : m_actions->actionsAt(toMapPixel(mapWindowPoint))) {
-        auto selected = std::dynamic_pointer_cast<const input::TGameActionTargetSelected>(candidate);
-        if (selected && (!target || selected->creatureId()))
-            target = std::move(selected);
+        if (auto selected = std::dynamic_pointer_cast<const input::TGameActionTargetSelected>(candidate))
+            return selected;
     }
-    return target;
+    return nullptr;
 }
 
 void TMapWindowController::onMapWindowTargetSelected(const int mouseX, const int mouseY)

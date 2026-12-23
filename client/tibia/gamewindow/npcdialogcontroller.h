@@ -15,6 +15,7 @@
 #include <client/outfit.h>
 
 #include <QColor>
+#include <QTimer>
 #include <QVariantMap>
 
 #include <functional>
@@ -203,6 +204,8 @@ private:
 
     QPointer<trade::TNPCTradeStorage> m_storage;
     std::vector<uint32_t> m_talkPartners;
+    /// Changes of the talk partners show once, on its timeout.
+    QTimer m_talkPartnersTimer;
     TNPCTradeController m_trade;
     /// CIP +0x210: the current session.
     std::shared_ptr<game::IGameSession> m_gameSession;

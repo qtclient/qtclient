@@ -333,7 +333,9 @@ public:
 
     void setSidebarOptions(config::TSidebarOptions* options);
     /// The gauge and graph need premium time.
-    void setPremiumTimeStorage(game::TPremiumTimeStorage* premiumTimeStorage) { m_premiumTimeStorage = premiumTimeStorage; }
+    /// Keeps the premium time storage; its premiumTimeChanged becomes
+    /// characterBasedWidgetOptionsChanged (the gauge and graph are premium features).
+    void setPremiumTimeStorage(game::TPremiumTimeStorage* premiumTimeStorage);
 
     QString gainWasteValueString() const override;
     QString gainWastePerHourString() const override;

@@ -1,6 +1,6 @@
 #include "prey/preygameactionhandler.h"
 
-#include "input/gameactionhandlers.h"
+#include "input/gameaction.h"
 #include "prey/preyprotocolmessagehandler.h"
 
 #include <utility>

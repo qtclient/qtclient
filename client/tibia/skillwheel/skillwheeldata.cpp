@@ -1445,6 +1445,11 @@ bool sameGem(const TGem& a, const TGem& b)
     return static_cast<uint16_t>(a.id) == static_cast<uint16_t>(b.id) && static_cast<uint8_t>(a.domain) == static_cast<uint8_t>(b.domain);
 }
 
+bool sameGemAndMods(const TGem& a, const TGem& b)
+{
+    return static_cast<uint16_t>(a.id) == static_cast<uint16_t>(b.id) && sameMods(a, b);
+}
+
 bool TWheel::operator==(const TWheel& other) const
 {
     if (vocation != other.vocation || points != other.points)
@@ -1462,8 +1467,10 @@ bool socketGem(TWheel& wheel, const TGem& gem, const int vessel)
 {
     if (gem.quality != vesselQualityAt(vessel))
         return false;
-    if (const std::optional<int> previous = vesselOfGem(wheel, gem.id))
-        wheel.vessels[*previous].reset();
+    if (static_cast<uint16_t>(gem.id) != NoGemId) {
+        if (const std::optional<int> previous = vesselOfGem(wheel, gem.id))
+            wheel.vessels[*previous].reset();
+    }
     wheel.vessels[vessel] = gem;
     return true;
 }
@@ -1575,7 +1582,7 @@ std::optional<TWheel> decodeWheelCode(const QString& code)
             || (bytes[2] != CodeNone && (bytes[2] >= CodeSupremeLimit || bytes[1] == CodeNone)))
             continue;
         TGem gem;
-        gem.id = v;
+        gem.id = NoGemId;
         gem.basic1 = bytes[0];
         gem.basic2 = bytes[1] == CodeNone ? 0 : bytes[1];
         gem.supreme = bytes[2] == CodeNone ? 0 : bytes[2];

@@ -94,6 +94,10 @@ target_compile_definitions(launcher PRIVATE
   "TIBIA_DEFAULT_CDN=\"${TIBIA_DEFAULT_CDN}\""
   "TIBIA_LAUNCHER_VERSION=\"${_launcher_version}\"")
 
+if(WIN32)
+  # GUI subsystem: no console window behind the launcher.
+  set_target_properties(launcher PROPERTIES WIN32_EXECUTABLE ON)
+endif()
 if(APPLE)
   set_target_properties(launcher PROPERTIES
     MACOSX_BUNDLE ON

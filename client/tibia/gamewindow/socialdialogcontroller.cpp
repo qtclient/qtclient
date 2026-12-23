@@ -6,7 +6,6 @@
 #include "teamfinder/teamfinderciptypes.h"
 #include "gamewindow/messagedialogcontroller.h"
 #include "input/gameaction.h"
-#include "input/gameactionhandlers.h"
 
 
 namespace tibia::gamewindow {

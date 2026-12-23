@@ -7,7 +7,7 @@ namespace tibia {
   namespace input {
     class TKeyEventHandler {
     public:
-      // b1/77315c6019bab349 @ 0x100e85330
+      // b1/73214efc967be058 @ 0x100e87660
       void eventFilter();
     };
   } // namespace input

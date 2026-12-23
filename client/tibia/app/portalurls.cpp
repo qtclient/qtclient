@@ -5,7 +5,10 @@
 #include <QCoreApplication>
 #include <QDesktopServices>
 #include <QObject>
+#include <QRegularExpression>
 #include <QUrlQuery>
+
+#include <utility>
 
 namespace tibia::app {
 
@@ -247,6 +250,24 @@ QUrl PortalUrls::mapCipUrl(const LauncherEnv& env, const QUrl& url)
 QUrl PortalUrls::mapCipUrl(const QUrl& url)
 {
     return mapCipUrl(activeEnv(), url);
+}
+
+QString PortalUrls::hostText(const QUrl& base)
+{
+    return base.host() + (base.port() > 0 ? QStringLiteral(":%1").arg(base.port()) : QString());
+}
+
+QString PortalUrls::withWebsite(const LauncherEnv& env, QString text)
+{
+    if (env.loginBase.host().isEmpty() || !text.contains(QLatin1String("www.tibia.com")))
+        return text;
+    static const QRegularExpression website(QStringLiteral("(?<!/)\\bwww\\.tibia\\.com\\b"));
+    return text.replace(website, hostText(env.loginBase));
+}
+
+QString PortalUrls::withWebsite(QString text)
+{
+    return withWebsite(activeEnv(), std::move(text));
 }
 
 void PortalUrls::installCipUrlHandler(const LauncherEnv& env)

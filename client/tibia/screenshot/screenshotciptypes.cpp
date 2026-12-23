@@ -4,7 +4,7 @@
 #include "chat/chatchannel.h"
 #include "game/gamesessionbase.h"
 #include "game/playerdata.h"
-#include "input/gameactionhandlers.h"
+#include "input/gameaction.h"
 #include "shared/tibiafilesystemhelper.h"
 #include "clockservice.h"
 

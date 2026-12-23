@@ -8,7 +8,6 @@
 #include "gamewindow/sidebarmanager.h"
 #include "gamewindow/skillswidgetcontroller.h"
 #include "input/gameaction.h"
-#include "input/gameactionhandlers.h"
 #include "protocol/clientmessages.h"
 
 #include "gamewindow/sidebarwidgetcontrollerbase.h"

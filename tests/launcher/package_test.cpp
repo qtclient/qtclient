@@ -70,6 +70,20 @@ TEST(LauncherPackage, LoadsFilesSortedAndGeneration)
     EXPECT_FALSE(configuration.load("not json", QByteArray()));
 }
 
+TEST(LauncherPackage, PathListedTwiceKeepsTheAssetsRecord)
+{
+    TPackageConfiguration configuration("1", "2", QUrl(QStringLiteral("https://c/p/package.json")),
+                                        QUrl(QStringLiteral("https://c/a/assets.json")));
+    const QByteArray package = R"({"files":[{"url":"m.lzma","localfile":"m"},{"url":"x.lzma","localfile":"x"}]})";
+    const QByteArray assets = R"({"files":[{"url":"m.lzma","localfile":"m"}]})";
+    // Loading again replaces the files.
+    ASSERT_TRUE(configuration.load(package, assets));
+    ASSERT_TRUE(configuration.load(package, assets));
+    ASSERT_EQ(configuration.files().size(), 2u);
+    EXPECT_EQ(configuration.files()[0].url.toString(), QStringLiteral("https://c/a/m.lzma"));
+    EXPECT_EQ(configuration.files()[1].localFile, QStringLiteral("x"));
+}
+
 TEST(LauncherPackage, FilesUnpackUnlessMarkedAndExecutableIsFlagged)
 {
     TPackageConfiguration configuration("1", "2", QUrl(QStringLiteral("https://c/p/package.json")),

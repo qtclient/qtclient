@@ -110,14 +110,7 @@ void TLauncherSelfUpdater::onInstallationOrUpdateFinished(TPackageInstallation* 
 
 void TLauncherSelfUpdater::restoreBackup(const QString& path)
 {
-    const QString backup = path + TLauncherFilesystemHelper::backupFileSuffix();
-    const QFileInfo info(backup);
-    if (!info.exists() || !info.isFile())
-        return;
-    if (TLauncherFilesystemHelper::fileExists(path))
-        TLauncherFilesystemHelper::removeFile(path);
-    if (!QFile::rename(backup, path))
-        qCritical() << "Failed to rename file" << backup << "to" << path;
+    TLauncherFilesystemHelper::renameFile(path + TLauncherFilesystemHelper::backupFileSuffix(), path);
 }
 
 void TLauncherSelfUpdater::removeBackupFiles() const

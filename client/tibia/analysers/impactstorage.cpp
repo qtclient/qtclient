@@ -1,5 +1,5 @@
 #include "analysers/analyserstorages.h"
-#include "input/gameactionhandlers.h"
+#include "input/gameaction.h"
 
 #include <algorithm>
 #include <climits>

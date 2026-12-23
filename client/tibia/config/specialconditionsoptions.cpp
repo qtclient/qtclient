@@ -13,6 +13,17 @@ namespace {
 
 using C = SpecialCondition;
 
+/// Conditions the HUD leaves out by default; the bar shows every one.
+bool isInHudByDefault(const SpecialCondition& condition)
+{
+    static const QSet<SpecialCondition> hidden = {
+        { C::PlayerStateFlag, 7 },  { C::PlayerStateFlag, 12 }, { C::PlayerStateFlag, 13 },
+        { C::PlayerStateFlag, 14 }, { C::Generic, C::RestingArea }, { C::Generic, C::Goshnar },
+        { C::Generic, C::RottenBlood }, { C::Generic, C::GuildWar }, { C::PlayerStateClient, C::Hungry },
+    };
+    return !hidden.contains(condition);
+}
+
 /// One [variant index, value] entry; nullopt for a non-array entry or an
 /// unknown variant index. EPlayerKillerFlag is a byte enum: only the low byte
 /// of its value is kept.
@@ -96,19 +107,13 @@ SpecialConditionsOptions SpecialConditionsOptions::load()
 
 SpecialConditionsOptions SpecialConditionsOptions::defaults()
 {
-    // Conditions the HUD leaves out by default; the bar shows every one.
-    static const QSet<SpecialCondition> hiddenInHud = {
-        { C::PlayerStateFlag, 7 },  { C::PlayerStateFlag, 12 }, { C::PlayerStateFlag, 13 },
-        { C::PlayerStateFlag, 14 }, { C::Generic, C::RestingArea }, { C::Generic, C::Goshnar },
-        { C::Generic, C::RottenBlood }, { C::Generic, C::GuildWar }, { C::PlayerStateClient, C::Hungry },
-    };
     SpecialConditionsOptions o;
     o.showInHUD = false;
     o.showInBar = true;
     o.specialConditionsOrder = known();
     for (const SpecialCondition& condition : known()) {
         o.visibleInBar.insert(condition);
-        if (!hiddenInHud.contains(condition))
+        if (isInHudByDefault(condition))
             o.visibleInHUD.insert(condition);
     }
     return o;
@@ -134,11 +139,19 @@ void SpecialConditionsOptions::fixSpecialConditionsOrder()
         return;
     }
     // Drop entries this client does not know, then append every known
-    // condition the stored order misses, in the default order.
-    specialConditionsOrder.removeIf([](const SpecialCondition& condition) { return !isKnown(condition); });
+    // condition the stored order misses, in the default order; such a condition
+    // is new to this file and shows where it does by default.
+    const auto isUnknown = [](const SpecialCondition& condition) { return !isKnown(condition); };
+    specialConditionsOrder.removeIf(isUnknown);
+    visibleInHUD.removeIf(isUnknown);
+    visibleInBar.removeIf(isUnknown);
     for (const SpecialCondition& condition : known()) {
-        if (!specialConditionsOrder.contains(condition))
-            specialConditionsOrder.append(condition);
+        if (specialConditionsOrder.contains(condition))
+            continue;
+        specialConditionsOrder.append(condition);
+        if (isInHudByDefault(condition))
+            visibleInHUD.insert(condition);
+        visibleInBar.insert(condition);
     }
 }
 

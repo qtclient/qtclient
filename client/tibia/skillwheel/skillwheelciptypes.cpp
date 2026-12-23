@@ -9,7 +9,6 @@
 #include "protocol/protocolciptypes.h"
 
 #include "input/gameaction.h"
-#include "input/gameactionhandlers.h"
 #include "skillwheel/skillwheeldata.h"
 #include "skillwheel/skillwheelgameactions.h"
 #include "skillwheel/skillwheelstorage.h"

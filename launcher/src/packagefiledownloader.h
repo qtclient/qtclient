@@ -69,7 +69,12 @@ private:
     /// Pending file downloaded from `url` (pending files are sorted by url), or end().
     TFileIterator findPendingFile(const QUrl& url);
     void handleDownloadedFile(const QUrl& url, const QByteArray& data, bool unpacked);
-    void saveFile(const TFileInPackage& file, const QByteArray& data);
+    /// Stores one file; runs off the main thread.
+    static bool saveFile(const QString& path, const QByteArray& data, bool executable, bool keepBackup);
+    void onFileSaved(const QUrl& url, bool succeeded);
+    /// Host: counts the bytes downloaded but not stored yet and pauses new
+    /// downloads while there are too many of them.
+    void addUnsavedBytes(TFileSize bytes);
     TFileSize downloadedBytes() const;
     TFileSize totalBytes() const;
     void checkFinished();
@@ -84,6 +89,8 @@ private:
     std::vector<TFileInPackage> m_pendingFiles;
     std::vector<TFileInPackage> m_completedFiles;
     std::map<QUrl, TFileSize> m_downloadedBytes;
+    TFileSize m_unsavedBytes = 0;
+    int m_parallelDownloads = 0;
     QTimer m_speedTimer;
     TFileSize m_lastDownloadedBytes = 0;
     quint64 m_speedSamples = 0;

@@ -20,7 +20,6 @@
 #include "gamewindow/messagedialogcontroller.h"
 #include "shared/tibiafilesystemhelper.h"
 #include "input/gameaction.h"
-#include "input/gameactionhandlers.h"
 #include "minimap/minimapdiskio.h"
 #include "minimap/minimaptilestorage.h"
 #include "systemsurvey/slidingfpscounter.h"
@@ -207,16 +206,10 @@ TOptionsMenuDialogController::TOptionsMenuDialogController(
     connect(tibia::game::TGameNotify::instance(), &tibia::game::TGameNotify::gameStarted, this, [this] {
         sendTurnTowardsMoveDirection(m_clientOptions->boolOption(O::alwaysTurnTowardsMoveDirection));
     });
-
-
-    m_frameRateTimer.setInterval(1000);
-    connect(&m_frameRateTimer, &QTimer::timeout, this, &TOptionsMenuDialogController::onBeforeRenderFrame);
 }
 
 void TOptionsMenuDialogController::onBeforeRenderFrame()
 {
-    // The client's frame rate over the last second. Host: CipSoft's client calls
-    // this before every frame; qtclient polls it once a second while shown.
     setFrameRate(m_pSlidingFPSCounter ? m_pSlidingFPSCounter->framesPerSecond() : 0.0);
 }
 
@@ -318,16 +311,6 @@ void TOptionsMenuDialogController::setInGame(const bool inGame)
 void TOptionsMenuDialogController::addExtensionPage(const int category, config::TOptionsPage* page)
 {
     m_pages.push_back({ static_cast<EDialogCategories>(category), page });
-}
-
-void TOptionsMenuDialogController::afterShow()
-{
-    m_frameRateTimer.start();
-}
-
-void TOptionsMenuDialogController::afterHide()
-{
-    m_frameRateTimer.stop();
 }
 
 void TOptionsMenuDialogController::setDialogCategory(const EDialogCategories Category)

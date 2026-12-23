@@ -25,7 +25,6 @@
 #include "gamewindow/gamewindowciptypes.h"
 #include "gamewindow/mousecursorcontroller.h"
 #include "input/gameaction.h"
-#include "input/gameactionhandlers.h"
 #include "game/gamesessionbase.h"
 #include "taskboard/taskboardciptypes.h"
 #include "taskboard/taskboardcurrenciesstorage.h"

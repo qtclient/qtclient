@@ -68,6 +68,7 @@ void TMarketProtocolMessageHandler::sendBrowseItem(const uint16_t typeId, const 
     message.set_object_id(typeId);
     if (tier)
         message.set_tier(*tier);
+    m_storage->setItemRequested(typeId, tier);
     Q_EMIT sendMarketBrowse(message);
 }
 
@@ -75,6 +76,7 @@ void TMarketProtocolMessageHandler::sendBrowseOwnOffers()
 {
     GameclientMessageMarketBrowse message;
     message.set_browse_type(tibia::client::MARKETREQUEST_OWN_OFFERS);
+    m_storage->setOwnOffersRequested();
     Q_EMIT sendMarketBrowse(message);
 }
 
@@ -82,6 +84,7 @@ void TMarketProtocolMessageHandler::sendBrowseHistory()
 {
     GameclientMessageMarketBrowse message;
     message.set_browse_type(tibia::client::MARKETREQUEST_OWN_HISTORY);
+    m_storage->setHistoryRequested();
     Q_EMIT sendMarketBrowse(message);
 }
 

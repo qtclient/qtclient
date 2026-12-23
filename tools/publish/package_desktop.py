@@ -42,6 +42,7 @@ import hashlib
 import json
 import os
 import plistlib
+import re
 import shutil
 import subprocess
 import sys
@@ -177,16 +178,20 @@ def release_env_entry(
     return path, "release_env.lua"
 
 
-def brand_icns() -> Path | None:
-    """Product pack ships resources/<App>.icns under client/mods/<pack>/."""
+def brand_resource(suffix: str) -> Path | None:
+    """Product pack ships resources/<App>.{icns,ico} under client/mods/<pack>/."""
     names = (APP_NAME, APP_NAME.lower(), "qtclient")
     packs = (APP_NAME.lower(), "qtclient")
     for pack in packs:
         for name in names:
-            path = OTC / "client" / "mods" / pack / "resources" / f"{name}.icns"
+            path = OTC / "client" / "mods" / pack / "resources" / f"{name}.{suffix}"
             if path.is_file():
                 return path
     return None
+
+
+def brand_icns() -> Path | None:
+    return brand_resource("icns")
 
 
 def brand_bundle(bin_dir: Path) -> Path:
@@ -353,11 +358,22 @@ def macos_fix_module_rpaths(module: Path) -> None:
                        check=True)
 
 
+# Player data a dev client keeps in its Resources (link-cip-resources.sh RUNTIME_ENTRIES).
+RUNTIME_ENTRIES = ("conf", "characterdata", "cache", "minimap", "log", "crashdump", "screenshots")
+
+
+def drop_runtime_entries(app: Path) -> None:
+    """A local build that was played holds options and character data: never publish them."""
+    for name in RUNTIME_ENTRIES:
+        shutil.rmtree(app / "Contents" / "Resources" / name, ignore_errors=True)
+
+
 def tibia_macos_bundle(build: Path, dest: Path, qt: Path) -> Path:
     shutil.rmtree(dest / f"{APP_NAME}.app", ignore_errors=True)
     shutil.rmtree(dest / build.name, ignore_errors=True)
     dest.mkdir(parents=True, exist_ok=True)
     subprocess.run(["ditto", str(build), str(dest / build.name)], check=True)
+    drop_runtime_entries(dest / build.name)
     # Pack MODULEs (Contents/MacOS/mods/<id>/native/mod.dylib) are deployed as extra
     # executables so every Qt framework they use lands in Contents/Frameworks.
     modules = pack_modules(dest / build.name / "Contents" / "MacOS")
@@ -379,6 +395,34 @@ def tibia_macos_bundle(build: Path, dest: Path, qt: Path) -> Path:
     return app
 
 
+def _version_key(path: Path) -> tuple[int, ...]:
+    return tuple(int(n) for n in re.findall(r"\d+", path.parent.parent.name))
+
+
+def copy_msvc_runtime(dest: Path) -> None:
+    """The Visual C++ runtime DLLs next to the executable: Windows does not ship
+    them, and per-user installs cannot run Microsoft's redistributable installer."""
+    roots: list[Path] = []
+    if os.environ.get("VCToolsRedistDir"):
+        roots.append(Path(os.environ["VCToolsRedistDir"]))
+    vswhere = Path(os.environ.get("ProgramFiles(x86)", "C:/Program Files (x86)"),
+                   "Microsoft Visual Studio", "Installer", "vswhere.exe")
+    if vswhere.is_file():
+        found = subprocess.run([str(vswhere), "-latest", "-products", "*", "-property", "installationPath"],
+                               capture_output=True, text=True, check=True).stdout.strip()
+        if found:
+            redist = Path(found, "VC", "Redist", "MSVC")
+            crts = sorted(redist.glob("*/x64/Microsoft.VC*.CRT"), key=_version_key)
+            roots += [crt.parent.parent for crt in reversed(crts)]
+    for root in roots:
+        dlls = [dll for crt in root.glob("x64/Microsoft.VC*.CRT") for dll in sorted(crt.glob("*.dll"))]
+        if any(dll.name.lower() == "vcruntime140.dll" for dll in dlls):
+            for dll in dlls:
+                shutil.copy2(dll, dest / dll.name)
+            return
+    raise SystemExit("[desktop] Visual C++ runtime DLLs not found (VCToolsRedistDir / vswhere)")
+
+
 def tibia_windows_dir(build: Path, dest: Path, qt: Path) -> Path:
     shutil.rmtree(dest, ignore_errors=True)
     dest.mkdir(parents=True)
@@ -389,26 +433,46 @@ def tibia_windows_dir(build: Path, dest: Path, qt: Path) -> Path:
         shutil.copy2(dll, dest / dll.name)
     # mods/<id>/native/mod.dll loads the Qt DLLs the client already loaded (by name).
     copy_tip_mods(build, dest)
-    deploy = [str(qt / "bin" / "windeployqt.exe"), "--release", "--no-translations", "--no-system-d3d-compiler",
+    deploy = [str(qt / "bin" / "windeployqt.exe"), "--release", "--no-translations",
+              "--no-compiler-runtime", "--no-system-d3d-compiler",
               "--no-opengl-sw", "--qmlimport", str(qt / "qml"), "--dir", str(dest)]
     for d in qml_dirs():
         deploy += ["--qmldir", d]
     subprocess.run([*deploy, str(exe)], check=True)
+    copy_msvc_runtime(dest)
     return dest
 
 
+# System libraries Qt links that a desktop may lack, or has under another soname
+# (ICU's changes with every version). The rest (libc, GL, X11, libxcb itself, fontconfig) is the host's.
+LINUX_BUNDLED_SYSTEM_LIBS = re.compile(
+    r"lib(icu(data|i18n|uc)|pcre2-16|xkbcommon(-x11)?|xcb-[a-z0-9-]+)\.so\.")
+
+
 def ldd_qt_libs(elf: Path, qt_lib: Path) -> dict[str, Path]:
-    """The Qt libraries elf loads (recursively, as ldd resolves them), by soname."""
-    out = subprocess.run(["ldd", str(elf)], capture_output=True, text=True).stdout
+    """The Qt and LINUX_BUNDLED_SYSTEM_LIBS libraries elf loads (recursively, as ldd
+    resolves them), by soname."""
+    # elf may be a staged copy whose RUNPATH does not reach the Qt kit.
+    env = {**os.environ, "LD_LIBRARY_PATH": str(qt_lib)}
+    out = subprocess.run(["ldd", str(elf)], capture_output=True, text=True, env=env).stdout
     libs: dict[str, Path] = {}
     for line in out.splitlines():
         parts = line.split("=>")
         if len(parts) != 2:
             continue
         name, target = parts[0].strip(), parts[1].split("(")[0].strip()
-        if target and Path(target).resolve().is_relative_to(qt_lib.resolve()):
+        bundled = LINUX_BUNDLED_SYSTEM_LIBS.match(name)
+        if target == "not found" and (bundled or name.startswith("libQt6")):
+            raise SystemExit(f"[desktop] {elf.name} needs {name}: install it here so it can be bundled")
+        if target and (bundled or Path(target).resolve().is_relative_to(qt_lib.resolve())):
             libs[name] = Path(target)
     return libs
+
+
+def require_xcb(qt: Path) -> None:
+    """Qt silently builds without its X11 plugin; such a package cannot open a window."""
+    if not (qt / "plugins" / "platforms" / "libqxcb.so").is_file():
+        raise SystemExit(f"[desktop] {qt} has no xcb platform plugin")
 
 
 def set_rpath(elf: Path, rpath: str) -> None:
@@ -419,7 +483,8 @@ def set_rpath(elf: Path, rpath: str) -> None:
 
 def tibia_linux_dir(build: Path, dest: Path, qt: Path) -> Path:
     """dest/client with Qt beside it: lib/, plugins/, qml/ and qt.conf (what linuxdeploy's Qt
-    plugin would bundle; system libraries such as libxcb and libGL stay the host's)."""
+    plugin would bundle; system libraries stay the host's, but LINUX_BUNDLED_SYSTEM_LIBS)."""
+    require_xcb(qt)
     shutil.rmtree(dest, ignore_errors=True)
     dest.mkdir(parents=True)
     # CipSoft Play basename is client (matches write_tibia_engine_files entry).

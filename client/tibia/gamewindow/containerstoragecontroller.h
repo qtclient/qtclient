@@ -62,6 +62,8 @@ public:
                                 config::TClientOptions* ClientOptions, QQuickItem* ParentItem,
                                 QObject* parent = nullptr);
     ~TContainerStorageController() override;
+    /// The mouse cursor of every open container's hovered slot.
+    void updateMouseCursorForCurrentSlot();
     /// CIP: the frame update of every open container.
     void updateWithTimestamp(qint64 TimestampMilliseconds);
 

@@ -26646,6 +26646,9 @@
    "handleGameAction": [
     "void handleGameAction(std::shared_ptr<tibia::input::IGameAction> pGameAction)"
    ],
+   "onDialogsBecomesVisible": [
+    "void onDialogsBecomesVisible()"
+   ],
    "onManageLootContainerDialogClosed": [
     "void onManageLootContainerDialogClosed()"
    ],

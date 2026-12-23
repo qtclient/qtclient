@@ -87,13 +87,6 @@ TCooldownBarController::TCooldownBarController(spells::TSpellInfoStorage* spellI
     , m_bar(cooldownBar)
 {
     showIdleSpellGroups();
-
-    m_nextFrame.setSingleShot(true);
-    m_nextFrame.setInterval(0);
-    connect(&m_nextFrame, &QTimer::timeout, this, [this] {
-        if (m_gameSession)
-            update(m_gameSession->clockService()->nowMillis());
-    });
 }
 
 void TCooldownBarController::connectToGameSession(const std::shared_ptr<game::IGameSession>& GameSession)
@@ -159,8 +152,6 @@ void TCooldownBarController::update(const qint64 now)
 void TCooldownBarController::markDirty()
 {
     m_dirty = true;
-    if (!m_nextFrame.isActive())
-        m_nextFrame.start();
 }
 
 }

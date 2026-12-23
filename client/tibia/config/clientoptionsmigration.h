@@ -13,7 +13,7 @@ namespace config {
 namespace clientoptionsmigration {
 
 /// The version current CIP clients write.
-constexpr int CurrentVersion = 9;
+constexpr int CurrentVersion = 10;
 
 /// Runs every migration from the file's clientOptionsVersion (missing = 0)
 /// up to CurrentVersion, stamping the version after each step.
@@ -38,6 +38,9 @@ QJsonObject migrateFromVersion6(QJsonObject root);
 QJsonObject migrateFromVersion7(QJsonObject root);
 /// 8 -> 9: adds the default Monk hotkey set.
 QJsonObject migrateFromVersion8(QJsonObject root);
+/// The hungry condition's stored value 2 becomes 1, and condition 30 shows in
+/// the HUD and the bar.
+QJsonObject migrateFromVersion9(QJsonObject root);
 
 /// Copies each bool `section[old]` to `options[new]` and drops it from `section`.
 void moveBoolOptions(QJsonObject& section, QJsonObject& options, const std::map<QString, QString>& renames);

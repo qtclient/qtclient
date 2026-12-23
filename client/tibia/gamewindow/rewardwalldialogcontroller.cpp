@@ -5,7 +5,6 @@
 #include "game/gamesessionbase.h"
 #include "gamewindow/messagedialogcontroller.h"
 #include "input/gameaction.h"
-#include "input/gameactionhandlers.h"
 
 #include <QColor>
 #include <QDateTime>

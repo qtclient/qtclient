@@ -19,7 +19,6 @@
 #include "gamewindow/mousecursorcontroller.h"
 #include "gamewindow/statusbarcontroller.h"
 #include "input/gameaction.h"
-#include "input/gameactionhandlers.h"
 
 #include "news/eventqmlentry.h"
 #include "news/eventsuploader.h"
@@ -205,8 +204,7 @@ TGameWindowController::TGameWindowController(std::shared_ptr<game::TGameActionRo
 
     connect(m_showOffUploader.get(), &game::TShowOffRequestUploader::showOffReceived, this,
             &TGameWindowController::onShowOffReceived);
-    // qtclient: CIP's interval is not recoverable; once a minute catches the server save.
-    m_eventsSchedulePreviewTimer.setInterval(60 * 1000);
+    m_eventsSchedulePreviewTimer.setInterval(6000);
     connect(&m_eventsSchedulePreviewTimer, &QTimer::timeout, this,
             &TGameWindowController::onEventsSchedulePreviewUpdateTimerTimeout);
     m_eventsSchedulePreviewTimer.start();

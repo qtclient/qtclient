@@ -308,6 +308,8 @@ public Q_SLOTS:
     /// "Select Object": the dialog hides and the next click on the map or an
     /// inventory slot picks the object.
     void startTargetSelection() override;
+    /// TARGET_SELECTED and TARGET_SELECTION_FINISHED while an object is picked.
+    void handleGameAction(const ::tibia::input::IGameActionPtr& pGameAction);
     void onCloseClicked() override;
 
 Q_SIGNALS:

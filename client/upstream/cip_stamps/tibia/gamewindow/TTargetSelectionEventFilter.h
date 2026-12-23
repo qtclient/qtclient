@@ -7,7 +7,7 @@ namespace tibia {
   namespace gamewindow {
     class TTargetSelectionEventFilter {
     public:
-      // b1/3ea4cff50d90d657 @ 0x100bece60
+      // b1/fde4c77ecf55a263 @ 0x100bef260
       void eventFilter();
     };
   } // namespace gamewindow

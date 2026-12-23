@@ -6,6 +6,63 @@ Versioning follows semver for public tags (`vX.Y.Z`).
 
 ## [Unreleased]
 
+### Changed
+
+- The launcher comes as an installer on every platform: a per-user setup on
+  Windows, a self-extracting `.run` on Linux, the disk image on macOS.
+- **CipSoft 15.40.caad4a.** Contract, QML, resources, protocol and every changed
+  function of the pinned client follow the new release: the stash dialog, the
+  skill wheel, the client options (migrated to version 10), the special
+  conditions options and the market storage.
+- Game actions run in CipSoft's own controllers; the central stand-in handler is
+  gone. The target selection, the cyclopedia item page and the per-frame updates
+  of the game window are CipSoft's instead of timers.
+
+- The launcher follows CipSoft's flow and settings: plain file writes, one
+  download per file content with local duplicates, its timeouts and retries, and
+  the start without a network from the installed package's configuration.
+- Installing in the browser is faster, in Safari about seven times: files are
+  hashed and saved off the main thread and the download queue no longer rescans
+  itself.
+- CipSoft's texts name the website the Mod's portal origin gives where they said
+  www.tibia.com, as they already show the application name for Tibia.
+
+### Fixed
+
+- An installation whose package and assets both list a file no longer fails or
+  installs again on every start; the assets' version counts.
+- The macOS package leaves out the options, character data, cache and minimap of
+  the local build it is made from.
+- The packaged launcher ships its tip's brand and configuration. Without them it
+  only said that Tibia is down for maintenance.
+- The Linux packages open a window: their Qt has the X11 platform plugin, and the
+  libraries it and Qt need beyond a standard desktop are bundled.
+- The Windows packages carry the Visual C++ runtime, and the launcher no longer
+  opens a console window.
+- The party hunt analyser counts the session on while the player is in a party,
+  stops when they leave it, and refreshes with the session start, the loot type
+  and the leader. Its export names the session's start and end and sorts the
+  members by name.
+- The status bar follows the monk's harmony and serene at once.
+- The NPC trade follows the player's gold and quest currency.
+- The waste analyser asks the server for the names of objects it does not know.
+- A changed item value in the cyclopedia reaches the party when it trades by the
+  leader's prices.
+- The NPC dialog's caption has shorter variants for several talk partners.
+- The event schedule preview changes within seconds of the server save.
+- Single shot sounds no longer write to the client log.
+- Entering a world whose server is offline shows CipSoft's retry dialog and then
+  its failure dialog. The character list no longer flickers over them, and a
+  session that ends before the world is entered always leaves the connecting
+  dialog.
+- The quest log closes and starts empty with a new game session.
+- The impact, loot and waste analysers show or hide their gauges and graphs as
+  soon as the premium time changes.
+- The NPC dialog follows the chat mode, lets go of a removed NPC channel, and
+  shows several changes of the talk partners at once.
+- The NPC trade counts an object currency from the objects the player carries.
+- Open containers refresh when the player changes the character's configuration.
+
 ## [1.0.0] — 2026-11-24
 
 qtclient v1: a complete port of CipSoft's client and launcher.

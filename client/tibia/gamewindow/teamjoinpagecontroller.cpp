@@ -4,7 +4,6 @@
 #include "game/gameciptypes.h"
 #include "gamewindow/contextmenucontroller.h"
 #include "input/gameaction.h"
-#include "input/gameactionhandlers.h"
 
 #include "game/playerdata.h"
 

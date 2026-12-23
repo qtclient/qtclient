@@ -17,7 +17,7 @@
 #include "quickloot/quicklootblackwhiteliststorage.h"
 #include "game/currentgamesession.h"
 #include "config/characterconfigurationmanager.h"
-#include "input/gameactionhandlers.h"
+#include "input/gameaction.h"
 #include "protocol/clientmessages.h"
 
 namespace tibia::quickloot {

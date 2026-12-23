@@ -213,7 +213,7 @@ TLauncherMainWindow::~TLauncherMainWindow() = default;
 
 QWidget* TLauncherMainWindow::createVersionLabel()
 {
-    auto* label = new QLabel(launcherVersion(), this);
+    auto* label = new QLabel(launcherVersion().left(6), this);
     label->setStyleSheet(QString::fromUtf8(kSmallLabelStyle));
     return label;
 }

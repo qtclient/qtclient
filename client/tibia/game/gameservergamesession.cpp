@@ -198,7 +198,7 @@ TGameserverGameSession::TGameserverGameSession(
         // open, so this must not look like a logout (that reopens CharacterSelection).
         if (isSwitchingCharacter())
             return;
-        Q_EMIT disconnected();
+        announceDisconnected();
     });
 }
 
@@ -352,8 +352,12 @@ void TGameserverGameSession::createNetworkStack()
     connect(dualConnection, &TGameserverDualConnection::connected, this, [this](const QUrl&) { Q_EMIT connected(); },
             Qt::QueuedConnection);
     // Host: the session's game state ends the game when the server closes the
-    // connection (its game end is the session's disconnected).
-    connect(dualConnection, &TGameserverDualConnection::disconnected, this, [this] { onConnectionLost({}, true); });
+    // connection. The end of a game announces disconnected; a connection that
+    // ends before the world was entered announces it here.
+    connect(dualConnection, &TGameserverDualConnection::disconnected, this, [this] {
+        onConnectionLost({}, true);
+        announceDisconnected();
+    });
     // Host: the session's game connection is up while a connection is in use.
     connect(dualConnection, &TGameserverDualConnection::connectionsUsedChanged, this,
             [this](const network::EConnectionsUsed ConnectionsUsed) {
@@ -879,6 +883,13 @@ void TGameserverGameSession::sendNetworkPacket(network::TGameserverNetworkPacket
     m_rawDataProcessor->encodePacket(packet);
     m_dualConnection->preparePacket(packet);
     m_dualConnection->sendPacket(packet);
+}
+
+void TGameserverGameSession::announceDisconnected()
+{
+    if (std::exchange(m_disconnectedAnnounced, true))
+        return;
+    Q_EMIT disconnected();
 }
 
 void TGameserverGameSession::closeConnection()

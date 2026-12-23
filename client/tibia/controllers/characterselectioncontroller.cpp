@@ -7,7 +7,6 @@
 
 #include "config/clientoptions.h"
 #include "input/gameaction.h"
-#include "input/gameactionhandlers.h"
 #include "platform/platform.h"
 
 #include "hashhelper.h"

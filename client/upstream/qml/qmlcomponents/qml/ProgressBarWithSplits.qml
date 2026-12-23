@@ -10,110 +10,83 @@ import QtQuick.LegacyControls
 
 Item {
   id: root
-  implicitWidth: 500
+  implicitWidth: 601
   implicitHeight: 35
 
   required property var taskRewardCounts
-
   property var progressNorm: 0.0
-
-  property int progressBarSpacing: 32
-
   property int claimedRewards: 0
 
-  RowLayout {
-    
-    anchors.fill: parent
+  readonly property int progressbarTipAlignMargin: 7
 
-    ColumnLayout {
-      Layout.topMargin: 0
-      Layout.fillWidth: true
+  TibiaProgressBar {
+    id: splittedBar
 
+    anchors.top: parent.top
+    anchors.topMargin: root.progressbarTipAlignMargin
+    anchors.left: parent.left
+    anchors.right: progressbarTip.left
+    height: TibiaStyle.progressBarLargeHeight
 
-      TibiaProgressBar {
+    fillPercentage: progressNorm
 
-        id: splittedBar
-        Layout.topMargin: 0
-        Layout.leftMargin: progressBarSpacing
-        Layout.rightMargin: progressBarSpacing
-        Layout.fillWidth: true
-        Layout.preferredHeight: 20
-        z: 1
+    frameSource: "/images/1pixel-down-frame.png"
+    backgroundSource: "/images/progressbar-grey-18px.png"
+    fillSource: "/images/progressbar-green-large.png"
 
-        fillPercentage: progressNorm
+    frameBorder {
+      left: 1
+      right: 1
+      top: 1
+      bottom: 1
+    } //frameBorder
 
-        frameSource: "/images/1pixel-down-frame.png"
-        backgroundSource: "/images/progressbar-grey-18px.png"
-        fillSource: "/images/progressbar-green-large.png"
+    fillOffset {
+      left: 1
+      right: 1
+      top: 1
+      bottom: 1
+    } //fillOffset
 
-        frameBorder {
-          left: 1
-          right: 1
-          top: 1
-          bottom: 1
-        }
-
-        fillOffset {
-          left: 1
-          right: 1
-          top: 1
-          bottom: 1
-        }
-
-         Repeater {
-         
-          model: root.taskRewardCounts.length
-          
-          Item {
-            TibiaVerticalSeparator {
-               id: separator
-               x: (splittedBar.width/root.taskRewardCounts[root.taskRewardCounts.length -1]) *   root.taskRewardCounts[index]
-               y: 1
-               z: 999
-               height: 19
-               visible: index != 0 && index != root.taskRewardCounts.length -1
-            
-            } // VerticalSeparator
-
-            TibiaText {
-                text: root.taskRewardCounts[index]
-          
-                anchors.horizontalCenter: separator.horizontalCenter
-                anchors.top: separator.top
-                anchors.topMargin: 20
-          
-                visible: true
-            
-            } // TibiaText
-
-          } // Item
-
-        } // Repeater
-
-        Image {
-          property bool completelyFilled: claimedRewards >= taskRewardCounts[taskRewardCounts.length - 1]
-          anchors.left: splittedBar.right
-          anchors.verticalCenter: splittedBar.verticalCenter
-          source: completelyFilled ? "/images/skin/classic/progressbar-tip-green.png" : "/images/skin/classic/progressbar-tip-grey.png"
-
-          TibiaText {
-            anchors.verticalCenter: parent.verticalCenter
-            anchors.left: parent.left
-            anchors.leftMargin: claimedRewards < 10 ? TibiaStyle.marginRelated * 4 + TibiaStyle.marginNarrow : TibiaStyle.marginRelated * 3 + TibiaStyle.marginNarrow
-            text: claimedRewards
-          }
-
-        }
-
-      } // TibiaProgressBar
-
+    Repeater {
+      model: root.taskRewardCounts.length
 
       Item {
-        Layout.fillHeight: true
-      } // Item
-    }
-    
-    
-  } // RowLayout
+        TibiaVerticalSeparator {
+          id: separator
+          x: (splittedBar.width/root.taskRewardCounts[root.taskRewardCounts.length -1]) *   root.taskRewardCounts[index]
+          y: 1
+          z: 999
+          height: 19
+          visible: index != 0 && index != root.taskRewardCounts.length -1
+        } // VerticalSeparator
 
+        TibiaText {
+          text: root.taskRewardCounts[index]
+
+          anchors.horizontalCenter: separator.horizontalCenter
+          anchors.top: separator.top
+          anchors.topMargin: splittedBar.height
+        } // TibiaText
+      } // Item
+    } // Repeater
+  } // TibiaProgressBar
+
+  Image {
+    id: progressbarTip
+    anchors.top: parent.top
+    anchors.right: parent.right
+
+    property bool completelyFilled: claimedRewards >= taskRewardCounts[taskRewardCounts.length - 1]
+    //anchors.left: splittedBar.right
+    //anchors.verticalCenter: splittedBar.verticalCenter
+    source: completelyFilled ? "/images/skin/classic/progressbar-tip-green.png" : "/images/skin/classic/progressbar-tip-grey.png"
+
+    TibiaText {
+      anchors.verticalCenter: parent.verticalCenter
+      anchors.left: parent.left
+      anchors.leftMargin: claimedRewards < 10 ? TibiaStyle.marginRelated * 4 + TibiaStyle.marginNarrow : TibiaStyle.marginRelated * 3 + TibiaStyle.marginNarrow
+      text: claimedRewards
+    } //TibiaText
+  } //Image
 } // Item

@@ -7,11 +7,11 @@ namespace tibia {
   namespace input {
     class TPlayerMovementGameActionHandler {
     public:
-      // b1/4cd129904b1780d3 @ 0x100e90320
+      // b1/4cd129904b1780d3 @ 0x100e92650
       void v12();
-      // b1/436ec9a155135740 @ 0x100e90360
+      // b1/109db1556c6efec9 @ 0x100e92690
       void v13();
-      // b1/bfd91c67a9b8eef7 @ 0x100e8fdf0
+      // b1/8723963673c0879b @ 0x100e92120
       void v15();
     };
   } // namespace input

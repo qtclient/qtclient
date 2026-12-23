@@ -5,7 +5,6 @@
 #include "gamewindow/mousecursorcontroller.h"
 #include "input/gameaction.h"
 #include "input/eventfiltermanager.h"
-#include "input/gameactionhandlers.h"
 #include "qmlcomponents/soundhelper.h"
 
 #include <QQmlComponent>
@@ -154,12 +153,6 @@ bool TDialogStackController::closeTopShieldedDialog()
         }
     }
     return false;
-}
-
-void TDialogStackController::hideAll()
-{
-    while (!m_dialogs.empty())
-        m_dialogs.back()->hide();
 }
 
 void TDialogStackController::update()

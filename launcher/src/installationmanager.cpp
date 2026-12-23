@@ -9,18 +9,26 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QFutureWatcher>
+#include <QHash>
 #include <QSet>
+#include <QtConcurrent/QtConcurrentFilter>
 #include <QtConcurrent/QtConcurrentRun>
 
 namespace launcher {
 
 namespace {
 
+/// Hash of the file as it is stored.
+const QString& contentHash(const TFileInPackage& file)
+{
+    return file.unpack ? file.unpackedHash : file.packedHash;
+}
+
 bool fileMatches(const QString& path, const TFileInPackage& file)
 {
     // Files stored packed ("unpack": false) are described by their packed size and hash.
     const qint64 size = file.unpack ? file.unpackedSize : file.packedSize;
-    const QString& expectedHash = file.unpack ? file.unpackedHash : file.packedHash;
+    const QString& expectedHash = contentHash(file);
     const QFileInfo info(path);
     if (!info.isFile() || info.size() != size)
         return false;
@@ -31,9 +39,8 @@ bool fileMatches(const QString& path, const TFileInPackage& file)
     QFile handle(path);
     if (!handle.open(QIODevice::ReadOnly))
         return false;
-    QCryptographicHash hash(QCryptographicHash::Sha256);
-    hash.addData(&handle);
-    return QString::fromLatin1(hash.result().toHex()).compare(expectedHash, Qt::CaseInsensitive) == 0;
+    const QByteArray hash = QCryptographicHash::hash(handle.readAll(), QCryptographicHash::Sha256);
+    return QString::fromLatin1(hash.toHex()).compare(expectedHash, Qt::CaseInsensitive) == 0;
 }
 
 } // namespace
@@ -42,17 +49,32 @@ TPackageDifference computePackageDifference(const QDir& directory, const TPackag
                                             const TPackageConfiguration& published)
 {
     TPackageDifference difference;
-    QSet<QString> publishedFiles;
-    for (const TFileInPackage& file : published.files()) {
-        publishedFiles.insert(file.localFile);
-        if (!fileMatches(directory.filePath(file.localFile), file))
-            difference.filesToDownload.push_back(file);
-    }
     if (installed) {
+        QSet<QString> publishedFiles;
+        for (const TFileInPackage& file : published.files())
+            publishedFiles.insert(file.localFile);
         for (const TFileInPackage& file : installed->files()) {
             if (!publishedFiles.contains(file.localFile))
                 difference.filesToRemove.push_back(file);
         }
+    }
+    const std::vector<TFileInPackage> changed =
+        QtConcurrent::blockingFiltered(published.files(), [&directory](const TFileInPackage& file) {
+            return !fileMatches(directory.filePath(file.localFile), file);
+        });
+    // One file of each content is downloaded, the others are copied from it.
+    QHash<QString, QString> sources;
+    for (const TFileInPackage& file : changed) {
+        const QString& hash = contentHash(file);
+        const auto source = hash.isEmpty() ? sources.cend() : sources.constFind(hash);
+        if (source == sources.cend()) {
+            sources.insert(hash, file.localFile);
+            difference.filesToDownload.push_back(file);
+            continue;
+        }
+        TDuplicatedFile& duplicate = difference.duplicates[hash];
+        duplicate.source = *source;
+        duplicate.copies.append(file.localFile);
     }
     return difference;
 }
@@ -226,7 +248,7 @@ void TInstallationManager::onRequiredChangesComputedForInstallation(TPackageInst
 {
     installationOrUpdate->setFilesToDownload(changes.filesToDownload);
     installationOrUpdate->setFilesToRemove(changes.filesToRemove);
-    installationOrUpdate->setLinks(changes.links);
+    installationOrUpdate->setDuplicates(changes.duplicates);
     installationOrUpdate->startDownload();
 }
 

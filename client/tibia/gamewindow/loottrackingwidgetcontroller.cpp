@@ -6,7 +6,6 @@
 #include "gamewindow/contextmenucontroller.h"
 #include "gamewindow/genericentertextdialogcontroller.h"
 #include "input/gameaction.h"
-#include "input/gameactionhandlers.h"
 
 #include <tibia/appearances/appearancetype.h>
 #include <tibia/assets/things.h>

@@ -7,7 +7,6 @@
 #include "game/playerdata.h"
 #include "gamewindow/remainingdialogs.h"
 #include "input/gameaction.h"
-#include "input/gameactionhandlers.h"
 #include "news/newsstorage.h"
 #include "spells/spellinfostorage.h"
 

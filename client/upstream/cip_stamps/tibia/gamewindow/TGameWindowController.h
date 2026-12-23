@@ -7,7 +7,7 @@ namespace tibia {
   namespace gamewindow {
     class TGameWindowController {
     public:
-      // b1/d4dcdc432b1acf11 @ 0x100b78130
+      // b1/ed34c7153704e329 @ 0x100b7a530
       void eventFilter();
     };
   } // namespace gamewindow

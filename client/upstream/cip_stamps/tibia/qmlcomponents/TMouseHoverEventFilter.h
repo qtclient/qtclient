@@ -7,7 +7,7 @@ namespace tibia {
   namespace qmlcomponents {
     class TMouseHoverEventFilter {
     public:
-      // b1/b75f68c4904eb9a1 @ 0x1010f6130
+      // b1/1a558bdc22cf3d64 @ 0x1010f8610
       void eventFilter();
     };
   } // namespace qmlcomponents

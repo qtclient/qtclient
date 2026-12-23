@@ -1,7 +1,7 @@
 #include "reporting/reportingciptypes.h"
 #include <tibia/game/gamenotify.h>
 
-#include "input/gameactionhandlers.h"
+#include "input/gameaction.h"
 #include "protocol/protocolciptypes.h"
 #include "protocol/clientmessages.h"
 

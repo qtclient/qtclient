@@ -7,7 +7,7 @@ namespace tibia {
   namespace client {
     class TPreventCloseEventFilter {
     public:
-      // b1/68005ec17b7e53a4 @ 0x1008f6e60
+      // b1/ebfe30e9a765dc1e @ 0x1008f83d0
       void eventFilter();
     };
   } // namespace client

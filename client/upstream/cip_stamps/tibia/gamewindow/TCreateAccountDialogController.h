@@ -7,7 +7,7 @@ namespace tibia {
   namespace gamewindow {
     class TCreateAccountDialogController {
     public:
-      // b1/c9b3e1abe2a2b5ec @ 0x100e20a00
+      // b1/a56fc47694026074 @ 0x100e22d30
       bool eventFilter(QObject* pObject, QEvent* pEvent);
     };
   } // namespace gamewindow

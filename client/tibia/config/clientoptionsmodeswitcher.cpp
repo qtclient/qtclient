@@ -2,7 +2,7 @@
 
 #include "config/clientoptions.h"
 #include "config/sidebaroptions.h"
-#include "input/gameactionhandlers.h"
+#include "input/gameaction.h"
 
 namespace tibia::config {
 

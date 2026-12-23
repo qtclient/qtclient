@@ -2,7 +2,7 @@
 
 /// Game actions, context menu extensions and target selection (host API v9). Replaces the
 /// tip's IGameActionPtr / TInternalGameActionRouter / TContextMenuController /
-/// input::startTargetSelection / TMouseCursorController for packs.
+/// TTargetSelectionController for packs.
 /// Host: client/tibia/mods/action_abi.cpp.
 ///
 /// Game actions are named by CipSoft's EGameAction enumerator names ("ATTACK_NEXT_TARGET",
@@ -108,8 +108,7 @@ typedef struct QtClientActionApiV1 {
 
     /** Starts CipSoft's crosshair target selection: the next map / container / inventory
      *  click selects. `fn` runs once (also with null when cancelled or replaced).
-     *  `set_cursor` nonzero also shows CipSoft's target cursor (TMouseCursorController
-     *  setTargetSelection) until it ends. */
+     *  CipSoft's target cursor shows until it ends; `set_cursor` has no effect. */
     void (*start_target_selection)(QtClientTargetSelectedFn fn, void* user, int set_cursor);
     /** Ends a running selection as cancelled. */
     void (*cancel_target_selection)(void);

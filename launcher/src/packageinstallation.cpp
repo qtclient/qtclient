@@ -6,21 +6,36 @@
 #include "package.h"
 
 #include <QDebug>
-#include <QFile>
+#include <QFutureWatcher>
+#include <QtConcurrent/QtConcurrentRun>
 
 namespace launcher {
 
 namespace {
 
-/// Package metadata must be fetched when nothing is installed or the installed
-/// package version differs from the published one.
+/// The local metadata serves only a completely installed package of the
+/// published version; a partial installation always fetches it again.
+bool isCompletelyInstalled(const TPackage& package)
+{
+    return TLauncherFilesystemHelper::fileExists(TLauncherFilesystemHelper::packageDirectory(package).filePath(
+        TLauncherFilesystemHelper::packageMarkerFileName()));
+}
+
+bool versionDiffers(const TPackage& package, const QString& versionFileName, const QString& publishedVersion)
+{
+    const QString path = TLauncherFilesystemHelper::packageDirectory(package).filePath(versionFileName);
+    const QByteArray installedVersion = TLauncherFilesystemHelper::readFile(path);
+    qDebug() << "PackageVersion in " << path << "is" << installedVersion;
+    qDebug() << "Downloadpackage version is " << publishedVersion;
+    return QString::fromUtf8(installedVersion).compare(publishedVersion) != 0;
+}
+
 bool needsPackageMetaData(const TPackage& package)
 {
     const TPackageConfiguration* configuration = package.configurationForCurrentPlatform();
-    if (TLauncherFilesystemHelper::localPackageMetaData(package).isEmpty() || !configuration)
+    if (!configuration || configuration->packageVersion().isEmpty() || !isCompletelyInstalled(package))
         return true;
-    return QString::fromLocal8Bit(TLauncherFilesystemHelper::localPackageVersion(package))
-           != configuration->packageVersion();
+    return versionDiffers(package, TLauncherFilesystemHelper::packageMarkerFileName(), configuration->packageVersion());
 }
 
 bool needsAssetMetaData(const TPackage& package)
@@ -29,10 +44,9 @@ bool needsAssetMetaData(const TPackage& package)
     if (!build || !build->assetsUrl.isValid() || build->assetsUrl.isEmpty())
         return false;
     const TPackageConfiguration* configuration = package.configurationForCurrentPlatform();
-    if (TLauncherFilesystemHelper::localAssetMetaData(package).isEmpty() || !configuration)
+    if (!configuration || configuration->assetsVersion().isEmpty() || !isCompletelyInstalled(package))
         return true;
-    return QString::fromLocal8Bit(TLauncherFilesystemHelper::localAssetVersion(package))
-           != configuration->assetsVersion();
+    return versionDiffers(package, TLauncherFilesystemHelper::assetVersionFileName(), configuration->assetsVersion());
 }
 
 } // namespace
@@ -142,21 +156,30 @@ void TPackageInstallation::onHostChannelMetaDataFailed(QUrl)
 
 void TPackageInstallation::onDownloadCompleted()
 {
-    // Downloads are in place; create the links the configuration asks for.
-    const QDir directory = TLauncherFilesystemHelper::packageDirectory(*m_package);
-    bool linkFailed = false;
-    for (const auto& [target, linkPaths] : m_links) {
-        const QString targetPath = directory.filePath(target);
-        for (const QString& linkPath : linkPaths) {
-            const QString path = directory.filePath(linkPath);
-            TLauncherFilesystemHelper::removeFile(path);
-            linkFailed |= !QFile::link(targetPath, path);
-        }
-    }
+    // Host: the copies are made off the main thread, as the downloads were stored.
+    auto* watcher = new QFutureWatcher<bool>(this);
+    connect(watcher, &QFutureWatcher<bool>::finished, this, [this, watcher]() {
+        watcher->deleteLater();
+        onDuplicatesCopied(watcher->result());
+    });
+    watcher->setFuture(QtConcurrent::run(
+        [directory = TLauncherFilesystemHelper::packageDirectory(*m_package), duplicates = m_duplicates]() {
+            for (const auto& [hash, file] : duplicates) {
+                for (const QString& copy : file.copies) {
+                    if (!TLauncherFilesystemHelper::copyFile(directory.filePath(file.source), directory.filePath(copy)))
+                        return false;
+                }
+            }
+            return true;
+        }));
+}
+
+void TPackageInstallation::onDuplicatesCopied(bool succeeded)
+{
     // Host (macOS): bundles lose their framework symlinks in the file list.
-    TLauncherFilesystemHelper::repairMacFrameworkVersions(directory);
-    m_succeeded = !linkFailed;
-    m_errorReason = linkFailed ? DiskAccessFailed : NoError;
+    TLauncherFilesystemHelper::repairMacFrameworkVersions(TLauncherFilesystemHelper::packageDirectory(*m_package));
+    m_succeeded = succeeded;
+    m_errorReason = succeeded ? NoError : DiskAccessFailed;
     Q_EMIT installationFinished(m_package);
 }
 
@@ -183,9 +206,9 @@ void TPackageInstallation::setFilesToRemove(const std::vector<TFileInPackage>& f
     m_filesToRemove = files;
 }
 
-void TPackageInstallation::setLinks(const std::map<QString, QStringList>& links)
+void TPackageInstallation::setDuplicates(const std::map<QString, TDuplicatedFile>& duplicates)
 {
-    m_links = links;
+    m_duplicates = duplicates;
 }
 
 void TPackageInstallation::startDownload()

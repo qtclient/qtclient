@@ -11,7 +11,6 @@
 #include "gamewindow/characterinfodialogcontroller.h"
 #include "gamewindow/magicalarchivedialogcontroller.h"
 #include "input/gameaction.h"
-#include "input/gameactionhandlers.h"
 #include "qmlcomponents/texthelper.h"
 
 #include <tibia/appearances/appearancetype.h>
@@ -113,6 +112,7 @@ void TCyclopediaDialogController::connectToGameSession(const std::shared_ptr<gam
     clearBacklog();
     closeDialog();
     // Each page connects to the session.
+    m_itemInfo->connectToGameSession(GameSession);
     m_monsters->connectToGameSession(GameSession);
     m_characterInfo->connectToGameSession(GameSession);
     m_map->connectToGameSession(GameSession);

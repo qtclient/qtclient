@@ -11,7 +11,7 @@
 #include "gamewindow/marketcontroller.h"
 #include "gamewindow/messagedialogcontroller.h"
 #include "gamewindow/remainingdialogs.h"
-#include "input/gameactionhandlers.h"
+#include "input/gameaction.h"
 #include "input/genericobjectgameactionprovider.h"
 #include "protocol/clientmessages.h"
 
@@ -595,7 +595,7 @@ void TStashDialogController::handleGameAction(const input::IGameAction& action)
 {
     // The stash makes way for the market and comes back when it closes.
     if (action.gameActionType() == A::MARKET_BROWSE && dialog()->isInStack()) {
-        m_reopenAfterMarket = true;
+        m_positionBeforeMarket = dialog()->item()->position();
         closeDialog();
     }
 }
@@ -615,11 +615,18 @@ void TStashDialogController::onStashOptionsChanged()
 
 void TStashDialogController::reopenStash()
 {
-    if (!m_reopenAfterMarket && !m_reopenAfterManageLoot)
+    if (!m_positionBeforeMarket && !m_reopenAfterManageLoot)
         return;
-    m_reopenAfterMarket = false;
-    m_reopenAfterManageLoot = false;
     Q_EMIT publishGameAction(input::makeGameAction(A::STASH_REQUEST_REOPEN));
+}
+
+void TStashDialogController::beforeShow()
+{
+    if (!m_positionBeforeMarket)
+        return;
+    dialog()->item()->setPosition(*m_positionBeforeMarket);
+    m_positionBeforeMarket.reset();
+    m_reopenAfterManageLoot = false;
 }
 
 void TStashDialogController::onMarketDialogClosed()
@@ -644,7 +651,7 @@ void tibia::gamewindow::TStashDialogController::connectToGameSession(const std::
 {
     resetAllFilters();
     m_model.reset({});
-    m_reopenAfterMarket = false;
+    m_positionBeforeMarket.reset();
     m_reopenAfterManageLoot = false;
     closeDialog();
     m_gameSessionConnections.disconnectAll();

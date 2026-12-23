@@ -75,8 +75,8 @@ public:
 
     /// Starts downloading tibiametadata.json (the error timer bounds the wait).
     void downloadMainConfiguration();
-    /// Downloads the version files of all package builds (`includeLauncher`: also the launcher's).
-    void downloadPackageConfigurations(bool includeLauncher);
+    /// Downloads the version files of every package's build for this machine, and the launcher's.
+    void downloadPackageConfigurations();
     /// Downloads the hint feed of the configuration.
     void downloadHints();
 
@@ -115,7 +115,8 @@ private:
     /// Host: records a channel version download; true when `url` was one.
     bool takeHostChannelVersion(TPendingPackageConfiguration& pending, const QUrl& url, const QByteArray* data);
     static bool isComplete(const TPendingPackageConfiguration& pending);
-    bool loadMainConfiguration(const QByteArray& data);
+    void addPendingConfiguration(const std::shared_ptr<TPackage>& package);
+    bool loadMainConfiguration(const QByteArray& data, const QUrl& baseUrl);
     void mainConfigurationFailed();
     void finishPendingConfiguration(std::vector<TPendingPackageConfiguration>::iterator pending);
 
@@ -124,6 +125,8 @@ private:
     QUrl m_mainConfigurationUrl;
     QTimer m_errorTimer;
     std::shared_ptr<TLauncherConfigurationReader> m_configuration;
+    /// The configuration is the copy of the last successful start.
+    bool m_usingLocalBackup = false;
     bool m_mainConfigurationPending = false;
     THint m_hint;
     std::vector<TPendingPackageConfiguration> m_pendingPackageConfigurations;

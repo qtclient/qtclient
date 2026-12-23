@@ -3,7 +3,6 @@
 #include "tutorial/sessiondumphintsprocessor.h"
 #include "game/gameactionrouter.h"
 #include "input/gameaction.h"
-#include "input/gameactionhandlers.h"
 #include "qmlcomponents/soundhelper.h"
 #include <stdexcept>
 
@@ -148,7 +147,6 @@
 #include "game/sessiondumpgamesessionmetainfo.h"
 #include "game/gameservergamesessionmetainfo.h"
 #include "game/statusbarstorage.h"
-#include "input/gameactionhandlers.h"
 #include "minimap/minimapdiskio.h"
 #include "gamewindow/stashdialogcontroller.h"
 #include "gamewindow/taskboarddialogcontroller.h"
@@ -511,12 +509,6 @@ TGameClient::TGameClient(QQmlEngine* Engine, std::shared_ptr<shared::TTibiaFileS
     // CIP: the client's own game actions go through the router.
     connect(this, &TGameClient::publishGameAction, m_pGameActionRouter->internalRouter(),
             &game::TInternalGameActionRouter::handleGameActionInternal);
-    // The actions whose CIP handler classes are not ported yet.
-    auto* unported = new input::TUnportedGameActionHandler(this);
-    connect(m_pGameActionRouter->internalRouter(), &game::TInternalGameActionRouter::publishGameActionInternal, unported,
-            &input::TUnportedGameActionHandler::handleGameAction);
-    connect(unported, &input::TUnportedGameActionHandler::publishGameAction, m_pGameActionRouter->internalRouter(),
-            &game::TInternalGameActionRouter::handleGameActionInternal);
     // CIP: the Cyclopedia map's static data asks for the subarea masks once
     // the main window exists (they come back through the game action router).
     connect(this, &TGameClient::mainWindowInitialized, cyclopediaMapStaticDataStorage().get(),
@@ -615,10 +607,14 @@ void TGameClient::createAuthenticationProcessController(const QUrl& LoginUrl)
             });
     connect(pLoginRequestUploader.get(), &authentication::TLoginRequestUploader::loginFailedDueToInvalidServerResponse, this,
             exitCliRunOnLoginFailure);
+    // Host: the login mask hides as soon as a login is sent; an aborted login shows it again.
     connect(m_authentication.get(), &authentication::TAuthenticationProcessController::abort, this, [this] {
-        if (!sessionOnline())
-            ensureLoginSurface();
+        if (!m_authentication->authenticated())
+            Q_EMIT returnToLoginRequested();
     });
+    // The login machine alone opens and closes the character selection; the client announces it.
+    connect(m_authentication.get(), &authentication::TAuthenticationProcessController::stateEntered, this,
+            &TGameClient::announceCharacterSelection);
 
     connect(pCharacterSelection.get(), &gamewindow::TCharacterSelectionController::publishGameAction,
             m_pGameActionRouter->internalRouter(), &game::TInternalGameActionRouter::handleGameActionInternal);
@@ -628,24 +624,6 @@ void TGameClient::createAuthenticationProcessController(const QUrl& LoginUrl)
             [this](const gamewindow::TCharacterLoginData& data) { onCharacterChosen(data.characterName); });
     connect(pCharacterSelection.get(), &gamewindow::TCharacterSelectionController::abort, this, [this] {
         m_authentication->trigger(authentication::TAuthenticationProcessController::ETrigger::DialogAborted);
-        Q_EMIT characterSelectionClosed();
-        // CIP: Cancel while online (alt switch) only closes the dialog. From the
-        // login / post-logout character list, return to the login mask — never quit.
-        if (sessionOnline())
-            return;
-        Q_EMIT returnToLoginRequested();
-    });
-    connect(this, &TGameClient::characterSelectionRequested, this, [this] {
-        m_characterSelectionOpen = true;
-        if (gamewindow::TCharacterSelectionController* selection = characterSelection())
-            selection->open();
-    });
-    connect(this, &TGameClient::characterSelectionClosed, this, [this] {
-        if (m_characterSelectionOpen) {
-            if (gamewindow::TCharacterSelectionController* selection = characterSelection())
-                selection->close();
-        }
-        m_characterSelectionOpen = false;
     });
     // CIP: the controller asks the client to connect the chosen character,
     // and its FPS tracking switch follows the login.
@@ -655,12 +633,6 @@ void TGameClient::createAuthenticationProcessController(const QUrl& LoginUrl)
             &TGameClient::onFpsTrackingActiveChanged);
     connect(m_authentication.get(), &authentication::TAuthenticationProcessController::optionsTrackingActiveChanged, this,
             &TGameClient::onOptionsTrackingActiveChanged);
-    // CIP CHARACER_SELECTION_AUTO_CLOSE: hide the list without treating it as Cancel.
-    connect(m_pGameActionRouter->internalRouter(), &game::TInternalGameActionRouter::publishGameActionInternal, this,
-            [this](const input::IGameActionPtr& action) {
-                if (action && action->gameActionType() == input::EGameAction::CHARACER_SELECTION_AUTO_CLOSE)
-                    Q_EMIT characterSelectionClosed();
-            });
 }
 
 authentication::TLoginRequestUploader* TGameClient::loginRequestUploader() const
@@ -919,16 +891,6 @@ void TGameClient::onRequestLoginWithCredentials(const QString& EMailAddress, con
     m_authentication->loginWithCredentials(EMailAddress, Password);
 }
 
-void TGameClient::abortPendingEnter()
-{
-    if (!sessionOnline()) {
-        if (game::TGameserverGameSession* live = session())
-            live->disconnectNow();
-        else if (game::TSessiondumpGameSession* dump = sessiondump())
-            dump->disconnectNow();
-    }
-}
-
 void TGameClient::submitCredentials(const QString& account, const QString& password)
 {
     m_options.account = account.trimmed();
@@ -969,51 +931,30 @@ void TGameClient::onLoginSuccessful(const authentication::LoginResult& result)
             }
         }
         fail(tr("No character named %1 on this account.").arg(m_options.autoCharacter));
-        return;
     }
-    Q_EMIT characterSelectionRequested();
 }
 
-void TGameClient::openCharacterSelectionForSwitch()
+void TGameClient::announceCharacterSelection()
 {
-    if (m_account.characters.empty())
+    using EState = authentication::TAuthenticationProcessController::EState;
+    const bool open = m_authentication->state() == EState::ShowCharacterSelection && characterSelection()->dialog()->isShown();
+    if (open == m_characterSelectionOpen)
         return;
-    showAccount(m_account.characters);
-    Q_EMIT characterSelectionRequested();
-}
-
-void TGameClient::closeCharacterSelection()
-{
-    Q_EMIT characterSelectionClosed();
+    m_characterSelectionOpen = open;
+    if (open)
+        Q_EMIT characterSelectionRequested();
+    else
+        Q_EMIT characterSelectionClosed();
 }
 
 void TGameClient::toggleCharacterSelectionForSwitch()
 {
     if (!sessionOnline())
         return;
-    if (m_characterSelectionOpen) {
-        closeCharacterSelection();
-        return;
-    }
-    openCharacterSelectionForSwitch();
-}
-
-void TGameClient::ensureLoginSurface()
-{
-    if (sessionOnline() || (liveSession() && liveSession()->isSwitchingCharacter()) || !m_options.autoCharacter.isEmpty())
-        return;
-    // A character change (or a login again) connects the next session itself.
-    if (const gamewindow::TGameSessionDisconnectReactionController* reaction = gameSessionDisconnectReactionController();
-        reaction && reaction->reconnectRequested())
-        return;
-    // A live account session reopens the character list (including an empty
-    // account, which the bootstrap turns into Create Character). Otherwise the
-    // login mask is the only way back in — leaving both hidden is a dead screen.
-    if (!m_account.session.sessionKey.isEmpty()) {
-        Q_EMIT characterSelectionRequested();
-        return;
-    }
-    Q_EMIT returnToLoginRequested();
+    if (m_characterSelectionOpen)
+        m_authentication->trigger(authentication::TAuthenticationProcessController::ETrigger::DialogAborted);
+    else
+        onShowCharacterSelectionDialogRequested();
 }
 
 bool TGameClient::requestCharacterSwitch(const QString& characterName)
@@ -1052,7 +993,6 @@ void TGameClient::showAccount(const authentication::TCharacterList& characters)
 void TGameClient::onCharacterChosen(const QString& characterName)
 {
     characterSelection()->setLastSelectedCharacterName(characterName);
-    Q_EMIT characterSelectionClosed();
     // The character login is the machine's ShowCharacterSelection step. A
     // stopped machine (a character change from a running session) or one
     // still in its post-login dialogs starts again there.
@@ -1418,8 +1358,6 @@ void TGameClient::finishTutorialCinematic()
 
 void TGameClient::onWorldEntered()
 {
-    // Entering a world dismisses the character list (login and alt switch).
-    Q_EMIT characterSelectionClosed();
     // The map handler keeps the minimap's floor and fields current.
     setMinimapWorldmapProtocolHandler(worldmapProtocol());
     // Host: the pack ABI's waypoint cost snapshot (game/mapsession) reads the
@@ -1516,8 +1454,6 @@ void TGameClient::onWorldLeft()
     if (m_pSoundController)
         m_pSoundController->handleSoundTrigger(true);
     Q_EMIT worldLeft();
-    // CIP: after logout return to character selection while the account session remains.
-    ensureLoginSurface();
 }
 
 void TGameClient::setWindow(QQuickWindow* window)
@@ -1857,13 +1793,14 @@ void TGameClient::onBeforeRenderFrameMainThread()
     const qint64 nextFrameTimestamp = m_predictor->predict();
     // Host: the appearance animations and sounds run on the frame clock.
     updateWithTimestamp(static_cast<qint64>(shared::TClockService::frameMillis()));
+    beforeRenderFrameOptionsDialog();
     auto* session = m_started ? dynamic_cast<game::TGameSessionBase*>(m_currentGameSession.get()) : nullptr;
     if (session) {
         session->onPrepareNextFrameToRender(nextFrameTimestamp);
         m_sessionFrameUpdateDurations.add(nowMicros() - start);
         session->updatePlayerMovementIntentHandler();
         start = nowMicros();
-        beforeRenderFrameGameWindow();
+        beforeRenderFrameGameWindow(*session);
         m_gameWindowFrameUpdateDurations.add(nowMicros() - start);
         session->updatePlayerMovementIntentHandler();
     }
@@ -1902,10 +1839,8 @@ void TGameClient::fail(const QString& message)
     Q_EMIT showErrorAsPopupAndCriticalLog(message);
     if (!m_options.autoCharacter.isEmpty() || !m_options.replay.isEmpty() || m_options.playForSeconds > 0)
         QCoreApplication::exit(2);
-    // A refused reconnect closes the character list before the socket fails, and
-    // the login mask stays hidden while the account is still authenticated.
-    if (!sessionOnline())
-        ensureLoginSurface();
+    if (!m_authentication || !m_authentication->authenticated())
+        Q_EMIT returnToLoginRequested();
 }
 
 void TGameClient::checkForCrashDump()
@@ -2124,7 +2059,7 @@ void TGameClient::onStartTargetSelection()
     // Host: CipSoft reads the controller from the root context's property;
     // qtclient's game window holds it.
     if (gamewindow::TTargetSelectionController* controller = targetSelectionController())
-        controller->setSelecting(true);
+        controller->startTargetSelection();
 }
 
 }

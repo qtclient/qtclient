@@ -9,7 +9,6 @@
 #include "creatures/creaturestorage.h"
 #include "creatures/vipstorage.h"
 #include "input/gameaction.h"
-#include "input/gameactionhandlers.h"
 #include "shared/tibiaurltools.h"
 #include "chat/textstorage.h"
 #include "effects/effectstorage.h"

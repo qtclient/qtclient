@@ -24,8 +24,9 @@ namespace tibia::sessiondump {
 
 namespace {
 
-constexpr int ChunkIntervalMillis = 1000;
+constexpr int ChunkIntervalMillis = 0;
 constexpr int PacketsPerChunk = 1001;
+constexpr qint64 BytesPerChunk = 0x100000;
 
 std::shared_ptr<shared::TIODeviceReader> fileReader(const QTemporaryFile& file)
 {
@@ -105,7 +106,7 @@ void TSessiondumpAsyncLoader::downloadError(const QNetworkReply::NetworkError)
 void TSessiondumpAsyncLoader::processNextChunk()
 {
     if (m_reply && m_reply->isOpen() && m_reply->error() == QNetworkReply::NoError) {
-        const QByteArray data = m_reply->readAll();
+        const QByteArray data = m_reply->read(BytesPerChunk);
         if (!data.isEmpty()) {
             m_file.write(data);
             m_file.flush();

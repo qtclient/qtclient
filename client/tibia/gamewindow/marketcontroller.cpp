@@ -9,7 +9,6 @@
 #include "gamewindow/appearancetypefilterselection.h"
 #include "gamewindow/messagedialogcontroller.h"
 #include "input/gameaction.h"
-#include "input/gameactionhandlers.h"
 #include "qmlcomponents/texthelper.h"
 #include "store/storestorage.h"
 

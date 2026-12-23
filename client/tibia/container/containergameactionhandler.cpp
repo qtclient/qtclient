@@ -4,7 +4,8 @@
 #include "config/clientoptions.h"
 #include "container/containerciptypes.h"
 #include "input/gameactioncontext.h"
-#include "input/gameactionhandlers.h"
+#include "input/gameaction.h"
+#include "input/moveobjectcount.h"
 #include "protocol/gameactioncontexthelper.h"
 
 #include <tibia/appearances/appearancetype.h>

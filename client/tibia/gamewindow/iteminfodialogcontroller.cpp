@@ -1,21 +1,19 @@
 #include "iteminfodialogcontroller.h"
-#include "game/currentgamesession.h"
 #include "cyclopedia/cyclopediaciptypes.h"
 #include "game/gamesessionbase.h"
 #include "gamewindow/appearancetypefilterselection.h"
 
 #include "game/gameciptypes.h"
-#include "game/inspectedobject.h"
 
 #include "analysers/analyserstorages.h"
 #include "analysers/itempricestorage.h"
+#include "config/characterconfigurationmanager.h"
 #include "config/clientoptions.h"
+#include "creatures/creaturestorage.h"
 #include "cyclopedia/itemtrackingstorage.h"
-#include "exaltation/exaltationstorage.h"
 #include "quickloot/quicklootblackwhiteliststorage.h"
 #include "gamewindow/marketcontroller.h"
 #include "input/gameaction.h"
-#include "input/gameactionhandlers.h"
 
 #include <client/staticdata.h>
 #include <tibia/appearances/appearancetype.h>
@@ -27,10 +25,7 @@
 
 #include <algorithm>
 #include <array>
-#include <set>
 #include <tuple>
-#include <tibia/game/gamenotify.h>
-#include <tibia/game/tgamenotify.h>
 #include <tibia/appearances/appearanceinstance.h>
 
 namespace tibia::gamewindow {
@@ -48,8 +43,8 @@ constexpr int GoldCategory = 0x1e;
 /// CIP : at most one inspect request per 500 ms, 100 ms at the soonest.
 constexpr qint64 InspectInterval = 500;
 constexpr qint64 InspectMinimumDelay = 100;
-/// CIP's inspection list window of an answer: 1 for the Cyclopedia.
-constexpr uint8_t CyclopediaInspection = 1;
+/// The inspection list window of an answer to the Cyclopedia.
+constexpr int CyclopediaInspection = 1;
 
 QString englishNumber(const qint64 value) { return QLocale(QLocale::English).toString(value); }
 
@@ -112,21 +107,18 @@ QString npcLine(const appearances::TAppearancesManager* appearancesManager, cons
 
 }
 
-TItemInspectData::TItemInspectData(const QString& name, const uint16_t typeId,
-                                   const std::vector<std::pair<std::string, std::string>>& descriptions, QObject* parent)
+TItemInspectData::TItemInspectData(const TInspectObjectData& Data, QObject* parent)
     : cip::tibia::gamewindow::TInspectObjectQMLData(parent)
 {
     // CIP : one table row per description, the first without top padding.
     static const QString Row = QStringLiteral("<tr>  <td width=\"150\" style=\"text-align:right; padding-right:%3px; padding-top:%4px\">%1:</td>"
                                               "  <td style=\"padding-top:%4px\">%2</td></tr>");
-    m_appearanceID = typeId;
+    m_appearanceID = Data.appearance ? Data.appearance->id() : 0;
     m_objectCount = 1;
     m_objectInformation = QStringLiteral("<table width=\"100%\">");
-    m_clipboardReadyText = qtTrId("inspect_inspecting").arg(name) + QLatin1Char('\n');
+    m_clipboardReadyText = qtTrId("inspect_inspecting").arg(Data.name) + QLatin1Char('\n');
     bool first = true;
-    for (const auto& [label, value] : descriptions) {
-        const QString key = QString::fromStdString(label);
-        const QString text = QString::fromStdString(value);
+    for (const auto& [key, text] : Data.details) {
         m_objectInformation += Row.arg(key, text).arg(5).arg(first ? 0 : 5);
         m_clipboardReadyText += QStringLiteral("%1: %2\n").arg(key, text);
         first = false;
@@ -149,37 +141,7 @@ TItemInfoDialogController::TItemInfoDialogController(std::shared_ptr<appearances
     m_lastInspect = QDateTime::currentMSecsSinceEpoch();
     connect(&m_inspectTimer, &QTimer::timeout, this, &TItemInfoDialogController::onInspectRequestTimeoutReached);
 
-    if (analysers::TAnalyserStorages* container = storages()) {
-        // itemTracking is null until connectToGameSession; connecting it here
-        // logs QObject::connect(ICharacterConfigurationBase, TItemInfoDialogController).
-        ensureItemTrackingConnection();
-        connect(container, &analysers::TAnalyserStorages::premiumTimeChanged, this, [this] {
-            Q_EMIT lootValueChanged();
-            Q_EMIT trackingChanged();
-            Q_EMIT premiumTimeChanged();
-        });
-        connect(container, &analysers::TAnalyserStorages::configurationLoadedForCharacter, this, [this] {
-            ensureItemTrackingConnection();
-            onCharacterConfigurationChanged();
-            Q_EMIT premiumTimeChanged();
-        });
-    }
-    // CIP connects the option storage to the loot value (its background).
-    if (m_pClientOptions)
-        connect(m_pClientOptions.data(), &config::TClientOptions::optionChanged, this, [this](const config::EClientOption id) {
-            if (id == config::EClientOption::colorizeLootStyle)
-                Q_EMIT lootValueChanged();
-        });
-
-    // The session's inspection results and forge classifications; again for each session.
-    connectToCurrentGameSession();
-    connect(tibia::game::TGameNotify::instance(), &tibia::game::TGameNotify::gameStarted, this,
-            &TItemInfoDialogController::connectToCurrentGameSession);
-    connect(tibia::game::TGameNotify::instance(), &tibia::game::TGameNotify::gameEnded, this, [this]() {
-        m_entriesBuilt = false;
-        resetInspect();
-    });
-
+    rebuildEntries();
     resetInspect();
 }
 
@@ -238,8 +200,6 @@ void TItemInfoDialogController::rebuildEntries()
             entries.push_back(cyclopediaEntry(type));
     }
     m_proxy.resetTypes(entries);
-    m_entriesBuilt = true;
-    setEnableTier(false);
 }
 
 bool TItemInfoDialogController::categorySupportsTiers(const int category) const
@@ -250,14 +210,14 @@ bool TItemInfoDialogController::categorySupportsTiers(const int category) const
 TAppearanceTypeFilter TItemInfoDialogController::currentFilter() const
 {
     const TAppearanceTypeFilterSelection classification = classificationFilterSelection(
-        m_enableTierAndClassificationSelection, game::currentGameSession(), m_indexOfSelectedClassification);
+        m_enableTierAndClassificationSelection, m_pGameSession.get(), m_indexOfSelectedClassification);
     // The four buttons are set by the proxy's setCategoryFilter / setNameFilter overloads; no tier drop-down here.
     return appearanceTypeFilter(false, false, false, false, classification, {});
 }
 
 void TItemInfoDialogController::updateAvailableClassifications()
 {
-    m_availableClassifications = classificationFilterEntries(m_enableTierAndClassificationSelection, game::currentGameSession());
+    m_availableClassifications = classificationFilterEntries(m_enableTierAndClassificationSelection, m_pGameSession.get());
     Q_EMIT availableClassificationsChanged();
 }
 
@@ -274,48 +234,39 @@ void TItemInfoDialogController::setClassificationIndex(const int index)
     Q_EMIT indexOfSelectedClassificationChanged();
 }
 
-void TItemInfoDialogController::setButtons(const bool level, const bool vocation, const bool oneHand, const bool twoHand)
+void TItemInfoDialogController::connectToGameSession(const std::shared_ptr<game::IGameSession>& GameSession)
 {
-    m_buttons[0] = level;
-    m_buttons[1] = vocation;
-    m_buttons[2] = oneHand;
-    m_buttons[3] = twoHand;
-}
-
-void TItemInfoDialogController::ensureItemTrackingConnection()
-{
-    // The loot list is the session's: follow the current one.
-    if (quickloot::TQuickLootBlackWhitelistStorage* list = lootBlackWhitelist(); list != m_connectedLootBlackWhitelist) {
-        QObject::disconnect(m_lootBlackWhitelistConnection);
-        m_lootBlackWhitelistConnection = {};
-        m_connectedLootBlackWhitelist = list;
-        if (list)
-            m_lootBlackWhitelistConnection = connect(list, &quickloot::TQuickLootBlackWhitelistStorage::configurationChangedFromUserInput,
-                                                     this, &TItemInfoDialogController::lootBlackWhitelistChanged);
+    hideDialogTab();
+    m_pGameSession = std::dynamic_pointer_cast<game::TGameSessionBase>(GameSession);
+    if (m_pGameSession) {
+        rebuildEntries();
+        m_proxy.connectToStorages(m_pGameSession->playerData(), m_pGameSession->itemPriceStorage().get(), m_pGameSession->itemTrackingStorage(),
+                                  nullptr, nullptr);
     }
-    if (m_itemTrackingConnected)
-        return;
-    cyclopedia::TItemTrackingStorage* tracking = itemTracking();
-    if (!tracking)
-        return;
-    connect(tracking, &cyclopedia::TItemTrackingStorage::configurationChangedFromUserInput, this,
-            &TItemInfoDialogController::trackingChanged);
-    m_itemTrackingConnected = true;
+    setEnableTier(false);
 }
 
 void TItemInfoDialogController::showDialogTab()
 {
     hideDialogTab();
-    if (const game::TGameSessionBase* session = game::currentGameSession())
-        m_proxy.connectToStorages(session->playerData(), session->itemPriceStorage().get(), session->itemTrackingStorage(), nullptr, nullptr);
-    else
-        m_proxy.disconnectFromStorages();
-    if (!m_entriesBuilt)
-        rebuildEntries();
-    m_shown = true;
-    ensureItemTrackingConnection();
-    onCharacterConfigurationChanged();
-    Q_EMIT premiumTimeChanged();
+    if (m_pGameSession) {
+        const config::TCharacterConfigurationManager* configuration = m_pGameSession->characterConfigurationManager().get();
+        m_connections.add(connect(m_pGameSession->gameProtocolMessageHandler().get(),
+                                  &game::TGameProtocolMessageHandler::inspectObjectDataReceived, this,
+                                  &TItemInfoDialogController::onInspectObjectDataReceived));
+        m_connections.add(connect(configuration, &config::TCharacterConfigurationManager::configurationChangedFromUserInput, this,
+                                  &TItemInfoDialogController::onCharacterConfigurationChanged));
+        m_connections.add(connect(configuration->itemPriceStorage(), &analysers::TItemPriceStorage::marketPricesAvailable, this,
+                                  &TItemInfoDialogController::lootValueChanged));
+        onCharacterConfigurationChanged();
+        m_proxy.connectToStorages(m_pGameSession->playerData(), m_pGameSession->itemPriceStorage().get(), m_pGameSession->itemTrackingStorage(),
+                                  nullptr, nullptr);
+    }
+    if (m_premiumTimeStorage) {
+        m_connections.add(connect(m_premiumTimeStorage.data(), &game::TPremiumTimeStorage::premiumTimeChanged, this,
+                                  &TItemInfoDialogController::premiumTimeChanged));
+        Q_EMIT premiumTimeChanged();
+    }
     setEnableTier(false);
     setClassificationIndex(-1);
 }
@@ -323,14 +274,9 @@ void TItemInfoDialogController::showDialogTab()
 void TItemInfoDialogController::hideDialogTab()
 {
     Q_EMIT disconnectFromControllerRequest();
-    m_shown = false;
-    m_proxy.setCategoryFilter(-1, false, false, false, false, {}, false);
-    // The list is emptied; showing the tab again reloads it.
-    m_proxy.resetEntries({});
-    m_entriesBuilt = false;
-    m_category = -1;
-    m_name.clear();
-    setButtons(false, false, false, false);
+    m_connections.disconnectAll();
+    m_proxy.resetFilters();
+    m_proxy.disconnectFromStorages();
     m_typeId = 0;
     Q_EMIT itemSelectedChanged();
     resetInspect();
@@ -350,21 +296,17 @@ void TItemInfoDialogController::requestCategorySelect(const int CategoryIdentifi
         setClassificationIndex(-1);
     }
     m_category = CategoryIdentifier;
-    m_name.clear();
-    setButtons(FilterByLevel, FilterByVocation, OnlyOneHanWeapons, OnlyTwoHandWeapons);
     m_proxy.setCategoryFilter(CategoryIdentifier, FilterByLevel, FilterByVocation, OnlyOneHanWeapons, OnlyTwoHandWeapons, currentFilter(), false);
 }
 
 void TItemInfoDialogController::requestNameSelect(const QString& NameFilter, const bool FilterByLevel, const bool FilterByVocation,
                                                   const bool OnlyOneHanWeapons, const bool OnlyTwoHandWeapons)
 {
-    m_name = NameFilter;
     m_category = -1;
     if (m_indexOfSelectedClassification < 0) {
         setEnableTier(true);
         setClassificationIndex(0);
     }
-    setButtons(FilterByLevel, FilterByVocation, OnlyOneHanWeapons, OnlyTwoHandWeapons);
     m_proxy.setNameFilter(NameFilter, FilterByLevel, FilterByVocation, OnlyOneHanWeapons, OnlyTwoHandWeapons, currentFilter(), false);
 }
 
@@ -373,7 +315,6 @@ void TItemInfoDialogController::onClassificationFilterWasSelected(const int Sele
                                                                   const bool OnlyTwoHandWeapons, const bool ShowLockerOnly)
 {
     setClassificationIndex(SelectedIndex);
-    setButtons(FilterByLevel, FilterByVocation, OnlyOneHandWeapons, OnlyTwoHandWeapons);
     if (NameFilter.isEmpty())
         m_proxy.setCategoryFilter(m_category, FilterByLevel, FilterByVocation, OnlyOneHandWeapons, OnlyTwoHandWeapons, currentFilter(),
                                   ShowLockerOnly);
@@ -384,8 +325,9 @@ void TItemInfoDialogController::onClassificationFilterWasSelected(const int Sele
 
 void TItemInfoDialogController::resetInspect()
 {
-    setInspectData(new TItemInspectData(QString(), 0, { { qtTrId("status").toStdString(), qtTrId("iteminfo_loading_second_column").toStdString() } },
-                                        this));
+    TInspectObjectData loading;
+    loading.details = { { qtTrId("status"), qtTrId("iteminfo_loading_second_column") } };
+    setInspectData(new TItemInspectData(loading, this));
     m_npcBuyData.clear();
     m_npcSellData.clear();
     Q_EMIT npcDataChanged();
@@ -404,21 +346,20 @@ void TItemInfoDialogController::setSelectedTypeId(const uint16_t typeId)
     Q_EMIT lootBlackWhitelistChanged();
 }
 
-analysers::TAnalyserStorages* TItemInfoDialogController::storages() const { return analysers::TAnalyserStorages::instance(); }
-
-analysers::TItemPriceStorage* TItemInfoDialogController::prices() const { return m_prices; }
+analysers::TItemPriceStorage* TItemInfoDialogController::prices() const
+{
+    return m_pGameSession ? m_pGameSession->characterConfigurationManager()->itemPriceStorage() : nullptr;
+}
 
 cyclopedia::TItemTrackingStorage* TItemInfoDialogController::itemTracking() const
 {
-    return storages() ? storages()->itemTracking() : nullptr;
+    return m_pGameSession ? m_pGameSession->characterConfigurationManager()->itemTrackingStorage() : nullptr;
 }
 
 quickloot::TQuickLootBlackWhitelistStorage* TItemInfoDialogController::lootBlackWhitelist() const
 {
-    return game::currentQuickLootBlackWhitelistStorage();
+    return m_pGameSession ? m_pGameSession->characterConfigurationManager()->quickLootBlackWhitelistStorage() : nullptr;
 }
-
-bool TItemInfoDialogController::hasCharacter() const { return storages() && storages()->hasCharacter(); }
 
 void TItemInfoDialogController::setPrimaryLootValueSource(const int source)
 {
@@ -430,7 +371,7 @@ void TItemInfoDialogController::setPrimaryLootValueSource(const int source)
 
 void TItemInfoDialogController::onCharacterConfigurationChanged()
 {
-    if (!hasCharacter() || !prices())
+    if (!m_pGameSession || !m_pGameSession->characterConfigurationManager()->isConfigurationLoaded())
         return;
     setPrimaryLootValueSource(prices()->primaryLootValueSource(m_typeId));
     Q_EMIT lootValueChanged();
@@ -438,48 +379,12 @@ void TItemInfoDialogController::onCharacterConfigurationChanged()
     Q_EMIT lootBlackWhitelistChanged();
 }
 
-void TItemInfoDialogController::connectToCurrentGameSession()
+void TItemInfoDialogController::onInspectObjectDataReceived(const std::vector<TInspectObjectData>& InspectObjectList,
+                                                            const game::EInspectionListWindow ClientWindow)
 {
-    disconnect(m_inspectionConnection);
-    disconnect(m_exaltationConnection);
-    m_inspectionConnection = {};
-    m_exaltationConnection = {};
-    for (const QMetaObject::Connection& connection : m_priceConnections)
-        disconnect(connection);
-    m_priceConnections.clear();
-    const game::TGameSessionBase* session = game::currentGameSession();
-    m_prices = session ? session->itemPriceStorage().get() : nullptr;
-    if (!session)
+    if (ClientWindow != CyclopediaInspection)
         return;
-    // The session's item prices: the loot value follows their changes.
-    if (m_prices) {
-        m_priceConnections.push_back(connect(m_prices.data(), &analysers::TItemPriceStorage::configurationChangedFromUserInput, this,
-                                             &TItemInfoDialogController::lootValueChanged));
-        m_priceConnections.push_back(
-            connect(m_prices.data(), &analysers::TItemPriceStorage::marketPricesAvailable, this, &TItemInfoDialogController::lootValueChanged));
-    }
-    // The protocol handler reports the Cyclopedia's item inspections with the
-    // inspect dialog's.
-    if (const auto& handler = session->gameProtocolMessageHandler())
-        m_inspectionConnection = connect(handler.get(), &game::TGameProtocolMessageHandler::inspectObjectDataReceived, this,
-                                         [this](const std::vector<TInspectObjectData>& list, const game::EInspectionListWindow window) {
-                                             onInspectObjectDataReceived(game::toItemInspectionData(list, window));
-                                         });
-    // The forge's classifications are the filter's entries.
-    if (const auto& forge = session->exaltationStorage())
-        m_exaltationConnection = connect(forge.get(), &exaltation::TExaltationStorage::baseDataChanged, this, [this] {
-            if (m_enableTierAndClassificationSelection)
-                updateAvailableClassifications();
-        });
-}
-
-void TItemInfoDialogController::onInspectObjectDataReceived(const ItemInspectionData& data)
-{
-    // CIP answers only the Cyclopedia's inspections; the details are the
-    // first inspected object, or none.
-    if (data.inspectionType != CyclopediaInspection || !m_shown || m_typeId == 0)
-        return;
-    setInspectData(new TItemInspectData(QString::fromStdString(data.name), m_typeId, data.descriptions, this));
+    setInspectData(InspectObjectList.empty() ? nullptr : new TItemInspectData(InspectObjectList.front(), this));
 }
 
 void TItemInfoDialogController::setInspectData(TItemInspectData* data)
@@ -495,11 +400,10 @@ void TItemInfoDialogController::requestItemSelect(const int AppearanceId)
 {
     resetInspect();
     setSelectedTypeId(static_cast<uint16_t>(AppearanceId));
-    if (const game::TGameSessionBase* session = game::currentGameSession(); session && session->isOnline()) {
+    if (m_pGameSession) {
         const qint64 now = QDateTime::currentMSecsSinceEpoch();
         m_inspectTimer.start(static_cast<int>(std::max(InspectMinimumDelay, m_lastInspect + InspectInterval - now)));
-        if (prices())
-            setPrimaryLootValueSource(prices()->primaryLootValueSource(m_typeId));
+        setPrimaryLootValueSource(prices()->primaryLootValueSource(m_typeId));
     }
     if (itemType(m_pAppearancesManager.get(), m_typeId))
         updateNpcData();
@@ -507,12 +411,10 @@ void TItemInfoDialogController::requestItemSelect(const int AppearanceId)
 
 void TItemInfoDialogController::onInspectRequestTimeoutReached()
 {
-    const game::TGameSessionBase* session = game::currentGameSession();
-    if (m_typeId == 0 || !session || !session->isOnline())
+    if (!m_pGameSession || m_typeId == 0)
         return;
     m_lastInspect = QDateTime::currentMSecsSinceEpoch();
-    if (session->cyclopediaProtocolMessageHandler())
-        session->cyclopediaProtocolMessageHandler()->sendInspectCyclopediaObject(m_typeId);
+    m_pGameSession->cyclopediaProtocolMessageHandler()->sendInspectCyclopediaObject(m_typeId);
 }
 
 void TItemInfoDialogController::updateNpcData()
@@ -568,9 +470,7 @@ QString TItemInfoDialogController::lootValueString() const
 
 QString TItemInfoDialogController::lootValueBackgroundUrlSource() const
 {
-    if (m_typeId == 0 || !hasCharacter())
-        return {};
-    if (!m_pClientOptions || m_pClientOptions->colorizeLootStyle() == 0 || !prices())
+    if (m_typeId == 0 || !prices() || m_pClientOptions->colorizeLootStyle() == 0)
         return {};
     const int level = prices()->lootValueLevel(m_typeId);
     if (level == 0)
@@ -578,13 +478,13 @@ QString TItemInfoDialogController::lootValueBackgroundUrlSource() const
     return QStringLiteral("image://%1/%2").arg(QStringLiteral("containerslot-glowingborders")).arg(level - 1);
 }
 
-bool TItemInfoDialogController::isTracked() const { return m_typeId && itemTracking() && itemTracking()->isTracked(m_typeId); }
+bool TItemInfoDialogController::isTracked() const { return itemTracking() && itemTracking()->isTracked(m_typeId); }
 
 bool TItemInfoDialogController::canTrackAdditionalItems() const { return itemTracking() && !itemTracking()->isTrackedItemListFull(); }
 
 bool TItemInfoDialogController::isLootBlackWhitelisted() const
 {
-    return m_typeId && lootBlackWhitelist() && lootBlackWhitelist()->isListed(m_typeId);
+    return lootBlackWhitelist() && lootBlackWhitelist()->isListed(m_typeId);
 }
 
 bool TItemInfoDialogController::canBlackWhitelistAdditionalItems() const { return lootBlackWhitelist() && !lootBlackWhitelist()->isListFull(); }
@@ -593,21 +493,31 @@ int TItemInfoDialogController::blackWhiteListType() const { return lootBlackWhit
 
 void TItemInfoDialogController::requestPrimaryLootValueSelect(const int PrimaryLootValueSource)
 {
-    if (m_typeId == 0 || !hasCharacter() || !prices())
+    if (!m_pGameSession || !m_pGameSession->characterConfigurationManager()->isConfigurationLoaded())
         return;
-    prices()->setPrimaryLootValueSource(m_typeId, PrimaryLootValueSource);
+    if (prices()->setPrimaryLootValueSource(m_typeId, PrimaryLootValueSource))
+        sendChangedLootPrice();
     Q_EMIT lootValueChanged();
+}
+
+void TItemInfoDialogController::sendChangedLootPrice()
+{
+    if (!m_pGameSession)
+        return;
+    const std::shared_ptr<creatures::TCreature> player = m_pGameSession->playerCreature().lock();
+    const std::shared_ptr<analysers::TPartyHuntStorage>& partyHunt = m_pGameSession->partyHuntStorage();
+    if (player && player->isPartyMember() && player->creatureId() == partyHunt->leaderId() && partyHunt->priceType() == 1)
+        m_pGameSession->cyclopediaProtocolMessageHandler()->sendPartyHuntObjectPrices({ m_typeId });
 }
 
 void TItemInfoDialogController::requestCustomSaleValue(const QString& CustomSaleValueText)
 {
-    if (m_typeId == 0 || !prices())
+    // Not a number: 0.
+    const auto price = static_cast<quint32>(CustomSaleValueText.toInt());
+    if (!prices() || prices()->customSalePrice(m_typeId) == price)
         return;
-    bool ok = false;
-    int value = CustomSaleValueText.toInt(&ok);
-    if (!ok)
-        value = 0;
-    prices()->setCustomSalePrice(m_typeId, static_cast<quint32>(value));
+    if (prices()->setCustomSalePrice(m_typeId, price))
+        sendChangedLootPrice();
     Q_EMIT lootValueChanged();
 }
 
@@ -619,23 +529,23 @@ void TItemInfoDialogController::requestOpenStoreWithPremiumTime()
 
 void TItemInfoDialogController::requestItemTracking(const bool TrackItem)
 {
-    if (m_typeId != 0 && itemTracking()) {
-        if (TrackItem)
-            itemTracking()->trackItem(m_typeId, false, true);
-        else
-            itemTracking()->untrackItem(m_typeId);
-    }
+    if (!itemTracking())
+        return;
+    if (TrackItem)
+        itemTracking()->trackItem(m_typeId, false, true);
+    else
+        itemTracking()->untrackItem(m_typeId);
     Q_EMIT trackingChanged();
 }
 
 void TItemInfoDialogController::requestItemBlackWhitelisting(const bool BlackWhitelistItem)
 {
-    // The storage's list change tells QML.
-    if (m_typeId != 0 && lootBlackWhitelist()) {
+    // The configuration's change tells QML.
+    if (lootBlackWhitelist()) {
         if (BlackWhitelistItem)
-            lootBlackWhitelist()->addItem(static_cast<uint16_t>(m_typeId));
+            lootBlackWhitelist()->addItem(m_typeId);
         else
-            lootBlackWhitelist()->removeItem(static_cast<uint16_t>(m_typeId));
+            lootBlackWhitelist()->removeItem(m_typeId);
     }
 }
 
@@ -649,8 +559,6 @@ void TItemInfoDialogController::onWeaponProficiencyDialogButtonClicked()
 
 void TItemInfoDialogController::showType(const uint16_t typeId)
 {
-    m_category = -1;
-    m_name.clear();
     m_proxy.setTypeFilter(typeId);
     requestItemSelect(typeId);
     Q_EMIT itemListSelectionRequest(0);
@@ -659,9 +567,12 @@ void TItemInfoDialogController::showType(const uint16_t typeId)
 TCyclopediaDialogContext TItemInfoDialogController::captureContext() const
 {
     TItemInfoCyclopediaContext context;
-    context.category = m_category;
-    context.name = m_name;
-    std::copy(std::begin(m_buttons), std::end(m_buttons), std::begin(context.buttons));
+    context.category = m_proxy.category();
+    context.name = m_proxy.name();
+    context.buttons[0] = m_proxy.filterByLevel();
+    context.buttons[1] = m_proxy.filterByVocation();
+    context.buttons[2] = m_proxy.onlyOneHandWeapons();
+    context.buttons[3] = m_proxy.onlyTwoHandWeapons();
     context.typeId = m_typeId;
     return context;
 }

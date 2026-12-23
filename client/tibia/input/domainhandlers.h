@@ -1,7 +1,7 @@
 #pragma once
 
 #include "app/launcherenv.h"
-#include "gameactionhandlers.h"
+#include "gameaction.h"
 #include "shared/tibiaclipboardhelper.h"
 
 #include <cip_gen.h>

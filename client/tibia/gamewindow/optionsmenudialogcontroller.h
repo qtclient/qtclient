@@ -12,7 +12,6 @@
 
 #include <QJsonObject>
 #include <QPointer>
-#include <QTimer>
 #include <QUrl>
 
 #include <atomic>
@@ -88,6 +87,8 @@ public:
     /// The game session (CIP +0xc08) began or ended.
     void setInGame(bool inGame);
     /// The hotkeys page's spell assign dialog follows the session.
+    /// CIP: the shown frame rate from the frame timing, set when it changed.
+    void onBeforeRenderFrame();
     void connectToGameSession(const std::shared_ptr<game::IGameSession>& GameSession) { m_hotkeys->connectToGameSession(GameSession); }
     /// CIP: how the pages publish game actions. START_TARGET_SELECTION hides
     /// the dialog until TARGET_SELECTION_FINISHED.
@@ -144,8 +145,6 @@ public:
 
     QString currentFrameRate() const override;
 
-    void afterShow() override;
-    void afterHide() override;
 
 private:
     struct Page
@@ -190,8 +189,6 @@ private:
     /// and rotation key messages Apply shows), the about dialog and the hotkey
     /// page's dialogs, then saves the options file.
     void closeSubDialogs();
-    /// CIP: the shown frame rate from the frame timing, set when it changed.
-    void onBeforeRenderFrame();
     void setFrameRate(double frameRate);
 
     /// CIP +0x80.
@@ -227,7 +224,6 @@ private:
     bool m_hiddenForTargetSelection = false;
     client::TGameClient* m_gameClient = nullptr;
 
-    QTimer m_frameRateTimer;
     /// CIP +0xbe0.
     double m_frameRate = 0.0;
 

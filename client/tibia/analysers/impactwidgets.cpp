@@ -9,10 +9,10 @@
 #include "gamewindow/contextmenucontroller.h"
 #include "gamewindow/genericentertextdialogcontroller.h"
 #include "input/gameaction.h"
-#include "input/gameactionhandlers.h"
 
 #include <tibia/game/gamenotify.h>
 
+#include <QDateTime>
 #include <QJsonObject>
 #include <QLocale>
 #include <QQuickItem>
@@ -211,6 +211,16 @@ TImpactWidgetController::TImpactWidgetController(TImpactStorage* storage, QQuick
     widget()->createItem(QStringLiteral("ImpactWidget.qml"));
     if (QQuickItem* item = quickItem())
         connect(item, &QObject::destroyed, this, &TImpactWidgetController::onWidgetQuickItemDestroyed);
+}
+
+void TImpactWidgetController::setPremiumTimeStorage(game::TPremiumTimeStorage* premiumTimeStorage)
+{
+    if (m_premiumTimeStorage)
+        disconnect(m_premiumTimeStorage, &game::TPremiumTimeStorage::premiumTimeChanged, this, &TImpactWidgetController::optionsChanged);
+    m_premiumTimeStorage = premiumTimeStorage;
+    if (m_premiumTimeStorage)
+        connect(m_premiumTimeStorage, &game::TPremiumTimeStorage::premiumTimeChanged, this, &TImpactWidgetController::optionsChanged);
+    Q_EMIT optionsChanged();
 }
 
 TImpactWidgetController::~TImpactWidgetController() { delete m_targetDialog; }
@@ -761,17 +771,26 @@ QHash<int, QByteArray> TPartyHuntMembersListModel::roleNames() const
     return roles;
 }
 
-void TPartyHuntMembersListModel::setMembers(const std::vector<TPartyHuntStorage::Member>& members, const quint32 leaderId)
+void TPartyHuntMembersListModel::setMembers(const std::vector<TPartyHuntStorage::Member>& members)
 {
     beginResetModel();
     m_members = members;
-    m_leaderId = leaderId;
     endResetModel();
+}
+
+void TPartyHuntMembersListModel::setLeaderId(const quint32 leaderId)
+{
+    if (m_leaderId == leaderId)
+        return;
+    m_leaderId = leaderId;
+    if (rowCount() != 0)
+        Q_EMIT dataChanged(index(0), index(rowCount() - 1), { IsLeader });
 }
 
 namespace {
 
 constexpr auto PartyHuntOptionsKey = "partyHuntAnalyserOptions";
+constexpr int SessionLengthIntervalMs = 7000;
 
 }
 
@@ -784,12 +803,19 @@ TPartyHuntWidgetController::TPartyHuntWidgetController(TPartyHuntStorage* storag
     m_proxy->setSourceModel(m_model);
     m_proxy->sort(0);
     m_partyMemberModel = QVariant::fromValue<QObject*>(m_proxy);
-    connect(m_storage, &TPartyHuntStorage::changed, this, &TPartyHuntWidgetController::onPartyHuntDataChanged);
+    m_sessionLengthTimer.setInterval(SessionLengthIntervalMs);
+    connect(&m_sessionLengthTimer, &QTimer::timeout, this, &TPartyHuntWidgetController::sessionLengthChanged);
+    connect(m_storage, &TPartyHuntStorage::partyHuntDataChanged, this, &TPartyHuntWidgetController::partyHuntDataChanged);
+    connect(m_storage, &TPartyHuntStorage::sessionStartChanged, this, &TPartyHuntWidgetController::sessionLengthChanged);
+    connect(m_storage, &TPartyHuntStorage::lootTypeChanged, this, &TPartyHuntWidgetController::lootTypeChanged);
+    connect(m_storage, &TPartyHuntStorage::partyHuntDataChanged, this, &TPartyHuntWidgetController::onPartyHuntDataChanged);
+    connect(m_storage, &TPartyHuntStorage::partyLeaderIDChanged, this, &TPartyHuntWidgetController::onPartyLeaderIDChanged);
     // Host: the widget outlives a character switch; the next session's own creature.
     connect(tibia::game::TGameNotify::instance(), &tibia::game::TGameNotify::gameStarted, this,
             &TPartyHuntWidgetController::tryConnectToPlayerPartyStateSignal);
     tryConnectToPlayerPartyStateSignal();
     onPartyHuntDataChanged();
+    onPartyLeaderIDChanged();
     widget()->createItem(QStringLiteral("PartyHuntWidget.qml"));
     if (QQuickItem* item = quickItem())
         connect(item, &QObject::destroyed, this, &TPartyHuntWidgetController::onWidgetQuickItemDestroyed);
@@ -852,23 +878,38 @@ void TPartyHuntWidgetController::tryConnectToPlayerPartyStateSignal()
     onPlayerPartyFlagChagned();
 }
 
-void TPartyHuntWidgetController::onPlayerPartyFlagChagned() { onPartyHuntDataChanged(); }
-
-void TPartyHuntWidgetController::onPartyHuntDataChanged()
+bool TPartyHuntWidgetController::isPlayerInParty() const
 {
-    m_model->setMembers(m_storage->members(), m_storage->leaderId());
-    Q_EMIT partyHuntDataChanged();
-    Q_EMIT sessionLengthChanged();
-    Q_EMIT lootTypeChanged();
+    const creatures::TCreatureStorage* const storage = tibia::game::currentCreatureStorage();
+    const std::shared_ptr<creatures::TCreature> player = storage ? storage->player() : nullptr;
+    return player && player->isPartyMember();
 }
 
-void TPartyHuntWidgetController::onPartyLeaderIDChanged() { onPartyHuntDataChanged(); }
+quint32 TPartyHuntWidgetController::sessionEnd() const
+{
+    return isPlayerInParty() ? static_cast<quint32>(QDateTime::currentSecsSinceEpoch()) : m_partyStateChangedAt;
+}
+
+void TPartyHuntWidgetController::onPlayerPartyFlagChagned()
+{
+    if (isPlayerInParty())
+        m_sessionLengthTimer.start();
+    else
+        m_sessionLengthTimer.stop();
+    m_partyStateChangedAt = static_cast<quint32>(QDateTime::currentSecsSinceEpoch());
+    Q_EMIT sessionLengthChanged();
+}
+
+void TPartyHuntWidgetController::onPartyHuntDataChanged() { m_model->setMembers(m_storage->members()); }
+
+void TPartyHuntWidgetController::onPartyLeaderIDChanged() { m_model->setLeaderId(m_storage->leaderId()); }
 
 QVariant TPartyHuntWidgetController::partyMemberModel() const { return m_partyMemberModel; }
 
 QString TPartyHuntWidgetController::sessionLengthString() const
 {
-    const qint64 minutes = m_storage->sessionSeconds() / 60;
+    const quint32 start = m_storage->sessionStart();
+    const quint32 minutes = start == 0 ? 0 : (sessionEnd() - start) / 60;
     return QStringLiteral("%1:%2h").arg(minutes / 60, 2, 10, QLatin1Char('0')).arg(minutes % 60, 2, 10, QLatin1Char('0'));
 }
 
@@ -948,13 +989,17 @@ QString TPartyHuntWidgetController::exportText() const
 {
     QStringList lines;
     const auto line = [&lines](const QString& label, const QString& value) { lines.append(QStringLiteral("%1: %2").arg(label, value)); };
+    if (const quint32 start = m_storage->sessionStart(); start != 0)
+        lines.append(qtTrId("huntinganalyser_session_time").arg(format::dateTime(start)).arg(format::dateTime(sessionEnd())));
     line(qtTrId("huntinganalyser_sessionlength"), sessionLengthString());
     line(qtTrId("partyhunt_loot_type_label"), lootTypeString());
     line(qtTrId("huntinganalyser_gain"), format::grouped(static_cast<qint64>(totalGain())));
     line(qtTrId("huntinganalyser_waste"), format::grouped(static_cast<qint64>(totalWaste())));
     line(qtTrId("huntinganalyser_gain_waste_sum"), format::grouped(totalBalance()));
     const auto memberLine = [&lines](const QString& label, const QString& value) { lines.append(QStringLiteral("\t%1: %2").arg(label, value)); };
-    for (const TPartyHuntStorage::Member& member : m_storage->members()) {
+    std::vector<TPartyHuntStorage::Member> members = m_storage->members();
+    std::sort(members.begin(), members.end(), [](const TPartyHuntStorage::Member& a, const TPartyHuntStorage::Member& b) { return a.name < b.name; });
+    for (const TPartyHuntStorage::Member& member : members) {
         lines.append(member.id == m_storage->leaderId() ? QStringLiteral("%1 (Leader)").arg(member.name) : member.name);
         memberLine(qtTrId("huntinganalyser_gain"), format::grouped(member.loot));
         memberLine(qtTrId("huntinganalyser_waste"), format::grouped(member.supplies));

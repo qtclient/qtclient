@@ -111,8 +111,8 @@ public:
     /// CIP: the balance of a named (quest flag) currency.
     void setQuestFlagCurrencyBalance(int balance);
     int questFlagCurrencyBalance() const { return m_questFlagCurrencyBalance; }
-    /// CIP: gold (bank and inventory), the currency objects carried, or the
-    /// named currency's balance.
+    /// CIP: gold (bank and inventory), or the named currency's balance. The
+    /// trade counts an object currency itself.
     uint64_t money() const;
     uint64_t bankBalance() const;
     uint64_t inventoryBalance() const;

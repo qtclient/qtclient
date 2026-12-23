@@ -3,7 +3,7 @@
 #include "gamewindow/contextmenucontroller.h"
 #include "gamewindow/dialogmanager.h"
 #include "gamewindow/mousecursorcontroller.h"
-#include "input/gameactionhandlers.h"
+#include "input/gameaction.h"
 #include "minimap/minimapmarkeroverlaycontroller.h"
 #include "minimap/minimapmarkerqmlrenderinfo.h"
 #include "minimap/minimapmarkerrenderprovider.h"

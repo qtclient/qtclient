@@ -12,7 +12,7 @@
 #include "gamewindow/assignactiondialogs.h"
 #include "gamewindow/mousecursorcontroller.h"
 #include "input/inputciptypes.h"
-#include "input/gameactionhandlers.h"
+#include "input/gameaction.h"
 #include "input/keyboardshortcuthandler.h"
 #include "spells/spellinfostorage.h"
 #include "spells/spellsciptypes.h"

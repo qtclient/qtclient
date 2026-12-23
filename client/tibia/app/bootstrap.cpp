@@ -7,6 +7,7 @@
 #include "mods/registry.h"
 #include "overrideinterceptor.h"
 #include "packqmlinterceptor.h"
+#include "portalurls.h"
 #include "qmldisk.h"
 #ifdef TIBIA_WITH_GAMECORE
 #include "client/gameapplication.h"
@@ -62,7 +63,8 @@ constexpr Renderer Renderers[] = {
     { 10, "d3d12", QSGRendererInterface::Direct3D12 },
 };
 
-/// CIP's strings name the client and the game "Tibia"; show the application name instead.
+/// CIP's strings name the client and the game "Tibia"; show the application name instead,
+/// and this deployment's website for www.tibia.com.
 /// Tibia Coins and Embrace of Tibia are game content the server and store use by name.
 class AppNameTranslator final : public QTranslator
 {
@@ -71,7 +73,7 @@ public:
 
     QString translate(const char* context, const char* sourceText, const char* disambiguation, int n) const override
     {
-        QString text = QTranslator::translate(context, sourceText, disambiguation, n);
+        QString text = PortalUrls::withWebsite(QTranslator::translate(context, sourceText, disambiguation, n));
         if (text.contains(QLatin1String("Tibia"))) {
             static const QRegularExpression name(QStringLiteral("(?<!Embrace of )\\bTibia\\b(?! Coin)"));
             text.replace(name, QCoreApplication::applicationName());

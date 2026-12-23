@@ -8,7 +8,6 @@
 
 #include "gamewindow/genericentertextdialogcontroller.h"
 #include "input/gameaction.h"
-#include "input/gameactionhandlers.h"
 #include "qmlcomponents/outfitpalette.h"
 #include "qmlcomponents/outfittypes.h"
 

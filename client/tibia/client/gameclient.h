@@ -320,6 +320,9 @@ public:
     worldmap::TWorldMapViewport* worldMapViewport() const;
     /// Pack-facing façade (signals + peels). Same instance for the process lifetime.
     runtime::TGameHost* gameHost() const { return m_gameHost; }
+    /// The game window's target selection; null before the game window exists
+    /// (in gameclientgamewindow.cpp).
+    gamewindow::TTargetSelectionController* targetSelectionController() const;
     /// Tick-to-swap durations for the FPS indicator's currentFrameCount.
     worldmap::TFrameDurationRing* frameDurations() const { return m_frameDurations.get(); }
     /// CIP: the frame rate over the last second (read by the FPS indicator and the options).
@@ -356,6 +359,8 @@ public:
 
     /// The login service's answer for this account; empty before login.
     const authentication::LoginResult& account() const { return m_account; }
+    /// The authentication's login request uploader (the play session and characters it last received).
+    authentication::TLoginRequestUploader* loginRequestUploader() const;
     /// The password of a password login (empty after a launcher login): CIP's
     /// game session login data (+0x18) the chat refuses to send .
     const QString& accountPassword() const { return m_options.password; }
@@ -365,17 +370,8 @@ public:
     void refreshAccount(const QJsonObject& reply);
     /// Password login from the product login dialog (`make client-start` without SSO).
     void submitCredentials(const QString& account, const QString& password);
-    /// CIP Change Character: show CharacterSelection while online.
-    void openCharacterSelectionForSwitch();
-    /// Hide CharacterSelection without logging out / quitting (in-game Switch toggle).
-    void closeCharacterSelection();
     /// CIP Ctrl/Cmd+G / sidebar Switch: toggle in-game CharacterSelection while online.
     void toggleCharacterSelectionForSwitch();
-    /// Start screen must show the character list or the login mask, never neither.
-    void ensureLoginSurface();
-    /// Abort on CIP's connecting dialog: drop the login HTTP request, or the
-    /// game connection if the world is not entered yet.
-    void abortPendingEnter();
     /// Pack ABI: another character while online. The character selection
     /// logs it in (CipSoft's path: this character logs out, the chosen one
     /// logs in once the session disconnected). False when offline or the
@@ -408,10 +404,10 @@ Q_SIGNALS:
     void loginCredentialsNeeded();
     /// A login HTTP request was just sent (password or launcher session).
     void loginStarted();
-    /// The account's characters are in characterSelection; show CharacterSelection.qml.
+    /// Host: the login machine opened the character selection / it closed again.
     void characterSelectionRequested();
     void characterSelectionClosed();
-    /// Cancel on the login-page character list: show the start-screen login mask again.
+    /// The login was aborted: show the start-screen login mask again.
     void returnToLoginRequested();
     /// A character change was requested: the current character logs out first.
     void characterSwitchRequested(const QString& characterName);
@@ -590,12 +586,12 @@ private:
     /// The game window's controller; null before the game window exists
     /// (in gameclientgamewindow.cpp).
     gamewindow::TGameWindowController* gameWindowController() const;
-    /// The game window's target selection; null before the game window exists
-    /// (in gameclientgamewindow.cpp).
-    gamewindow::TTargetSelectionController* targetSelectionController() const;
     struct TGameWindow;
-    /// CIP (before each frame): the game window's per-frame steps (the death dialog's countdown).
-    void beforeRenderFrameGameWindow();
+    /// CIP (before each frame): the options dialog's frame rate, with or
+    /// without a session.
+    void beforeRenderFrameOptionsDialog();
+    /// CIP (before each frame): the game window's per-frame steps in a session.
+    void beforeRenderFrameGameWindow(const game::TGameSessionBase& session);
     struct TGameWindowDeleter
     {
         void operator()(TGameWindow* gameWindow) const;
@@ -621,7 +617,6 @@ private:
     /// CIP: makes the authentication process controller and its parts for the
     /// login service at `LoginUrl`, then connects the game client to them.
     void createAuthenticationProcessController(const QUrl& LoginUrl);
-    authentication::TLoginRequestUploader* loginRequestUploader() const;
     /// Host glue: the character selection's choice is the authentication
     /// process controller's character login (it then asks the client to
     /// connect).
@@ -673,6 +668,8 @@ private:
     /// The game window's disconnect reaction; null before the game window exists.
     gamewindow::TGameSessionDisconnectReactionController* gameSessionDisconnectReactionController() const;
     void fail(const QString& message);
+    /// characterSelectionRequested / characterSelectionClosed after a step of the login machine.
+    void announceCharacterSelection();
     /// CIP: under the render time lock: the render time measurement starts,
     /// a frame starts on the sliding frame counter and the FPS history's
     /// counter, and the FPS drops logger gets the last frame's duration.

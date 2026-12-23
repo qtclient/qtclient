@@ -23,11 +23,9 @@ class TMessageDialogController;
 
 namespace tibia {
 namespace app {
-class TLoginWaitDialogController;
 
 /// CIP start-screen session chrome around TGameClient (stock qtclient host):
-/// - login / game errors close the wait dialog (the application shows them);
-/// - WaitDialog while the character list loads and while entering the world;
+/// - the login mask hides while a login is sent and shows again when it fails;
 /// - CreateAccountDialog from the login mask;
 /// - CreateCharacterDialog from the character list / SHOW_CREATE_CHARACTER_DIALOG;
 /// - keep_renderer_after_restart after a graphics-engine change restart.
@@ -52,22 +50,16 @@ public:
     void installCreateCharacter(gamewindow::TCreateCharacterDialogController* controller);
 
     void openCreateAccount();
-    /// CIP's connecting dialog closes (the game session disconnected).
-    void closeConnectingDialog();
 
 private:
-    void openCreateCharacter(bool accountHasNoCharacters);
-    void openCreateCharacterIfAccountEmpty();
     void promptKeepGraphicsEngine();
-    void bindLoginWait(gamewindow::TGameWindowController* gameWindow);
+    void bindLoginMask(gamewindow::TGameWindowController* gameWindow);
     void wireCreateCharacter();
 
     client::TGameClient* m_client;
     gamewindow::TGameWindowController* m_gameWindow = nullptr;
     QUrl m_createAccountService;
-    TLoginWaitDialogController* m_loginWait = nullptr;
     gamewindow::TMessageDialogController* m_keepRenderer = nullptr;
-    QMetaObject::Connection m_createCharacterIfEmpty;
     QMetaObject::Connection m_characterCreated;
 
 public Q_SLOTS:

@@ -98,7 +98,9 @@ public:
 
     void setSidebarOptions(config::TSidebarOptions* options);
     /// The gauges and graphs need premium time.
-    void setPremiumTimeStorage(game::TPremiumTimeStorage* premiumTimeStorage) { m_premiumTimeStorage = premiumTimeStorage; }
+    /// Keeps the premium time storage; its premiumTimeChanged becomes
+    /// optionsChanged (the gauge and graph are premium features).
+    void setPremiumTimeStorage(game::TPremiumTimeStorage* premiumTimeStorage);
 
     QString damageSumString() const override;
     QString maxDpsString() const override;
@@ -297,7 +299,8 @@ public:
     int rowCount(const QModelIndex& parent = {}) const override;
     QVariant data(const QModelIndex& index, int role) const override;
     QHash<int, QByteArray> roleNames() const override;
-    void setMembers(const std::vector<TPartyHuntStorage::Member>& members, quint32 leaderId);
+    void setMembers(const std::vector<TPartyHuntStorage::Member>& members);
+    void setLeaderId(quint32 leaderId);
 
 private:
     std::vector<TPartyHuntStorage::Member> m_members;
@@ -359,14 +362,21 @@ private Q_SLOTS:
 
 private:
     QString exportText() const;
+    bool isPlayerInParty() const;
+    /// Now while the player is in a party, else when they left it.
+    quint32 sessionEnd() const;
 
     TPartyHuntStorage* m_storage;
+    /// The session length is read again while the player is in a party.
+    QTimer m_sessionLengthTimer;
     QPointer<game::TPremiumTimeStorage> m_premiumTimeStorage;
     TPartyHuntMembersListModel* m_model;
     gamewindow::TPartyHuntMembersListModelSortFilterProxy* m_proxy;
     QPointer<config::TSidebarOptions> m_options;
     /// The own creature whose party flag signal is connected.
     QPointer<QObject> m_partyStateCreature;
+    /// When the party state last changed (seconds since the epoch).
+    quint32 m_partyStateChangedAt = 0;
 };
 
 }

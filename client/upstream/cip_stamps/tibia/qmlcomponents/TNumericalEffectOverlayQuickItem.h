@@ -7,11 +7,11 @@ namespace tibia {
   namespace qmlcomponents {
     class TNumericalEffectOverlayQuickItem {
     public:
-      // b1/e080f1449c66ceac @ 0x1010edf90
+      // b1/d2481e6e9248abe7 @ 0x1010f0420
       void geometryChange();
-      // b1/e8b0cd3459d4c8b8 @ 0x1010eda50
+      // b1/e8b0cd3459d4c8b8 @ 0x1010efee0
       void v0_10();
-      // b1/10aa6c128385973b @ 0x1010eda80
+      // b1/45bd027e635daa51 @ 0x1010eff10
       void v1_10();
     };
   } // namespace qmlcomponents

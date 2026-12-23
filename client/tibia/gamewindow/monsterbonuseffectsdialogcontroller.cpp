@@ -12,7 +12,6 @@
 #include "game/gamesessionbase.h"
 #include "gamewindow/messagedialogcontroller.h"
 #include "input/gameaction.h"
-#include "input/gameactionhandlers.h"
 #include "qmlcomponents/texthelper.h"
 
 #include <client/const.h>

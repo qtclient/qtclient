@@ -80,6 +80,8 @@ TGemMods gemMods(const TGem& gem);
 bool sameMods(const TGem& a, const TGem& b);
 /// The vessels hold the same gem: its id and domain.
 bool sameGem(const TGem& a, const TGem& b);
+/// The gems have the same id and mods.
+bool sameGemAndMods(const TGem& a, const TGem& b);
 
 /// A skill wheel configuration: the vocation (1 knight .. 5 monk), the points of the 36 slices
 /// and the gem record socketed in each vessel (0..7).
@@ -92,8 +94,11 @@ struct TWheel
     bool operator==(const TWheel& other) const;
 };
 
+/// The id of a gem that is in no inventory (a gem of an imported code).
+constexpr int NoGemId = 0xffff;
+
 /// The gem goes into the vessel when its quality is the vessel's; it leaves the other vessel that
-/// holds a gem with its id. False (nothing changes) for another quality.
+/// holds a gem with its id (unless it has none). False (nothing changes) for another quality.
 bool socketGem(TWheel& wheel, const TGem& gem, int vessel);
 /// The vessel is emptied.
 void unsocketGem(TWheel& wheel, int vessel);
@@ -298,7 +303,7 @@ int modGradePoints(const TGrades& basicGrades, const TGrades& supremeGrades);
 /// CIP: `<K|P|S|D|M>1` and the url base64 (no padding) of the raw deflated 36 slice points
 /// and the mods of the 8 vessels' gems.
 QString encodeWheelCode(const TWheel& wheel);
-/// CIP: that format (`<letter>0` carries no gems; a decoded gem's id is its vessel index), or the
+/// CIP: that format (`<letter>0` carries no gems; a decoded gem has no id), or the
 /// legacy `EK|RP|MS|ED|EM` + 48 base64 characters of the slice points; empty on any decoding error.
 std::optional<TWheel> decodeWheelCode(const QString& code);
 /// Every vessel holding a gem has exactly the mods of its fixed quality: a lesser vessel neither

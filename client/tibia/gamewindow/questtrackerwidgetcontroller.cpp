@@ -7,7 +7,6 @@
 #include "gamewindow/questlogcontroller.h"
 #include "mods/mission_backend.h"
 #include "input/gameaction.h"
-#include "input/gameactionhandlers.h"
 
 
 #include <QDateTime>

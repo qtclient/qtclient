@@ -1064,13 +1064,13 @@ Item {
 
               upperPaneResizeCallback: mapWindowPane.calculateValidHeightForDesiredHeight
 
-              onVisibleChanged: () => {
+              onVisibleChanged: {
                 if (!visible && controller) {
                   controller.closeOpenMultiActionButtons();
                 }
               }
 
-              onLayoutChanged: () => {
+              onLayoutChanged: {
                 Qt.callLater( () => {
                   if(controller) {
                     controller.upperPaneHeight = gamewindowSplitView.upperPaneUserSetHeight;

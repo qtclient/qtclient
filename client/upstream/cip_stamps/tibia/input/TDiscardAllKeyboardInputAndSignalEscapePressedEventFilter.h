@@ -7,7 +7,7 @@ namespace tibia {
   namespace input {
     class TDiscardAllKeyboardInputAndSignalEscapePressedEventFilter {
     public:
-      // b1/7d58a51fa1415360 @ 0x100e9d5c0
+      // b1/5870d1876d3a7992 @ 0x100e9f8f0
       void eventFilter();
     };
   } // namespace input

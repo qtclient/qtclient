@@ -37,12 +37,6 @@ export QTCLIENT_STORE_META="${QTCLIENT_STORE_META:-.qtclient}"
 rm -rf "$OUT"
 mkdir -p "$OUT/launcher" "$OUT/engine" "$OUT/tip"
 
-echo "[pack-demo] staging launcher ($PLATFORM)…"
-python3 "$QTCLIENT/tools/publish/package_launcher.py" \
-  --platform "$PLATFORM" \
-  --bin "$BIN" \
-  --out "$OUT/launcher"
-
 echo "[pack-demo] staging client engine ($PLATFORM)…"
 ENGINE_BUNDLE="$OUT/engine"
 python3 "$QTCLIENT/tools/publish/package_desktop.py" \
@@ -80,22 +74,13 @@ python3 "$QTCLIENT/tools/publish/emit_demo_tip.py" \
   --revision "$HOST_ID" \
   --release-base-url "$RELEASE_BASE"
 
-# Sidecar tip next to staged launcher for local double-click tests.
-case "$PLATFORM" in
-  macos-arm64)
-    for app in "$OUT/launcher/installers/$PLATFORM"/*.app; do
-      [[ -d "$app" ]] || continue
-      cp -f "$OUT/tip/tibiametadata.json" "$app/Contents/Resources/tibiametadata.json"
-      echo "[pack-demo] sidecar tip → $app/Contents/Resources/"
-    done
-    ;;
-  *)
-    if [[ -d "$OUT/launcher/installers/$PLATFORM" ]]; then
-      cp -f "$OUT/tip/tibiametadata.json" "$OUT/launcher/installers/$PLATFORM/tibiametadata.json"
-      echo "[pack-demo] sidecar tip → $OUT/launcher/installers/$PLATFORM/"
-    fi
-    ;;
-esac
+# The launcher finds the tip through the sidecar its installer carries.
+echo "[pack-demo] staging launcher ($PLATFORM)…"
+python3 "$QTCLIENT/tools/publish/package_launcher.py" \
+  --platform "$PLATFORM" \
+  --bin "$BIN" \
+  --out "$OUT/launcher" \
+  --metadata "$OUT/tip/tibiametadata.json"
 
 cat >"$OUT/demo.json" <<EOF
 {

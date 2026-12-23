@@ -237,7 +237,7 @@ void TGameSessionBase::createStorages()
     m_itemTrackingStorage = std::make_shared<cyclopedia::TItemTrackingStorage>(itemPrices, m_clientOptions);
     // The drop tracker announces on the session's status line and follows the premium state.
     m_itemTrackingStorage->setTextStorage(m_textStorage.get());
-    m_gainWasteStorage = std::make_shared<analysers::TGainWasteStorage>(itemPrices);
+    m_gainWasteStorage = std::make_shared<analysers::TGainWasteStorage>(itemPrices, m_objectAppearanceInstanceInfoStorage);
     m_impactStorage = std::make_shared<analysers::TImpactStorage>();
     m_damageInputStorage = std::make_shared<analysers::TDamageInputStorage>();
     m_quickLootBlackWhitelistStorage = std::make_shared<quickloot::TQuickLootBlackWhitelistStorage>();
@@ -350,7 +350,7 @@ void TGameSessionBase::createProtocolMessageHandlers()
         TGameProtocolMessageHandler* game = m_gameProtocolMessageHandler.get();
         connect(game, &TGameProtocolMessageHandler::loginSuccess, this, &IGameSession::gameLoginSuccessful);
         connect(game, &TGameProtocolMessageHandler::deadMessage, this, &IGameSession::deadMessage);
-        // Host: a death stops the own walk and freezes the scene (session state).
+        // Host: the session remembers the death.
         connect(game, &TGameProtocolMessageHandler::deadMessage, this, [this] { processDeath(); });
         connect(game, &TGameProtocolMessageHandler::sessionEndInformation, this, &IGameSession::sessionEndInformation);
         connect(game, &TGameProtocolMessageHandler::settingHintsFromServer, this,
@@ -358,6 +358,8 @@ void TGameSessionBase::createProtocolMessageHandlers()
         connect(game, &TGameProtocolMessageHandler::worldTypeReceived, this, &TGameSessionBase::onWorldTypeReceived);
     }
     m_containerProtocolMessageHandler = std::make_shared<container::TContainerProtocolMessageHandler>();
+    connect(m_gainWasteStorage.get(), &analysers::TGainWasteStorage::requestGetObjectInfo, m_containerProtocolMessageHandler.get(),
+            &container::TContainerProtocolMessageHandler::requestGetObjectInfo);
     m_marketProtocolMessageHandler = std::make_shared<market::TMarketProtocolMessageHandler>(m_marketStorage.get());
     m_npcTradeProtocolMessageHandler = std::make_shared<trade::TNPCTradeProtocolMessageHandler>(m_npcTradeStorage.get());
     m_playerTradeProtocolMessageHandler = std::make_shared<trade::TPlayerTradeProtocolMessageHandler>(*m_playerTradeStorage);

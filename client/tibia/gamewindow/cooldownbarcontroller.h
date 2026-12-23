@@ -5,7 +5,6 @@
 #include <cip_gen.h>
 
 #include <QPointer>
-#include <QTimer>
 
 #include <memory>
 #include <vector>
@@ -41,7 +40,8 @@ public:
     TCooldownBarController(spells::TSpellInfoStorage* spellInfoStorage, QQuickItem* cooldownBar,
                            QObject* parent = nullptr);
 
-    /// Rebuilds both rows when the cooldowns changed since the last call.
+    /// Before each frame: rebuilds both rows when the cooldowns changed since
+    /// the last call.
     void update(qint64 now);
     /// The cooldowns changed: rebuild on the next update.
     void markDirty();
@@ -62,8 +62,6 @@ private:
     std::shared_ptr<game::IGameSession> m_gameSession;
     std::vector<QMetaObject::Connection> m_gameSessionConnections;
     bool m_dirty = false;
-    /// The host's stand-in for CIP's per-frame update call.
-    QTimer m_nextFrame;
 };
 
 }

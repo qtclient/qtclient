@@ -15,7 +15,7 @@
 #include "gamewindow/mousecursorcontroller.h"
 #include "gamewindow/stashdialogcontroller.h"
 #include "gamewindow/sidebarmanager.h"
-#include "input/gameactionhandlers.h"
+#include "input/gameaction.h"
 #include "input/genericobjectgameactionprovider.h"
 #include "worldmap/worldmapgameactionprovider.h"
 

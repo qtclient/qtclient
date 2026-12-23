@@ -21,7 +21,6 @@
 #include "gamewindow/outfitdialogcontroller.h"
 #include "gamewindow/remainingdialogs.h"
 #include "input/gameaction.h"
-#include "input/gameactionhandlers.h"
 #include "qmlcomponents/texthelper.h"
 
 #include <tibia/appearances/appearancetype.h>

@@ -4,7 +4,7 @@
 
 #include "config/sidebaroptions.h"
 #include "gamewindow/contextmenucontroller.h"
-#include "input/gameactionhandlers.h"
+#include "input/gameaction.h"
 #include "qmlcomponents/outfittypes.h"
 #include "qmlcomponents/qmlcomponentsciptypes.h"
 

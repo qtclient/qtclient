@@ -179,6 +179,7 @@ Item {
         // this is the part that replaces the old Connections element.
         const handleHoverRefresh = () => {
           const contained =
+              root &&
               root.enabled &&
               watcher.contained(root) &&
               TooltipHelper.inWindow();

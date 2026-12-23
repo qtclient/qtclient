@@ -18,7 +18,6 @@
 #include <QStringList>
 #include "gamewindow/messagedialogcontroller.h"
 #include "input/gameaction.h"
-#include "input/gameactionhandlers.h"
 #include "qmlcomponents/texthelper.h"
 #include "worldmap/ambientlightstorage.h"
 

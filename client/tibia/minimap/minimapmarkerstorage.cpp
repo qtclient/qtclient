@@ -1,6 +1,6 @@
 #include "minimapmarkerstorage.h"
 
-#include "input/gameactionhandlers.h"
+#include "input/gameaction.h"
 #include "qmlcomponents/minimaprendererquickitem.h"
 
 #include <algorithm>

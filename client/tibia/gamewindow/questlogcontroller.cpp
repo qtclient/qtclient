@@ -4,7 +4,6 @@
 #include "game/gamesessionbase.h"
 #include "mods/mission_backend.h"
 #include "input/gameaction.h"
-#include "input/gameactionhandlers.h"
 
 #include <QDir>
 #include <QFile>
@@ -253,11 +252,10 @@ TQuestLogController::TQuestLogController(QQmlEngine* Engine, QQuickItem* DialogP
 
 void TQuestLogController::connectToGameSession(const std::shared_ptr<game::IGameSession>& GameSession)
 {
+    closeButtonPressed();
     m_gameSession = GameSession;
     const auto* session = dynamic_cast<const game::TGameSessionBase*>(m_gameSession.get());
     std::shared_ptr<questlog::TQuestLogStorage> storage = session ? session->questLogStorage() : nullptr;
-    if (storage == m_storage)
-        return;
     if (m_storage) {
         disconnect(m_storage.get(), nullptr, this, nullptr);
         disconnect(m_storage.get(), nullptr, &m_questLinesChangedTimer, nullptr);
@@ -265,6 +263,7 @@ void TQuestLogController::connectToGameSession(const std::shared_ptr<game::IGame
     m_storage = std::move(storage);
     if (m_storage) {
         questlog::TQuestLogStorage* questLogStorage = m_storage.get();
+        questLogStorage->clearQuestLines();
         auto* timer = &m_questLinesChangedTimer;
         connect(questLogStorage, &questlog::TQuestLogStorage::questLinesChanged, timer, qOverload<>(&QTimer::start));
         connect(questLogStorage, &questlog::TQuestLogStorage::hiddenQuesLinesChanged, timer, qOverload<>(&QTimer::start));
@@ -350,17 +349,6 @@ void TQuestLogController::showDialog(const int parameter)
         }
     }
     dialog()->show();
-}
-
-void TQuestLogController::clear()
-{
-    dialog()->close();
-    if (m_storage) {
-        m_storage->clearQuestLines();
-        m_storage->setTrackedQuestFlags({}, 0, true);
-    }
-    m_lines.setLines({});
-    m_parts.setParts({});
 }
 
 /// CIP: the quest lines model from the storage; keeps the selected quest line

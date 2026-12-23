@@ -5,7 +5,7 @@
 
 #include "gamewindow/sidebarmanager.h"
 #include "input/eventfiltermanager.h"
-#include "input/gameactionhandlers.h"
+#include "input/gameaction.h"
 #include "input/gameactionmapper.h"
 
 #include <creatures/creaturestorage.h>

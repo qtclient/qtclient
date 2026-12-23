@@ -7,173 +7,173 @@ namespace tibia {
   namespace game {
     class TPlayerSkillStats {
     public:
-      // b1/074011fb722ae3ae @ 0x100888220
+      // b1/1087c7c0bbd9b677 @ 0x100889790
       void v0_10();
-      // b1/a2f57b20e195645b @ 0x100888300
+      // b1/631e6eb3153be3dc @ 0x100889870
       void v0_18();
-      // b1/46131e4e1ca7709a @ 0x1008883e0
+      // b1/a45adaf4f9f3d785 @ 0x100889950
       void v0_20();
-      // b1/6486a4a52b497a35 @ 0x100af1190
+      // b1/6486a4a52b497a35 @ 0x100af33b0
       void v10_10();
-      // b1/e311cfcab6675618 @ 0x100af1960
+      // b1/e311cfcab6675618 @ 0x100af3b80
       void v10_18();
-      // b1/6aace190228f7b33 @ 0x100af1c40
+      // b1/6aace190228f7b33 @ 0x100af3e60
       void v10_20();
-      // b1/5b1ee01dedea0fcb @ 0x100af11b0
+      // b1/5b1ee01dedea0fcb @ 0x100af33d0
       void v11_10();
-      // b1/e7410896e82352bb @ 0x100af19a0
+      // b1/e7410896e82352bb @ 0x100af3bc0
       void v11_18();
-      // b1/b304ce6738d3cb9d @ 0x100af1c70
+      // b1/b304ce6738d3cb9d @ 0x100af3e90
       void v11_20();
-      // b1/3492b931d30e54a6 @ 0x100af11d0
+      // b1/3492b931d30e54a6 @ 0x100af33f0
       void v12_10();
-      // b1/5b1ee01dedea0fcb @ 0x100af19d0
+      // b1/5b1ee01dedea0fcb @ 0x100af3bf0
       void v12_18();
-      // b1/e7410896e82352bb @ 0x100af1ca0
+      // b1/e7410896e82352bb @ 0x100af3ec0
       void v12_20();
-      // b1/5b1ee01dedea0fcb @ 0x100af11f0
+      // b1/5b1ee01dedea0fcb @ 0x100af3410
       void v13_10();
-      // b1/5b1ee01dedea0fcb @ 0x100af19f0
+      // b1/5b1ee01dedea0fcb @ 0x100af3c10
       void v13_18();
-      // b1/e7410896e82352bb @ 0x100af1ce0
+      // b1/e7410896e82352bb @ 0x100af3f00
       void v13_20();
-      // b1/d217c50fe626d705 @ 0x100af1220
+      // b1/0169ccf4349bf2d6 @ 0x100af3440
       void v14_10();
-      // b1/7a758d06a6db238e @ 0x100af1a10
+      // b1/7a758d06a6db238e @ 0x100af3c30
       void v14_18();
-      // b1/e7410896e82352bb @ 0x100af1d20
+      // b1/e7410896e82352bb @ 0x100af3f40
       void v14_20();
-      // b1/5b1ee01dedea0fcb @ 0x100af1250
+      // b1/5b1ee01dedea0fcb @ 0x100af3470
       void v15_10();
-      // b1/9f7e8aafda3ef1ff @ 0x100af1a30
+      // b1/9f7e8aafda3ef1ff @ 0x100af3c50
       void v15_18();
-      // b1/ab5269a32b74af27 @ 0x100af1290
+      // b1/14ca14622d0f6833 @ 0x100af34b0
       void v16_10();
-      // b1/68db1789ff0db7eb @ 0x100af1a60
+      // b1/68db1789ff0db7eb @ 0x100af3c80
       void v16_18();
-      // b1/a934ef674df5a008 @ 0x100af12f0
+      // b1/a666a4b8500306ae @ 0x100af3510
       void v17_10();
-      // b1/b304ce6738d3cb9d @ 0x100af1a90
+      // b1/b304ce6738d3cb9d @ 0x100af3cb0
       void v17_18();
-      // b1/7a758d06a6db238e @ 0x100af1330
+      // b1/7a758d06a6db238e @ 0x100af3550
       void v18_10();
-      // b1/5b1ee01dedea0fcb @ 0x100af13f0
+      // b1/5b1ee01dedea0fcb @ 0x100af3610
       void v19_10();
-      // b1/467bcd870e1a3e80 @ 0x100888290
+      // b1/282751f675857f5b @ 0x100889800
       void v1_10();
-      // b1/ba1df66c0b931624 @ 0x100888370
+      // b1/22355d1d4893166d @ 0x1008898e0
       void v1_18();
-      // b1/fc288e1c15f19153 @ 0x100888450
+      // b1/e95f02bf3586ee23 @ 0x1008899c0
       void v1_20();
-      // b1/5b1ee01dedea0fcb @ 0x100af1410
+      // b1/5b1ee01dedea0fcb @ 0x100af3630
       void v20_10();
-      // b1/5b1ee01dedea0fcb @ 0x100af1430
+      // b1/5b1ee01dedea0fcb @ 0x100af3650
       void v21_10();
-      // b1/5b1ee01dedea0fcb @ 0x100af1450
+      // b1/5b1ee01dedea0fcb @ 0x100af3670
       void v22_10();
-      // b1/5b1ee01dedea0fcb @ 0x100af1470
+      // b1/5b1ee01dedea0fcb @ 0x100af3690
       void v23_10();
-      // b1/5b1ee01dedea0fcb @ 0x100af1490
+      // b1/5b1ee01dedea0fcb @ 0x100af36b0
       void v24_10();
-      // b1/5b1ee01dedea0fcb @ 0x100af14b0
+      // b1/5b1ee01dedea0fcb @ 0x100af36d0
       void v25_10();
-      // b1/ca281300a3565d5a @ 0x100af1260
+      // b1/5b37a9afca9c1397 @ 0x100af3480
       void v26();
-      // b1/7a758d06a6db238e @ 0x100af1350
+      // b1/7a758d06a6db238e @ 0x100af3570
       void v26_10();
-      // b1/17a2154befe9bf7d @ 0x100af12c0
+      // b1/e169e830d636a2ac @ 0x100af34e0
       void v27();
-      // b1/7a758d06a6db238e @ 0x100af1370
+      // b1/7a758d06a6db238e @ 0x100af3590
       void v27_10();
-      // b1/7a758d06a6db238e @ 0x100af1390
+      // b1/7a758d06a6db238e @ 0x100af35b0
       void v28_10();
-      // b1/cbb864baa9e8e1a2 @ 0x100af13c0
+      // b1/cbb864baa9e8e1a2 @ 0x100af35e0
       void v29_10();
-      // b1/0b72223b6fcdefc4 @ 0x100af1020
+      // b1/0b72223b6fcdefc4 @ 0x100af3240
       void v2_10();
-      // b1/587fa4ccda89a4a1 @ 0x100af1750
+      // b1/587fa4ccda89a4a1 @ 0x100af3970
       void v2_18();
-      // b1/5b1ee01dedea0fcb @ 0x100af1ab0
+      // b1/5b1ee01dedea0fcb @ 0x100af3cd0
       void v2_20();
-      // b1/8861feb33084940f @ 0x100af14e0
+      // b1/8861feb33084940f @ 0x100af3700
       void v30_10();
-      // b1/b304ce6738d3cb9d @ 0x100af1510
+      // b1/b304ce6738d3cb9d @ 0x100af3730
       void v31_10();
-      // b1/e7410896e82352bb @ 0x100af1540
+      // b1/e7410896e82352bb @ 0x100af3760
       void v32_10();
-      // b1/7a758d06a6db238e @ 0x100af1570
+      // b1/7a758d06a6db238e @ 0x100af3790
       void v33_10();
-      // b1/cbb864baa9e8e1a2 @ 0x100af15a0
+      // b1/cbb864baa9e8e1a2 @ 0x100af37c0
       void v34_10();
-      // b1/cbb864baa9e8e1a2 @ 0x100af15e0
+      // b1/cbb864baa9e8e1a2 @ 0x100af3800
       void v35_10();
-      // b1/7a758d06a6db238e @ 0x100af1610
+      // b1/7a758d06a6db238e @ 0x100af3830
       void v36_10();
-      // b1/7a758d06a6db238e @ 0x100af1630
+      // b1/7a758d06a6db238e @ 0x100af3850
       void v37_10();
-      // b1/cbb864baa9e8e1a2 @ 0x100af1660
+      // b1/cbb864baa9e8e1a2 @ 0x100af3880
       void v38_10();
-      // b1/7a758d06a6db238e @ 0x100af1690
+      // b1/7a758d06a6db238e @ 0x100af38b0
       void v39_10();
-      // b1/b304ce6738d3cb9d @ 0x100af1050
+      // b1/b304ce6738d3cb9d @ 0x100af3270
       void v3_10();
-      // b1/4cb339dab903b2ef @ 0x100af1770
+      // b1/4cb339dab903b2ef @ 0x100af3990
       void v3_18();
-      // b1/5b1ee01dedea0fcb @ 0x100af1ad0
+      // b1/5b1ee01dedea0fcb @ 0x100af3cf0
       void v3_20();
-      // b1/7a758d06a6db238e @ 0x100af16b0
+      // b1/7a758d06a6db238e @ 0x100af38d0
       void v40_10();
-      // b1/5b1ee01dedea0fcb @ 0x100af16d0
+      // b1/5b1ee01dedea0fcb @ 0x100af38f0
       void v41_10();
-      // b1/5b1ee01dedea0fcb @ 0x100af16f0
+      // b1/5b1ee01dedea0fcb @ 0x100af3910
       void v42_10();
-      // b1/5b1ee01dedea0fcb @ 0x100af1710
+      // b1/5b1ee01dedea0fcb @ 0x100af3930
       void v43_10();
-      // b1/5b1ee01dedea0fcb @ 0x100af1730
+      // b1/5b1ee01dedea0fcb @ 0x100af3950
       void v44_10();
-      // b1/cbb864baa9e8e1a2 @ 0x100af1d60
+      // b1/cbb864baa9e8e1a2 @ 0x100af3f80
       void v45_10();
-      // b1/cbb864baa9e8e1a2 @ 0x100af1da0
+      // b1/cbb864baa9e8e1a2 @ 0x100af3fc0
       void v46_10();
-      // b1/cbb864baa9e8e1a2 @ 0x100af1de0
+      // b1/cbb864baa9e8e1a2 @ 0x100af4000
       void v47_10();
-      // b1/53a4d027d55b7d3b @ 0x100af1080
+      // b1/53a4d027d55b7d3b @ 0x100af32a0
       void v4_10();
-      // b1/e6eaaaeb1d11aec0 @ 0x100af1790
+      // b1/e6eaaaeb1d11aec0 @ 0x100af39b0
       void v4_18();
-      // b1/e7410896e82352bb @ 0x100af1b00
+      // b1/e7410896e82352bb @ 0x100af3d20
       void v4_20();
-      // b1/b304ce6738d3cb9d @ 0x100af10b0
+      // b1/b304ce6738d3cb9d @ 0x100af32d0
       void v5_10();
-      // b1/5b1ee01dedea0fcb @ 0x100af17b0
+      // b1/5b1ee01dedea0fcb @ 0x100af39d0
       void v5_18();
-      // b1/e7410896e82352bb @ 0x100af1b40
+      // b1/e7410896e82352bb @ 0x100af3d60
       void v5_20();
-      // b1/ef9e454d341fb18d @ 0x100af1860
+      // b1/f4382657b89d161c @ 0x100af3a80
       void v66();
-      // b1/7b089039b3b801b8 @ 0x100af10e0
+      // b1/7b089039b3b801b8 @ 0x100af3300
       void v6_10();
-      // b1/5b1ee01dedea0fcb @ 0x100af17d0
+      // b1/5b1ee01dedea0fcb @ 0x100af39f0
       void v6_18();
-      // b1/cb95250bf77dcb01 @ 0x100af1b80
+      // b1/cb95250bf77dcb01 @ 0x100af3da0
       void v6_20();
-      // b1/b304ce6738d3cb9d @ 0x100af1110
+      // b1/b304ce6738d3cb9d @ 0x100af3330
       void v7_10();
-      // b1/cfb23d11b9a9654b @ 0x100af1800
+      // b1/cfb23d11b9a9654b @ 0x100af3a20
       void v7_18();
-      // b1/b304ce6738d3cb9d @ 0x100af1bb0
+      // b1/b304ce6738d3cb9d @ 0x100af3dd0
       void v7_20();
-      // b1/421290c2c1fb38c4 @ 0x100af1140
+      // b1/421290c2c1fb38c4 @ 0x100af3360
       void v8_10();
-      // b1/b304ce6738d3cb9d @ 0x100af1830
+      // b1/b304ce6738d3cb9d @ 0x100af3a50
       void v8_18();
-      // b1/ae2a527c22f9b58a @ 0x100af1be0
+      // b1/ae2a527c22f9b58a @ 0x100af3e00
       void v8_20();
-      // b1/b304ce6738d3cb9d @ 0x100af1170
+      // b1/b304ce6738d3cb9d @ 0x100af3390
       void v9_10();
-      // b1/5b1ee01dedea0fcb @ 0x100af1850
+      // b1/5b1ee01dedea0fcb @ 0x100af3a70
       void v9_18();
-      // b1/b304ce6738d3cb9d @ 0x100af1c10
+      // b1/b304ce6738d3cb9d @ 0x100af3e30
       void v9_20();
     };
   } // namespace game

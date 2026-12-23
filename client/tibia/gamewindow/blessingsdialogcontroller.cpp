@@ -5,7 +5,7 @@
 #include "game/gameciptypes.h"
 #include "game/gamesessionbase.h"
 #include "game/qmlblessingdialogdata.h"
-#include "input/gameactionhandlers.h"
+#include "input/gameaction.h"
 #include <tibia/game/gamenotify.h>
 #include <tibia/game/tgamenotify.h>
 

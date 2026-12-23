@@ -149,8 +149,6 @@ public:
     void showDialog(int parameter = 0);
     /// CIP: the dialog shows the session's quest log storage.
     void connectToGameSession(const std::shared_ptr<game::IGameSession>& GameSession);
-    /// Loads the per-character file when the logged-in character changed.
-    void clear();
     /// The character's questtracking configuration was loaded: the tracked
     /// flags go to the server.
     void onCharacterConfigurationLoaded();

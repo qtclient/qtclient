@@ -490,7 +490,7 @@ sub_3468388f952c	3468388f952cd696	skip	dead: unreferenced time/number formatting
 sub_347fafb20e09	347fafb20e09cef9	ported	packageinstallation.cpp:TPackageInstallation::startDownload
 sub_348df5360696	348df5360696376b	tested	shared/src/paginationproxymodel.cpp:TPagination::numberOfPages	test=tests/client/sharednet_test.cpp
 sub_34f90e0ef5d0	34f90e0ef5d06b09	skip	library: libc++ std::async/std::thread internals (promise set_value, thread proxy, __thread_struct deleters)
-sub_3569b1e119c0	3569b1e119c0d666	ported	packageinstallation.cpp:TPackageInstallation::setLinks
+sub_3569b1e119c0	3569b1e119c0d666	ported	packageinstallation.cpp:TPackageInstallation::setDuplicates
 sub_357fde93fc63	357fde93fc634581	skip	generated: vector<TFilePatch> / THint destructors
 sub_35d2efb029ae	35d2efb029ae7834	ported	package.h:TPackage::type
 sub_36c71742467a	36c71742467ad3d5	skip	library: CryptoPP StringSource / StringStore / AlgorithmParameters / allocator

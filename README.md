@@ -13,10 +13,11 @@ under CipSoft's names, written from CipSoft's binaries, on the official CIP QML 
 (vendored, never hand-edited) and the CIP tip launcher protocol. Not affiliated
 with CipSoft GmbH.
 
-**v1:** 100% parity with CipSoft's client 15.33.0aa90c and launcher (every
-CipSoft function of the pinned builds ported or shown not to be CipSoft logic;
-`python3 tools/re/port.py coverage` in the umbrella), with the OTClient-era code
-removed. See [CHANGELOG.md](CHANGELOG.md).
+**Status:** every function of CipSoft's client 15.40.caad4a and launcher is
+accounted for: ported, or shown not to be CipSoft logic
+(`python3 tools/re/port.py coverage` in the umbrella). The check compares
+functions one at a time. It does not prove that the wiring between them, or the
+host's own code around them, behaves the same, so differences can remain. See [CHANGELOG.md](CHANGELOG.md).
 
 Public repository: **[qtclient/qtclient](https://github.com/qtclient/qtclient)**.
 

@@ -386,6 +386,68 @@ QJsonObject migrateFromVersion8(QJsonObject root)
     return root;
 }
 
+namespace {
+
+/// The first `from` becomes `to`; every other `from` and `to` leaves the list.
+void replaceCondition(QJsonArray& list, const QJsonValue& from, const QJsonValue& to)
+{
+    qsizetype index = 0;
+    while (index < list.size() && list.at(index) != from)
+        ++index;
+    if (index == list.size())
+        return;
+    list.replace(index, to);
+    for (qsizetype i = list.size() - 1; i >= 0; --i) {
+        if (i != index && (list.at(i) == from || list.at(i) == to))
+            list.removeAt(i);
+    }
+}
+
+void removeCondition(QJsonArray& list, const QJsonValue& condition)
+{
+    for (qsizetype i = list.size() - 1; i >= 0; --i) {
+        if (list.at(i) == condition)
+            list.removeAt(i);
+    }
+}
+
+}
+
+QJsonObject migrateFromVersion9(QJsonObject root)
+{
+    const QString sectionKey = QStringLiteral("specialConditionsOptions");
+    if (!root.value(sectionKey).isObject())
+        return root;
+    QJsonObject section = root.value(sectionKey).toObject();
+    const QString orderKey = QStringLiteral("specialConditionsOrder");
+    const QString hudKey = QStringLiteral("visibleInHUD");
+    const QString barKey = QStringLiteral("visibleInBar");
+    const QJsonValue hungry = QJsonArray{ 1, 1 };
+    const QJsonValue oldHungry = QJsonArray{ 1, 2 };
+    const QJsonValue newCondition = QJsonArray{ 0, 30 };
+    QJsonArray order = section.value(orderKey).toArray();
+    QJsonArray hud = section.value(hudKey).toArray();
+    QJsonArray bar = section.value(barKey).toArray();
+    // With the old value in the order, value 1 meant another condition.
+    if (order.contains(oldHungry)) {
+        removeCondition(hud, hungry);
+        removeCondition(bar, hungry);
+    }
+    replaceCondition(order, oldHungry, hungry);
+    replaceCondition(hud, oldHungry, hungry);
+    replaceCondition(bar, oldHungry, hungry);
+    if (!hud.contains(newCondition))
+        hud.append(newCondition);
+    if (!bar.contains(newCondition))
+        bar.append(newCondition);
+    if (section.contains(orderKey))
+        section.insert(orderKey, order);
+    section.insert(hudKey, hud);
+    section.insert(barKey, bar);
+    root.insert(sectionKey, section);
+    return root;
+}
+
 QJsonObject migrate(QJsonObject root)
 {
     using Step = QJsonObject (*)(QJsonObject);
@@ -393,6 +455,7 @@ QJsonObject migrate(QJsonObject root)
         migrateFromVersion0, migrateFromVersion1, migrateFromVersion2,
         migrateFromVersion3, migrateFromVersion4, migrateFromVersion5,
         migrateFromVersion6, migrateFromVersion7, migrateFromVersion8,
+        migrateFromVersion9,
     };
     const QString versionKey = key(VersionKey);
     for (int from = 0; from < CurrentVersion; ++from) {

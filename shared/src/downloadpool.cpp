@@ -114,6 +114,8 @@ QNetworkRequest TDownloadPool::createRequest(QUrl url)
 
 void TDownloadPool::removeWaiting(const QUrl& url)
 {
+    if (!m_waitingUrls.remove(url))
+        return;
     const auto it = std::find_if(m_waitingDownloads.begin(), m_waitingDownloads.end(),
         [&url](const TWaitingDownload& waiting) { return waiting.url == url; });
     if (it != m_waitingDownloads.end())
@@ -122,8 +124,7 @@ void TDownloadPool::removeWaiting(const QUrl& url)
 
 bool TDownloadPool::isWaiting(const QUrl& url) const
 {
-    return std::any_of(m_waitingDownloads.begin(), m_waitingDownloads.end(),
-        [&url](const TWaitingDownload& download) { return download.url == url; });
+    return m_waitingUrls.contains(url);
 }
 
 bool TDownloadPool::isActive(const QUrl& url) const
@@ -142,6 +143,7 @@ void TDownloadPool::startWaitingDownloads()
         const TWaitingDownload waiting = m_waitingDownloads.front();
         startDownload(waiting.url, waiting.retries, waiting.transferTimeoutMs);
         m_waitingDownloads.pop_front();
+        m_waitingUrls.remove(waiting.url);
     }
 }
 
@@ -154,6 +156,7 @@ void TDownloadPool::download(const QUrl& url, const int retries, const qint64 tr
     if (isWaitingOrActive(url))
         return;
     m_waitingDownloads.push_back({ url, retries, transferTimeoutMs });
+    m_waitingUrls.insert(url);
     startWaitingDownloads();
 }
 
@@ -163,6 +166,7 @@ void TDownloadPool::downloadWithPriority(const QUrl& url, const int retries, con
     if (isWaitingOrActive(url))
         return;
     m_waitingDownloads.push_front({ url, retries, transferTimeoutMs });
+    m_waitingUrls.insert(url);
     startWaitingDownloads();
 }
 

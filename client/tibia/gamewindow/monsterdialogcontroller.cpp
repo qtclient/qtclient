@@ -18,7 +18,6 @@
 #include "gamewindow/contextmenucontroller.h"
 #include "gamewindow/messagedialogcontroller.h"
 #include "input/gameaction.h"
-#include "input/gameactionhandlers.h"
 #include "skillwheel/skillwheeldata.h"
 
 #include <client/const.h>

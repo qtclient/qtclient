@@ -1,6 +1,6 @@
 #include "exivaoptions/exivaoptionsprotocolmessagehandler.h"
 
-#include "input/gameactionhandlers.h"
+#include "input/gameaction.h"
 
 
 #include <protocol.pb.h>

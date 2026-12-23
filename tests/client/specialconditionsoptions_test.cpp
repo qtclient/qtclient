@@ -24,6 +24,14 @@ QJsonArray pair(int type, int value)
     return QJsonArray{ type, value };
 }
 
+QJsonArray everyKnown()
+{
+    QJsonArray order;
+    for (const SpecialCondition& condition : SpecialConditionsOptions::known())
+        order.append(pair(condition.type, condition.value));
+    return order;
+}
+
 }
 
 TEST(SpecialConditionsOptions, EmptyOrderResetsTheWholeSectionToDefaults)
@@ -60,15 +68,29 @@ TEST(SpecialConditionsOptions, OrderDropsUnknownAndAppendsMissingKnown)
     EXPECT_TRUE(o.showInBar);
 }
 
-TEST(SpecialConditionsOptions, SetsKeepAnyVariantAndCutPlayerKillerFlagsToAByte)
+TEST(SpecialConditionsOptions, SetsKeepKnownConditionsOnly)
 {
     const QJsonObject json{
         { QStringLiteral("visibleInBar"), QJsonArray{ pair(0, 999), pair(3, 0x102), pair(5, 1), 7 } },
-        { QStringLiteral("specialConditionsOrder"), QJsonArray{ pair(0, 0) } },
+        { QStringLiteral("specialConditionsOrder"), everyKnown() },
     };
     const SpecialConditionsOptions o = SpecialConditionsOptions::fromJson(json);
-    EXPECT_EQ(o.visibleInBar, (QSet<SpecialCondition>{ { 0, 999 }, { 3, 2 } }));
+    // A player killer flag is cut to a byte.
+    EXPECT_EQ(o.visibleInBar, (QSet<SpecialCondition>{ { 3, 2 } }));
     EXPECT_TRUE(o.visibleInHUD.isEmpty());
+}
+
+TEST(SpecialConditionsOptions, ConditionsNewToTheOrderShowWhereTheyDoByDefault)
+{
+    QJsonArray order = everyKnown();
+    // Condition 30 shows in both by default, condition 7 only in the bar.
+    for (qsizetype i = order.size() - 1; i >= 0; --i) {
+        if (order.at(i) == pair(0, 30) || order.at(i) == pair(0, 7))
+            order.removeAt(i);
+    }
+    const SpecialConditionsOptions o = SpecialConditionsOptions::fromJson({ { QStringLiteral("specialConditionsOrder"), order } });
+    EXPECT_EQ(o.visibleInHUD, (QSet<SpecialCondition>{ { 0, 30 } }));
+    EXPECT_EQ(o.visibleInBar, (QSet<SpecialCondition>{ { 0, 30 }, { 0, 7 } }));
 }
 
 TEST(SpecialConditionsOptions, ToJsonWritesSortedSetsAndTheOrder)

@@ -10,7 +10,6 @@
 #include "gamewindow/genericentertextdialogcontroller.h"
 #include "gamewindow/sidebarwidgetsmanager.h"
 #include "input/gameaction.h"
-#include "input/gameactionhandlers.h"
 #include "qmlcomponents/texthelper.h"
 
 #include <tibia/game/gamenotify.h>
@@ -961,6 +960,16 @@ TLootAndWasteWidgetController::TLootAndWasteWidgetController(TGainWasteStorage* 
     widget()->createItem(QStringLiteral("LootAndWasteWidget.qml"));
     if (QQuickItem* item = quickItem())
         connect(item, &QObject::destroyed, this, &TLootAndWasteWidgetController::onWidgetQuickItemDestroyed);
+}
+
+void TLootAndWasteWidgetController::setPremiumTimeStorage(game::TPremiumTimeStorage* premiumTimeStorage)
+{
+    if (m_premiumTimeStorage)
+        disconnect(m_premiumTimeStorage, &game::TPremiumTimeStorage::premiumTimeChanged, this, &TLootAndWasteWidgetController::characterBasedWidgetOptionsChanged);
+    m_premiumTimeStorage = premiumTimeStorage;
+    if (m_premiumTimeStorage)
+        connect(m_premiumTimeStorage, &game::TPremiumTimeStorage::premiumTimeChanged, this, &TLootAndWasteWidgetController::characterBasedWidgetOptionsChanged);
+    Q_EMIT characterBasedWidgetOptionsChanged();
 }
 
 TLootAndWasteWidgetController::~TLootAndWasteWidgetController() { delete m_targetDialog; }

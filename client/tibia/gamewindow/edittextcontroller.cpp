@@ -4,7 +4,6 @@
 #include "game/gameciptypes.h"
 #include "game/gamesessionbase.h"
 #include "input/gameaction.h"
-#include "input/gameactionhandlers.h"
 
 #include <tibia/appearances/appearancetype.h>
 #include <tibia/assets/things.h>

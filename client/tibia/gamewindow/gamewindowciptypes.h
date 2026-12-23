@@ -66,8 +66,8 @@ class TTargetSelectionEventFilter final : public cip::tibia::gamewindow::TTarget
 public:
     explicit TTargetSelectionEventFilter(QQuickItem* root, QObject* parent = nullptr);
 
-    void setSelecting(bool selecting);
-    bool filtering() const { return m_filtering; }
+    /// The mouse buttons held when the selection started; their release is no selection.
+    void setInitialButtons(Qt::MouseButtons buttons) { m_initialButtons = buttons; }
 
 protected:
     bool eventFilter(QObject* watched, QEvent* event) override;
@@ -77,7 +77,6 @@ private:
 
     QPointer<QQuickItem> m_root;
     Qt::MouseButtons m_initialButtons;
-    bool m_filtering = false;
 };
 
 /// CIP TWhiteBlacklistQmlEntry — one ignore-list row.

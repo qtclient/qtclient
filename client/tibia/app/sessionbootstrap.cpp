@@ -11,8 +11,7 @@
 #include "gamewindow/dialogmanager.h"
 #include "gamewindow/gamewindowcontroller.h"
 #include "gamewindow/messagedialogcontroller.h"
-#include "app/loginwaitdialogcontroller.h"
-#include "input/gameactionhandlers.h"
+#include "input/gameaction.h"
 
 #include <QCoreApplication>
 #include <QPointer>
@@ -57,7 +56,6 @@ TSessionBootstrap::TSessionBootstrap(client::TGameClient* client, const Launcher
     : QObject(parent)
     , m_client(client)
     , m_gameWindow(gameWindow)
-    , m_loginWait(new TLoginWaitDialogController(this))
     , m_keepRenderer(makeBox(this, {}, {}))
 {
     m_keepRenderer->setYesNoButtons();
@@ -80,19 +78,8 @@ TSessionBootstrap::TSessionBootstrap(client::TGameClient* client, const Launcher
                 }
                 m_client->submitCredentials(email, password);
             });
-    connect(m_loginWait, &TLoginWaitDialogController::aborted, this, [this] {
-        m_client->abortPendingEnter();
-        if (m_loginWait->abortedPhase() == TLoginWaitDialogController::Phase::GameWorld) {
-            // CIP: Abort while entering the world returns to the character list.
-            m_client->ensureLoginSurface();
-            return;
-        }
-        if (m_gameWindow)
-            m_gameWindow->setAuthenticated(false);
-    });
-
     if (m_gameWindow)
-        bindLoginWait(m_gameWindow);
+        bindLoginMask(m_gameWindow);
 }
 
 TSessionBootstrap::~TSessionBootstrap()
@@ -120,12 +107,8 @@ void TSessionBootstrap::installCreateCharacter(gamewindow::TCreateCharacterDialo
 
 void TSessionBootstrap::wireCreateCharacter()
 {
-    QObject::disconnect(m_createCharacterIfEmpty);
     QObject::disconnect(m_characterCreated);
 
-    m_createCharacterIfEmpty =
-        connect(m_client, &client::TGameClient::characterSelectionRequested, this,
-                &TSessionBootstrap::openCreateCharacterIfAccountEmpty);
     m_characterCreated =
         connect(createCharacter(), &gamewindow::TCreateCharacterDialogController::characterCreated, this,
                 [this](const QString& name, const QJsonObject& reply) {
@@ -139,19 +122,13 @@ void TSessionBootstrap::handleGameAction(const input::IGameActionPtr& pGameActio
     // character selection's auto close itself; the login session goes first.
     if (gamewindow::TCreateCharacterDialogController* controller = createCharacter(); controller && pGameAction) {
         if (pGameAction->gameActionType() == input::EGameAction::SHOW_CREATE_CHARACTER_DIALOG)
-            controller->setSessionKey(m_client->account().session.sessionKey);
+            controller->setSessionKey(m_client->loginRequestUploader()->playSessionData().sessionKey);
         controller->handleGameAction(pGameAction);
     }
     m_gameActions.handle(pGameAction);
 }
 
-void TSessionBootstrap::openCreateCharacterIfAccountEmpty()
-{
-    if (m_client->characterSelection()->characters().empty())
-        openCreateCharacter(true);
-}
-
-void TSessionBootstrap::bindLoginWait(gamewindow::TGameWindowController* gameWindow)
+void TSessionBootstrap::bindLoginMask(gamewindow::TGameWindowController* gameWindow)
 {
     connect(gameWindow, &gamewindow::TGameWindowController::loginRequested, this,
             [this, gameWindow](const QString& email, const QString& password) {
@@ -160,22 +137,11 @@ void TSessionBootstrap::bindLoginWait(gamewindow::TGameWindowController* gameWin
                 // CIP hides the login mask while the account service answers.
                 gameWindow->setAuthenticated(true);
             });
-    connect(m_client, &client::TGameClient::characterSelectionRequested, this, [this] { m_loginWait->close(); });
-    connect(m_client, &client::TGameClient::worldEntered, this, [this] { m_loginWait->close(); });
-    // The game session's disconnect reaction returns to the start screen when a login fails.
-    connect(gameWindow, &gamewindow::TGameWindowController::startScreenNowDisplayed, this, [this] { m_loginWait->close(); });
-    connect(m_client, &client::TGameClient::returnToLoginRequested, this, [this] { m_loginWait->close(); });
     connect(m_client, &client::TGameClient::showErrorAsPopupAndCriticalLog, this, [this, gameWindow](const QString&) {
-        m_loginWait->close();
         // Password login failed before a session exists: show the mask again.
         if (m_client->account().session.sessionKey.isEmpty())
             gameWindow->setAuthenticated(false);
     });
-}
-
-void TSessionBootstrap::closeConnectingDialog()
-{
-    m_loginWait->close();
 }
 
 void TSessionBootstrap::openCreateAccount()
@@ -190,12 +156,6 @@ void TSessionBootstrap::promptKeepGraphicsEngine()
     const int renderer = ClientOptions::load().rendererIndex();
     m_keepRenderer->showMessage(qtTrId("info"),
                                 qtTrId("keep_renderer_after_restart").arg(graphicsrestart::rendererDisplayName(renderer)));
-}
-
-void TSessionBootstrap::openCreateCharacter(const bool accountHasNoCharacters)
-{
-    createCharacter()->setSessionKey(m_client->account().session.sessionKey);
-    createCharacter()->open(accountHasNoCharacters);
 }
 
 }

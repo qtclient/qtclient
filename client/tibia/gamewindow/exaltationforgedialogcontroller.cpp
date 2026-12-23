@@ -5,7 +5,7 @@
 #include "exaltation/exaltationprotocolmessagehandler.h"
 #include "game/gamesessionbase.h"
 #include "gamewindow/messagedialogcontroller.h"
-#include "input/gameactionhandlers.h"
+#include "input/gameaction.h"
 
 #include <tibia/appearances/appearancetype.h>
 #include <tibia/assets/things.h>

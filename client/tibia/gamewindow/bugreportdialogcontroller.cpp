@@ -4,7 +4,7 @@
 #include "protocol/clientmessages.h"
 #include "reporting/reportingstorage.h"
 
-#include "input/gameactionhandlers.h"
+#include "input/gameaction.h"
 
 #include <QQuickItem>
 

@@ -14,7 +14,7 @@
 #include "gamewindow/mousecursorcontroller.h"
 #include "config/hotkeyoptions.h"
 #include "input/eventfiltermanager.h"
-#include "input/gameactionhandlers.h"
+#include "input/gameaction.h"
 #include "game/playerdata.h"
 #include "game/tgamenotify.h"
 #include "spells/spellinfostorage.h"
@@ -859,23 +859,24 @@ void TAssignObjectActionDialogController::startTargetSelection()
 {
     m_selectingTarget = true;
     dialog()->hide();
-    if (TMouseCursorController* cursor = TMouseCursorController::instance())
-        cursor->setTargetSelection(true);
-    QPointer<TAssignObjectActionDialogController> self(this);
-    input::startTargetSelection([self](const input::TTargetSelectedPtr& target) {
-        if (TMouseCursorController* cursor = TMouseCursorController::instance())
-            cursor->setTargetSelection(false);
-        if (!self || !self->m_selectingTarget)
-            return;
+    Q_EMIT publishGameAction(std::make_shared<input::TGameActionStartTargetSelection>());
+}
+
+void TAssignObjectActionDialogController::handleGameAction(const input::IGameActionPtr& pGameAction)
+{
+    if (!pGameAction || !m_selectingTarget)
+        return;
+    if (const auto target = std::dynamic_pointer_cast<const input::TGameActionTargetSelected>(pGameAction)) {
         // A picked object reopens the dialog with it.
-        if (target && target->context().object()
-            && target->context().object()->gameActionContextType() == input::EGameActionContextType::OBJECT_APPEARANCE_TYPE)
-            self->showDialog(self->m_buttonId, self->m_multiActionIndex, objectContextWithTier(target->context()), false);
+        const input::TGameActionContextPtr& object = target->object();
+        if (object && object->gameActionContextType() == input::EGameActionContextType::OBJECT_APPEARANCE_TYPE)
+            showDialog(m_buttonId, m_multiActionIndex, objectContextWithTier(target->context()), false);
+    } else if (pGameAction->gameActionType() == input::EGameAction::TARGET_SELECTION_FINISHED) {
         // The selection ended: a hidden dialog shows again.
-        self->m_selectingTarget = false;
-        if (self->dialog()->item() && !self->dialog()->isShown())
-            self->dialog()->show();
-    });
+        m_selectingTarget = false;
+        if (dialog()->item() && !dialog()->isShown())
+            dialog()->show();
+    }
 }
 
 void TAssignObjectActionDialogController::onCloseClicked()

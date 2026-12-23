@@ -95,9 +95,10 @@ QUrl TLauncherConfigurationHandler::hardwareSurveyUrl() const
 
 void TLauncherConfigurationHandler::downloadMainConfiguration()
 {
+    qInfo() << "Loading main configuration from" << m_mainConfigurationUrl.toString();
+    m_usingLocalBackup = false;
     m_mainConfigurationPending = true;
-    if (m_filesystemHelper->downloadErrorTimeout() > 0)
-        m_errorTimer.start();
+    m_errorTimer.start();
     if (!m_mainConfigurationUrl.isValid() || m_mainConfigurationUrl.isEmpty()) {
         mainConfigurationFailed();
         return;
@@ -112,38 +113,60 @@ void TLauncherConfigurationHandler::downloadMainConfiguration()
                              m_filesystemHelper->configurationTransportTimeout());
 }
 
-void TLauncherConfigurationHandler::downloadPackageConfigurations(bool includeLauncher)
+void TLauncherConfigurationHandler::addPendingConfiguration(const std::shared_ptr<TPackage>& package)
+{
+    TPackageBuild* build = package ? package->buildForCurrentPlatform() : nullptr;
+    if (!build)
+        return;
+    TPendingPackageConfiguration pending;
+    pending.build = build;
+    if (m_usingLocalBackup) {
+        // Without the network the installed packages describe themselves, so they can still be started.
+        const QDir directory = TLauncherFilesystemHelper::packageDirectory(*package);
+        const auto localUrl = [&directory](const QString& fileName) {
+            return QUrl::fromLocalFile(directory.absoluteFilePath(fileName));
+        };
+        pending.url = localUrl(TLauncherFilesystemHelper::packageMetaDataFileName());
+        pending.versionUrl = localUrl(TLauncherFilesystemHelper::packageMarkerFileName());
+        pending.assetsUrl = localUrl(TLauncherFilesystemHelper::assetMetaDataFileName());
+        pending.assetsVersionUrl = localUrl(TLauncherFilesystemHelper::assetVersionFileName());
+    } else {
+        // The setting busts caches in front of the CDN for the four urls of a build.
+        const bool nocache = m_filesystemHelper->appendNocacheToPackageUrls();
+        const auto packageUrl = [nocache](const QUrl& url) {
+            return nocache ? tibia::shared::TDownloadPool::appendNocache(url) : url;
+        };
+        pending.url = packageUrl(build->url);
+        pending.versionUrl = packageUrl(build->versionUrl);
+        pending.assetsUrl = packageUrl(build->assetsUrl);
+        pending.assetsVersionUrl = packageUrl(build->assetsVersionUrl);
+        // Host channels count only with assets (their files install with them).
+        if (build->assetsUrl.isValid() && !build->assetsUrl.isEmpty()) {
+            for (const THostChannel& channel : TLauncherFilesystemHelper::enabledHostChannels(*build)) {
+                if (channel.versionUrl.isValid() && !channel.versionUrl.isEmpty())
+                    pending.hostChannelVersionUrls.emplace_back(channel.name, channel.versionUrl);
+            }
+        }
+    }
+    if (package->isLauncher()) {
+        qInfo().noquote() << QStringLiteral("Loading launcher package configuration version %1 from \"%2\"")
+                                 .arg(describeBuild(*build), pending.versionUrl.toString());
+    } else {
+        qInfo().noquote() << QStringLiteral("Loading package configuration version for %1 from \"%2\" / \"%3\"")
+                                 .arg(describeBuild(*build), pending.versionUrl.toString(),
+                                      pending.assetsVersionUrl.toString());
+    }
+    m_pendingPackageConfigurations.push_back(pending);
+}
+
+void TLauncherConfigurationHandler::downloadPackageConfigurations()
 {
     if (!m_configuration)
         return;
-    std::vector<std::shared_ptr<TPackage>> packages = m_configuration->packages();
-    if (includeLauncher && m_configuration->launcherPackage())
-        packages.insert(packages.begin(), m_configuration->launcherPackage());
-    for (const std::shared_ptr<TPackage>& package : packages) {
-        for (const auto& build : package->builds()) {
-            if (build->os != currentOperatingSystem())
-                continue;
-            TPendingPackageConfiguration pending;
-            pending.build = build.get();
-            // The setting busts caches in front of the CDN for the four urls of a build.
-            const bool nocache = m_filesystemHelper->appendNocacheToPackageUrls();
-            const auto packageUrl = [nocache](const QUrl& url) {
-                return nocache ? tibia::shared::TDownloadPool::appendNocache(url) : url;
-            };
-            pending.url = packageUrl(build->url);
-            pending.versionUrl = packageUrl(build->versionUrl);
-            pending.assetsUrl = packageUrl(build->assetsUrl);
-            pending.assetsVersionUrl = packageUrl(build->assetsVersionUrl);
-            // Host channels count only with assets (their files install with them).
-            if (build->assetsUrl.isValid() && !build->assetsUrl.isEmpty()) {
-                for (const THostChannel& channel : TLauncherFilesystemHelper::enabledHostChannels(*build)) {
-                    if (channel.versionUrl.isValid() && !channel.versionUrl.isEmpty())
-                        pending.hostChannelVersionUrls.emplace_back(channel.name, channel.versionUrl);
-                }
-            }
-            m_pendingPackageConfigurations.push_back(pending);
-        }
-    }
+    if (!m_usingLocalBackup)
+        addPendingConfiguration(m_configuration->launcherPackage());
+    for (const std::shared_ptr<TPackage>& package : m_configuration->packages())
+        addPendingConfiguration(package);
     if (m_pendingPackageConfigurations.empty()) {
         Q_EMIT packageConfigurationDownloadsFinished();
         return;
@@ -181,11 +204,10 @@ void TLauncherConfigurationHandler::downloadHints()
                              m_filesystemHelper->configurationTransportTimeout());
 }
 
-bool TLauncherConfigurationHandler::loadMainConfiguration(const QByteArray& data)
+bool TLauncherConfigurationHandler::loadMainConfiguration(const QByteArray& data, const QUrl& baseUrl)
 {
     try {
-        m_configuration = std::make_shared<TLauncherConfigurationReader>(
-            data, m_mainConfigurationUrl.adjusted(QUrl::RemoveFilename));
+        m_configuration = std::make_shared<TLauncherConfigurationReader>(data, baseUrl);
     } catch (const TLauncherConfigurationException& exception) {
         return false;
     }
@@ -201,7 +223,7 @@ void TLauncherConfigurationHandler::onConfigurationDownloadFinished(const QUrl& 
     if (url == m_mainConfigurationUrl && m_mainConfigurationPending) {
         m_errorTimer.stop();
         qInfo() << "Finished download of main configuration from " << url.toString();
-        if (!loadMainConfiguration(data)) {
+        if (!loadMainConfiguration(data, m_mainConfigurationUrl.adjusted(QUrl::RemoveFilename))) {
             mainConfigurationFailed();
             return;
         }
@@ -338,7 +360,10 @@ void TLauncherConfigurationHandler::mainConfigurationFailed()
     // Fall back to the configuration of the last successful start.
     const QString cache = TLauncherFilesystemHelper::dataDirectory().filePath(kCachedConfigurationFileName);
     const QByteArray cached = TLauncherFilesystemHelper::readFile(cache);
-    if (!cached.isEmpty() && loadMainConfiguration(cached)) {
+    if (!cached.isEmpty()
+        && loadMainConfiguration(cached, QUrl::fromLocalFile(cache).adjusted(QUrl::RemoveFilename))) {
+        m_usingLocalBackup = true;
+        qCritical() << "Using local backup configuration " << cache;
         Q_EMIT mainConfigurationLoaded();
         return;
     }

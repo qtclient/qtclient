@@ -2,7 +2,6 @@
 
 #include "gamewindow/sidebarwidgetcontrollerbase.h"
 #include "input/gameaction.h"
-#include "input/gameactionhandlers.h"
 
 #include <QPointF>
 #include <QDebug>

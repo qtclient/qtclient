@@ -13,7 +13,7 @@
 #include "gamewindow/actionbuttoncontroller.h"
 #include "gamewindow/assignactiondialogs.h"
 #include "gamewindow/contextmenucontroller.h"
-#include "input/gameactionhandlers.h"
+#include "input/gameaction.h"
 #include "gamewindow/draganddropcontroller.h"
 #include "spells/spellinfostorage.h"
 
@@ -617,6 +617,8 @@ void TActionBarController::handleGameAction(const input::IGameActionPtr& pGameAc
 {
     if (!pGameAction)
         return;
+    if (m_objectDialog)
+        m_objectDialog->handleGameAction(pGameAction);
     switch (pGameAction->gameActionType()) {
     case input::EGameAction::ADD_GUI_TUTORIAL_MARKER: {
         // A marker on one of this bar's buttons.

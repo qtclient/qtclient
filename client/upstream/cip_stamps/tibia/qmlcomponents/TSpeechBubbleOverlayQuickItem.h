@@ -7,11 +7,11 @@ namespace tibia {
   namespace qmlcomponents {
     class TSpeechBubbleOverlayQuickItem {
     public:
-      // b1/f5d16020adf7437b @ 0x1010f2a70
+      // b1/79daee9d63a7114c @ 0x1010f4f00
       void geometryChange();
-      // b1/fc85a8f851f8889c @ 0x1010f2130
+      // b1/fc85a8f851f8889c @ 0x1010f45c0
       void v0_10();
-      // b1/69ac9050762292e2 @ 0x1010f2160
+      // b1/b29556f1c8e3568b @ 0x1010f45f0
       void v1_10();
     };
   } // namespace qmlcomponents

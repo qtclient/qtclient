@@ -22,6 +22,10 @@
 namespace tibia {
 namespace appearances {
 class TAppearanceInstance;
+struct TObjectAppearanceInstanceTypeID;
+}
+namespace container {
+class TObjectAppearanceInstanceInfoStorage;
 }
 namespace cyclopedia {
 class TItemTrackingStorage;
@@ -174,7 +178,9 @@ public:
         uint hookDirection = 0;
     };
 
-    TGainWasteStorage(TItemPriceStorage* prices, QObject* parent = nullptr);
+    /// `objectInfos`: the names of the wasted objects (asked from the server when unknown).
+    TGainWasteStorage(TItemPriceStorage* prices, std::shared_ptr<container::TObjectAppearanceInstanceInfoStorage> objectInfos,
+                      QObject* parent = nullptr);
 
     QString configurationName() const override { return QStringLiteral("gainandwaste"); }
     QJsonObject configurationToJson() const override;
@@ -216,6 +222,8 @@ Q_SIGNALS:
     void metricsChanged();
     /// Tip alias of CIP configurationChangedFromUserInput.
     void optionsChanged();
+    /// The name of a wasted object is not known yet.
+    void requestGetObjectInfo(const tibia::appearances::TObjectAppearanceInstanceTypeID& ObjectInstanceType);
 
 private:
     struct Record
@@ -244,6 +252,7 @@ private:
     void emitOptionsChanged();
 
     QPointer<TItemPriceStorage> m_prices;
+    std::shared_ptr<container::TObjectAppearanceInstanceInfoStorage> m_objectInfos;
     std::vector<double> m_weights;
     std::array<SideData, 2> m_sides;
     qint64 m_nextUpdate = 0;
@@ -559,18 +568,14 @@ public:
     void setMembers(const std::vector<Member>& members, const std::unordered_map<quint32, QString>& names);
     void clear();
 
-    /// Seconds since the session started.
-    quint32 sessionSeconds() const;
+    /// When the session started (seconds since the epoch, 0 without one).
+    quint32 sessionStart() const { return static_cast<quint32>(m_sessionStart); }
     quint32 leaderId() const { return m_leaderId; }
     int priceType() const { return m_lootType; }
     const std::vector<Member>& members() const { return m_members; }
     qint64 totalLoot() const { return m_totalLoot; }
     qint64 totalSupplies() const { return m_totalSupplies; }
     qint64 totalBalance() const { return m_totalBalance; }
-
-Q_SIGNALS:
-    /// Tip alias of CIP partyHuntDataChanged.
-    void changed();
 
 private:
     /// The member's name from the names, "unknown" without one.

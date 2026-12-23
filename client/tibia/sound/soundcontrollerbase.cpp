@@ -155,8 +155,10 @@ std::optional<TSoundPlayerToken> TSoundControllerBase::playSingleShot(const floa
         stream << QStringLiteral(" with pitch of %1").arg(static_cast<double>(pitch));
     if (modifiers.distance != 100)
         stream << QStringLiteral(" and distance modifier %1").arg(int(modifiers.distance));
+    if (modifiers.random != 100)
+        stream << QStringLiteral(" and random volume modifier of %1").arg(int(modifiers.random));
     stream.flush();
-    qDebug().noquote() << message;
+    qCDebug(lcSound) << message;
     TSoundPlayer* player = token->player();
     player->setSound(*playable);
     player->setVolumeModifiers(modifiers);

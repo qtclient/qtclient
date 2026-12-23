@@ -36,6 +36,13 @@ public:
     static QUrl mapCipUrl(const LauncherEnv& env, const QUrl& url);
     /// Same, against the env registered by installCipUrlHandler().
     static QUrl mapCipUrl(const QUrl& url);
+    /// `base`'s host as the client shows it, with its port when it names one.
+    static QString hostText(const QUrl& base);
+    /// `text` naming this deployment's website where CIP's strings name
+    /// www.tibia.com. Link targets stay: mapCipUrl resolves them when opened.
+    static QString withWebsite(const LauncherEnv& env, QString text);
+    /// Same, against the env registered by installCipUrlHandler().
+    static QString withWebsite(QString text);
     /// Route every QDesktopServices::openUrl / Qt.openUrlExternally http(s)
     /// call through mapCipUrl (links in CIP dialogs and translations, the
     /// Wheel of Destiny planner, …). Call once after LauncherEnv::load.

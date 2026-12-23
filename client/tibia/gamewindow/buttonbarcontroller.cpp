@@ -22,7 +22,6 @@
 #include "gamewindow/sidebarwidgetsmanager.h"
 #include "mods/attention_backend.h"
 #include "input/gameaction.h"
-#include "input/gameactionhandlers.h"
 
 #include <client/const.h>
 

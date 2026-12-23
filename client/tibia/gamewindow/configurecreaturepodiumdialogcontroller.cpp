@@ -7,7 +7,6 @@
 #include "gamewindow/outfitdialogcontroller.h"
 
 #include "input/gameaction.h"
-#include "input/gameactionhandlers.h"
 
 #include <tibia/assets/things.h>
 #include <tibia/game/gamenotify.h>

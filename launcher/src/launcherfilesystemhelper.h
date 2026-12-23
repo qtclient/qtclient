@@ -77,7 +77,6 @@ public:
     static void repairMacFrameworkVersions(const QDir& bundle);
     // TIMING
     int downloadErrorTimeout() const;
-    int clientStartTimeout() const;
     // USER
     bool eulaAccepted() const;
     void setEulaAccepted(bool accepted);
@@ -119,6 +118,8 @@ public:
     static bool writeFile(const QString& path, const QByteArray& data);
     static bool removeFile(const QString& path);
     static bool renameFile(const QString& from, const QString& to);
+    /// Copies `from` to `to`, replacing it.
+    static bool copyFile(const QString& from, const QString& to);
 
     /// Local package.json / assets.json of an installed package.
     static QByteArray localPackageMetaData(const TPackage& package);
@@ -127,6 +128,8 @@ public:
     static QByteArray localAssetVersion(const TPackage& package);
 
 private:
+    static QByteArray loadFile(const QString& path);
+
     std::unique_ptr<TLauncherSettings> m_settings;
 };
 

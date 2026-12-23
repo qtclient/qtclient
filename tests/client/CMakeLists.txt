@@ -58,6 +58,14 @@ qtclient_add_port_test(client_worldmaplinearmovementtween_tests
     ${CMAKE_SOURCE_DIR}/client/tibia/animation/worldmaplinearmovementtween.cpp
     ${CMAKE_SOURCE_DIR}/client/tibia/worldmap/coordinates.cpp
 )
+# The website CipSoft's texts name.
+qtclient_add_port_test(client_portalurls_tests
+    portalurls_test.cpp
+    ${CMAKE_SOURCE_DIR}/client/tibia/app/portalurls.cpp
+)
+set_target_properties(client_portalurls_tests PROPERTIES AUTOMOC ON)
+target_compile_definitions(client_portalurls_tests PRIVATE QT_NO_KEYWORDS)
+target_link_libraries(client_portalurls_tests PRIVATE Qt6::Gui protobuf)
 # The meta infos a game session is built from.
 qtclient_add_port_test(client_gamesessionmetainfo_tests
     gamesessionmetainfo_test.cpp

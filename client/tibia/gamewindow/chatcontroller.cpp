@@ -15,7 +15,7 @@
 #include "input/eventfiltermanager.h"
 #include "input/inputciptypes.h"
 #include "input/crosshairgameactionhandlers.h"
-#include "input/gameactionhandlers.h"
+#include "input/gameaction.h"
 #include "protocol/protocolciptypes.h"
 #include "protocol/protocolmessagequeue.h"
 

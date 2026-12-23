@@ -1,5 +1,5 @@
 #include "gameaction.h"
-#include "gameactionhandlers.h"
+#include "moveobjectcount.h"
 
 #include "chat/chatchannel.h"
 #include "protocol/protocolcodes.h"

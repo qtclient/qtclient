@@ -10,7 +10,7 @@
 #include "gamewindow/draganddropcontroller.h"
 #include "gamewindow/mousecursorcontroller.h"
 #include "gamewindow/remainingdialogs.h"
-#include "input/gameactionhandlers.h"
+#include "input/gameaction.h"
 #include "input/genericobjectgameactionprovider.h"
 #include "worldmap/worldmapgameactionprovider.h"
 

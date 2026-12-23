@@ -4,7 +4,7 @@
 #include "config/clientoptions.h"
 #include "container/containerciptypes.h"
 #include "cyclopedia/itemtrackingstorage.h"
-#include "gameactionhandlers.h"
+#include "gameaction.h"
 #include "protocol/clientmessages.h"
 
 #include "game/currentgamesession.h"

@@ -108,10 +108,6 @@ class TMarketStorage final : public container::TObjectCountStorage
 {
     Q_OBJECT
 public:
-    /// The browse of the history and of the own offers (item browses use the
-    /// type id).
-    static constexpr int HistoryBrowse = -1;
-    static constexpr int OwnOffersBrowse = -2;
     /// CIP: canCreateNewOffer below 100 active offers.
     static constexpr int MaximumActiveOffers = 100;
     /// CIP: the Tibia coin type the market trades.
@@ -139,13 +135,18 @@ public:
     void setItemDetails(const TMarketItemDetails& details);
     /// The offers of the last item browse.
     const TMarketOfferList& offers() const { return m_offers; }
-    /// CIP: merges into the list when the same item was browsed, replaces it
-    /// otherwise; the offers sort by price.
+    /// CIP: replaces the list when this item was requested, merges into it for an
+    /// update of the item shown; offers of any other item are ignored. The offers
+    /// sort by price.
     void setOffers(uint16_t typeId, std::optional<uint8_t> tier, const TMarketOfferList& offers);
     const TMarketOfferList& history() const { return m_history; }
     void setHistory(const TMarketOfferList& offers);
     const TMarketOfferList& ownOffers() const { return m_ownOffers; }
     void setOwnOffers(const TMarketOfferList& offers);
+    /// CIP: a browse was sent; the next offers it answers with replace the list.
+    void setItemRequested(uint16_t typeId, std::optional<uint8_t> tier);
+    void setOwnOffersRequested();
+    void setHistoryRequested();
     /// CIP: drops the active offer count, the details and the lists.
     void reset();
 
@@ -158,7 +159,7 @@ public:
     /// price ascending, then by timestamp and counter.
     static bool offerLess(const TMarketOffer& a, const TMarketOffer& b);
     /// CIP: the received offers merged into (or replacing) the stored ones.
-    static void mergeOffers(const TMarketOfferList& received, TMarketOfferList& stored, bool sameBrowse, bool sort);
+    static void mergeOffers(const TMarketOfferList& received, TMarketOfferList& stored, bool merge, bool sort);
 
 Q_SIGNALS:
     void activeOfferCountChanged(uint16_t NewOfferCount);
@@ -170,15 +171,26 @@ Q_SIGNALS:
     void classificationsChanged();
 
 private:
+    struct TBrowsedItem
+    {
+        uint16_t typeId = 0;
+        std::optional<uint8_t> tier;
+
+        bool operator==(const TBrowsedItem&) const = default;
+    };
+
     uint64_t m_tibiaCoins = 0;
     uint16_t m_activeOfferCount = 0;
-    /// The last browse: a type id, HistoryBrowse or OwnOffersBrowse.
-    int m_lastBrowse = 0;
-    std::optional<uint8_t> m_lastBrowseTier;
+    /// The item whose offers are shown.
+    TBrowsedItem m_shownItem;
     TMarketItemDetails m_itemDetails;
     TMarketOfferList m_offers;
     TMarketOfferList m_ownOffers;
     TMarketOfferList m_history;
+    /// The item browse still to be answered.
+    std::optional<TBrowsedItem> m_requestedItem;
+    bool m_ownOffersRequested = false;
+    bool m_historyRequested = false;
     std::map<int, std::vector<int>> m_classTiers;
     int m_coinsPacketSize = 1;
     std::vector<tibia::game::SoftHook> m_hooks;

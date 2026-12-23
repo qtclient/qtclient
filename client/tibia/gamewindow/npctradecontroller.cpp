@@ -1,7 +1,9 @@
 #include "npctradecontroller.h"
 #include "game/gameactionrouter.h"
 #include "game/gamesessionbase.h"
+#include "game/playerdata.h"
 #include "config/characterconfigurationmanager.h"
+#include "container/objectappearanceinstanceinfostorage.h"
 #include "config/clientoptions.h"
 #include "config/sidebaroptions.h"
 #include "input/gameaction.h"
@@ -296,12 +298,20 @@ void TNPCTradeController::setTradeStorage()
         m_storageConnections.push_back(connect(storage, &trade::TNPCTradeStorage::playerInventoryChanged, this, startRefresh));
         m_storageConnections.push_back(connect(storage, &trade::TNPCTradeStorage::traderInventoryChanged, this, startRefresh));
         m_storageConnections.push_back(connect(storage, &trade::TNPCTradeStorage::tradeCurrencyChanged, this, &TNPCTradeController::currencyChanged));
-        // The player's balance (gold, currency objects, resources).
-        m_storageConnections.push_back(connect(storage, &trade::TNPCTradeStorage::playerInventoryChanged, this, &TNPCTradeController::currencyBalanceChanged));
-        m_storageConnections.push_back(connect(storage, &trade::TNPCTradeStorage::playerInventoryChanged, this,
+        m_storageConnections.push_back(connect(storage, &trade::TNPCTradeStorage::questFlagCurrencyBalanceChanged, this,
+                                               &TNPCTradeController::currencyBalanceChanged));
+        m_storageConnections.push_back(connect(storage, &trade::TNPCTradeStorage::questFlagCurrencyBalanceChanged, this,
                                                &TNPCTradeController::onAvailableCurrencyBalanceMightHaveChagned));
-        // CIP: the sidebar options' npcTradeOptionsChanged refreshes the trade options.
         const auto* session = dynamic_cast<const game::TGameSessionBase*>(m_gameSession.get());
+        if (game::TPlayerData* playerData = session ? session->playerData().get() : nullptr) {
+            m_storageConnections.push_back(
+                connect(playerData, &game::TPlayerData::playerDataChanged, this, &TNPCTradeController::currencyBalanceChanged));
+            m_storageConnections.push_back(connect(playerData, &game::TPlayerData::playerDataChanged, this,
+                                                   &TNPCTradeController::onAvailableCurrencyBalanceMightHaveChagned));
+        }
+        if (container::TObjectAppearanceInstanceInfoStorage* infos = session ? session->objectAppearanceInstanceInfoStorage().get() : nullptr)
+            m_storageConnections.push_back(connect(infos, &container::TObjectAppearanceInstanceInfoStorage::objectInfosChanged, this,
+                                                   &TNPCTradeController::onAvailableCurrencyBalanceMightHaveChagned));
         if (config::TSidebarOptions* sidebarOptions =
                 session && session->characterConfigurationManager() ? session->characterConfigurationManager()->sidebarOptions() : nullptr)
             m_storageConnections.push_back(connect(sidebarOptions, &config::TSidebarOptions::npcTradeOptionsChanged, this,
@@ -496,9 +506,15 @@ uint64_t TNPCTradeController::availableCurrencyAmount() const
         const TAppearanceTypePtr& type = tibia::appearances::TAppearanceInstanceFactory::installed()->appearanceType(ThingCategoryItem, m_storage->currencyTypeId());
         if (type && (type->isFluidContainer() || type->isSplash()))
             return 0;
+        // The currency objects the player carries.
+        const auto* session = dynamic_cast<const game::TGameSessionBase*>(m_gameSession.get());
+        const container::TObjectAppearanceInstanceInfoStorage* infos = session ? session->objectAppearanceInstanceInfoStorage().get() : nullptr;
+        return infos ? static_cast<uint64_t>(std::max(
+                           infos->count(appearances::TObjectAppearanceInstanceTypeID::plain(m_storage->currencyTypeId())), 0))
+                     : 0;
     }
-    // The currency objects the player carries, the quest flag balance of a
-    // named currency (never below 0), or the player's gold.
+    // The quest flag balance of a named currency (never below 0), or the
+    // player's gold.
     return m_storage->money();
 }
 

@@ -1,10 +1,10 @@
 #include "aboutdialogcontroller.h"
 
 #include "app/launcherenv.h"
+#include "app/portalurls.h"
 #include "client/gameclient.h"
 #include "gamewindow/edittextcontroller.h"
 #include "input/gameaction.h"
-#include "input/gameactionhandlers.h"
 
 #include <QCoreApplication>
 #include <QSysInfo>
@@ -57,8 +57,8 @@ QString TAboutDialogController::copyrightPeriod() const
 
 QString TAboutDialogController::websiteHost() const
 {
-    if (!m_portalBase.isEmpty() && !m_portalBase.host().isEmpty())
-        return m_portalBase.host() + (m_portalBase.port() > 0 ? QStringLiteral(":%1").arg(m_portalBase.port()) : QString());
+    if (!m_portalBase.host().isEmpty())
+        return app::PortalUrls::hostText(m_portalBase);
     return QCoreApplication::applicationName();
 }
 

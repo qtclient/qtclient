@@ -86,6 +86,9 @@ public:
 
     QQuickItem* gameWindowQuickItem() const override;
 
+    /// The cursor of the action the mouse would run on the slot below it.
+    void updateMouseCursorForCurrentSlot();
+
 public Q_SLOTS:
     /// CIP .
     void onRequestClose() override;
@@ -138,7 +141,6 @@ private:
     /// CIP's container game action provider: the slot's object's actions.
     input::TGameActionList slotActions(int slotId) const;
     Position slotPosition(int pageSlot) const;
-    void updateMouseCursorForCurrentSlot();
     void readExpireOptions();
     /// Manual sort mode is on and this container can be sorted.
     bool manualSortModeActive() const;

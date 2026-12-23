@@ -88,8 +88,8 @@ public:
     /// A gem of the current wheel whose id comes back with other mods leaves its vessel.
     void setGemInventory(std::vector<TGem> gems);
     std::optional<TGem> gem(int id) const;
-    /// The inventory gem with the id and mods of `gem`, else the first with its mods.
-    std::optional<TGem> findGem(const TGem& gem) const;
+    /// Only the inventory gem with the id and mods of `gem`, else every gem with its mods.
+    std::vector<TGem> findGems(const TGem& gem) const;
     /// How many inventory gems have the basic (or supreme) mod; the mod of a socketed gem is active.
     int basicModGemCount(int mod) const;
     int supremeModGemCount(int mod) const;

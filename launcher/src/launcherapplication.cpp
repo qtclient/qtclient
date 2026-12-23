@@ -103,9 +103,12 @@ TLauncherApplication::TLauncherApplication(int& argc, char** argv)
     const QDir dataDirectory = TLauncherFilesystemHelper::dataDirectory();
     m_lock = std::make_unique<TApplicationLock>(dataDirectory.canonicalPath());
 
-    m_exitTimer.setSingleShot(true);
-    m_exitTimer.setInterval(m_filesystemHelper->clientStartTimeout());
-    connect(&m_exitTimer, &QTimer::timeout, this, []() { QCoreApplication::exit(0); });
+    m_exitTimer.setSingleShot(false);
+    m_exitTimer.setInterval(200);
+    connect(&m_exitTimer, &QTimer::timeout, this, [this]() {
+        m_exitTimer.stop();
+        QCoreApplication::exit(0);
+    });
 
     connect(m_configurationHandler.get(), &TLauncherConfigurationHandler::mainConfigurationLoaded, this,
             &TLauncherApplication::onMainConfigurationLoaded);
@@ -166,7 +169,7 @@ void TLauncherApplication::startSystemSurvey()
 void TLauncherApplication::onMainConfigurationLoaded()
 {
     startSystemSurvey();
-    m_configurationHandler->downloadPackageConfigurations(true);
+    m_configurationHandler->downloadPackageConfigurations();
     TLauncherFilesystemHelper::linkLauncherIntoDataDirectory();
 }
 

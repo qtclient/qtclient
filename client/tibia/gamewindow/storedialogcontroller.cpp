@@ -8,7 +8,7 @@
 #include "gamewindow/mousecursorcontroller.h"
 #include "gamewindow/marketcointransactiondetailsdialogcontroller.h"
 #include "gamewindow/remainingdialogs.h"
-#include "input/gameactionhandlers.h"
+#include "input/gameaction.h"
 #include "store/dynamicallyloadedimage.h"
 #include "store/qmlstoreobjects.h"
 #include "store/storeciptypes.h"

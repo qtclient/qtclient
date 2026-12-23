@@ -272,12 +272,18 @@ void tibia::gamewindow::TContainerStorageController::connectToGameSession(const 
     m_gameSessionConnections.add(connect(storage, &container::TContainerStorage::containerRemoved, this, &Self::onContainerRemoved));
     if (m_characterConfigurationManager)
         m_gameSessionConnections.add(connect(m_characterConfigurationManager.data(),
-                                             &config::TCharacterConfigurationManager::configurationLoadedForCharacter, this,
+                                             &config::TCharacterConfigurationManager::configurationChangedFromUserInput, this,
                                              &Self::onOptionsChanged));
     if (analysers::TItemPriceStorage* itemPrices = session->itemPriceStorage().get())
         m_gameSessionConnections.add(
             connect(itemPrices, &analysers::TItemPriceStorage::marketPricesAvailable, this, &Self::onOptionsChanged));
     m_gameSessionConnections.add(connect(storage, &container::TContainerStorage::manualSortModeChanged, this, &Self::onManualSortModeChanged));
+}
+
+void tibia::gamewindow::TContainerStorageController::updateMouseCursorForCurrentSlot()
+{
+    for (const auto& [containerId, controller] : m_containerControllers)
+        controller->updateMouseCursorForCurrentSlot();
 }
 
 void tibia::gamewindow::TContainerStorageController::updateWithTimestamp(const qint64 TimestampMilliseconds)

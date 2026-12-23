@@ -3,7 +3,7 @@
 #include "creatures/vipstorage.h"
 #include "exivaoptions/exivaoptionsstorage.h"
 #include "game/gameciptypes.h"
-#include "input/gameactionhandlers.h"
+#include "input/gameaction.h"
 #include "protocol/clientmessages.h"
 #include "game/currentgamesession.h"
 #include "game/gamesessionbase.h"

@@ -1,7 +1,8 @@
 #include "worldmap/worldmapgameactionhandler.h"
 
 #include "input/gameactioncontext.h"
-#include "input/gameactionhandlers.h"
+#include "input/gameaction.h"
+#include "input/moveobjectcount.h"
 
 #include <cstdint>
 

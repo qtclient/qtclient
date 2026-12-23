@@ -17,13 +17,19 @@ namespace launcher {
 class TPackage;
 class TLauncherFilesystemHelper;
 
-/// Files to fetch, files to delete and links to create to bring a package
+/// Files with the same content: `source` is downloaded, `copies` are made from it.
+struct TDuplicatedFile {
+    QString source;
+    QStringList copies;
+};
+
+/// Files to fetch, files to delete and files to duplicate to bring a package
 /// from its installed configuration to the current one.
 struct TPackageDifference {
     std::vector<TFileInPackage> filesToDownload;
     std::vector<TFileInPackage> filesToRemove;
-    /// Link target → paths that link to it.
-    std::map<QString, QStringList> links;
+    /// Content hash → the files that have it.
+    std::map<QString, TDuplicatedFile> duplicates;
 };
 
 /// One running installation or update of a package.
@@ -46,7 +52,7 @@ public:
     void setVersions(QString& installedVersion, QString& targetVersion);
     void setFilesToDownload(const std::vector<TFileInPackage>& files);
     void setFilesToRemove(const std::vector<TFileInPackage>& files);
-    void setLinks(const std::map<QString, QStringList>& links);
+    void setDuplicates(const std::map<QString, TDuplicatedFile>& duplicates);
     /// Deletes obsolete files, then downloads the missing ones.
     void startDownload();
 
@@ -69,6 +75,7 @@ private:
     void emitMetaDataIfComplete();
     void removeFiles();
     void downloadFiles();
+    void onDuplicatesCopied(bool succeeded);
 
     std::shared_ptr<TPackage> m_package;
     TPackageFileDownloader* m_downloader = nullptr;
@@ -80,7 +87,7 @@ private:
     QString m_targetVersion;
     std::vector<TFileInPackage> m_filesToRemove;
     std::vector<TFileInPackage> m_filesToDownload;
-    std::map<QString, QStringList> m_links;
+    std::map<QString, TDuplicatedFile> m_duplicates;
     bool m_waitingForPackageMetaData = false;
     QByteArray m_packageMetaData;
     bool m_waitingForAssetMetaData = false;

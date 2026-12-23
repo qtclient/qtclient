@@ -2,7 +2,6 @@
 #include "chat/chatchannel.h"
 #include "creatures/creaturestorage.h"
 #include "input/gameaction.h"
-#include "input/gameactionhandlers.h"
 #include "protocol/clientmessages.h"
 
 #include <QPointer>
@@ -375,12 +374,7 @@ TPlayerTradeGameActionHandler::TPlayerTradeGameActionHandler(creatures::TCreatur
 {
 }
 
-TPlayerTradeGameActionHandler::~TPlayerTradeGameActionHandler()
-{
-    // Host: the map's selection callback must not outlive the handler.
-    if (m_pPendingAction && input::isSelectingTarget())
-        input::finishTargetSelection(nullptr);
-}
+TPlayerTradeGameActionHandler::~TPlayerTradeGameActionHandler() = default;
 
 void TPlayerTradeGameActionHandler::handleGameAction(const input::IGameActionPtr& pGameAction)
 {
@@ -404,17 +398,6 @@ void TPlayerTradeGameActionHandler::handleTradeItemGameAction(const std::shared_
         return;
     if (pAction->targetCreatureId() == 0) {
         m_pPendingAction = pAction;
-        // Host: the world map hands its click to the selection callback; it
-        // comes back as the TARGET_SELECTED every window publishes.
-        QPointer<TPlayerTradeGameActionHandler> self(this);
-        input::startTargetSelection([self](const input::TTargetSelectedPtr& pTarget) {
-            if (!self)
-                return;
-            if (pTarget)
-                Q_EMIT self->publishGameAction(pTarget);
-            else
-                self->m_pPendingAction.reset();
-        });
         Q_EMIT publishGameAction(std::make_shared<input::TGameActionStartTargetSelection>());
         return;
     }

@@ -45,7 +45,6 @@ private:
     void handleUseWith(const std::shared_ptr<const TGameActionUseWith>& action);
     void handleUseOnCreature(const TGameActionUseOnCreature& action);
     void handleTargetSelected(const TTargetSelectedPtr& target);
-    void startTargetSelectionBridge();
     /// An object as the ObjectPosition and ObjectIdentifier of a client
     /// message; no location is anywhere the player has the object.
     void fillObject(const TObjectGameActionContext& object, tibia::protobuf::protocol::ObjectPosition* objectPosition,

@@ -5,6 +5,8 @@
 #include "client/gameclient.h"
 #include "game/gameactionrouter.h"
 #include "game/gamesessionbase.h"
+#include "network/networkqualityprotocolmessagehandler.h"
+#include "systemsurvey/slidingfpscounter.h"
 #include "game/sessionhooks.h"
 
 #include "analysers/analyserstorages.h"
@@ -127,7 +129,6 @@
 #include "input/domainhandlers.h"
 #include "input/eventfiltermanager.h"
 #include "input/eventfilters.h"
-#include "input/gameactionhandlers.h"
 #include "input/gameactionmapper.h"
 #include "input/genericgameactionhandler.h"
 #include "input/keyboardshortcuthandler.h"
@@ -181,17 +182,6 @@
 
 namespace tibia {
 namespace client {
-
-namespace {
-
-/// Host: the game's end empties the quest log.
-void clearQuestLogOnGameEnd(gamewindow::TQuestLogController* questLog)
-{
-    QObject::connect(tibia::game::TGameNotify::instance(), &tibia::game::TGameNotify::gameEnded, questLog,
-                     [questLog] { questLog->clear(); });
-}
-
-}
 
 /// The game window's objects (destroyed in reverse of their declaration: the
 /// pack wiring first, the out-of-date dialog last).
@@ -263,10 +253,18 @@ struct TGameClient::TGameWindow
 
 void TGameClient::TGameWindowDeleter::operator()(TGameWindow* gameWindow) const { delete gameWindow; }
 
-void TGameClient::beforeRenderFrameGameWindow()
+void TGameClient::beforeRenderFrameOptionsDialog()
+{
+    if (m_gameWindow && m_gameWindow->optionsDialog)
+        m_gameWindow->optionsDialog->onBeforeRenderFrame();
+}
+
+void TGameClient::beforeRenderFrameGameWindow(const game::TGameSessionBase& session)
 {
     if (!m_gameWindow)
         return;
+    if (m_gameWindow->containers)
+        m_gameWindow->containers->updateMouseCursorForCurrentSlot();
     const qint64 timestampMilliseconds = shared::TClockService::frameMillis();
     if (m_gameWindow->sidebarPanels)
         m_gameWindow->sidebarPanels->updateMouseCursorForCurrentSlot();
@@ -274,10 +272,21 @@ void TGameClient::beforeRenderFrameGameWindow()
         m_gameWindow->sidebarWidgets->updateWithTimestamp(timestampMilliseconds);
     if (m_gameWindow->sidebarPanels)
         m_gameWindow->sidebarPanels->refreshClocks();
+    const qint64 now = session.clockService()->nowMillis();
+    if (m_gameWindow->cooldownBar)
+        m_gameWindow->cooldownBar->update(now);
+    if (m_gameWindow->actionBars)
+        m_gameWindow->actionBars->tick(now);
+    if (m_gameWindow->fpsLatency) {
+        const network::TNetworkLatency latency = session.latency();
+        m_gameWindow->fpsLatency->update(m_pSlidingFPSCounter->framesPerSecond(), latency.milliseconds, latency.measured,
+                                         clientOptions()->boolOption(config::EClientOption::connectionStabilityOptimizationEnabled),
+                                         session.preparedFrameCount());
+    }
+    if (m_gameWindow->tutorialOverlay)
+        m_gameWindow->tutorialOverlay->update();
     if (m_pDeathDialogController)
         m_pDeathDialogController->onBeforeRenderFrame();
-    if (m_gameWindow->actionBars && m_currentGameSession)
-        m_gameWindow->actionBars->tick(m_currentGameSession->clockService()->nowMillis());
 }
 
 void TGameClient::requestLogoutOrShowStartScreen(gamewindow::TGameWindowController* startScreen)
@@ -520,6 +529,8 @@ bool TGameClient::createGameWindow(const TGameWindowSetup& setup)
     // CIP: the target selection controller, published in the root context.
     g.targetSelection = std::make_unique<gamewindow::TTargetSelectionController>(gameWindowItem);
     g.targetSelection->registerInQmlContext(engine->rootContext());
+    connect(dialogStack, &gamewindow::TDialogStackController::dialogVisible, g.targetSelection.get(),
+            &gamewindow::TTargetSelectionController::onDialogVisibleChanged);
     // CIP: the cooldown bar.
     g.cooldownBar = std::make_unique<gamewindow::TCooldownBarController>(
         spellInfoStorage(), gameWindowItem ? gameWindowItem->findChild<QQuickItem*>(QStringLiteral("cooldownBar")) : nullptr);
@@ -562,24 +573,6 @@ bool TGameClient::createGameWindow(const TGameWindowSetup& setup)
                 [gameWindowController] { gameWindowController->setAuthenticated(true); });
         connect(this, &TGameClient::returnToLoginRequested, gameWindowController,
                 [gameWindowController] { gameWindowController->setAuthenticated(false); });
-        // Start screen with the account still "authenticated" hides the login mask.
-        // If the character list is also closed (dropped switch, refused reconnect),
-        // put one of those surfaces back. Deferred so a logout that opens the list
-        // in the same turn is left alone.
-        connect(gameWindowController, &gamewindow::TGameWindowController::gameWindowStateChanged, gameWindowController,
-                [this, characterSelectionController, gameWindowController] {
-                    if (!gameWindowController->property("gameWindowState").toString().isEmpty())
-                        return;
-                    QTimer::singleShot(0, gameWindowController, [this, characterSelectionController, gameWindowController] {
-                        const game::TGameSessionBase* session = game::currentGameSession();
-                        if ((session && (session->isOnline() || session->isSwitchingCharacter()))
-                            || characterSelectionController->dialog()->isShown())
-                            return;
-                        if (!gameWindowController->property("isAuthenticated").toBool())
-                            return;
-                        ensureLoginSurface();
-                    });
-                });
         connect(gameWindowController, &gamewindow::TGameWindowController::loginRequested, this,
                 &TGameClient::submitCredentials);
         // CLI credentials / session replay: hide the start-screen login mask.
@@ -728,8 +721,6 @@ bool TGameClient::createGameWindow(const TGameWindowSetup& setup)
         std::make_unique<gamewindow::TMultiOfflineTrainingDialogController>(engine, dialogParentItem);
     // CIP: the FPS and latency indicator shows in the game window's indicator item.
     g.fpsLatency = std::make_unique<gamewindow::TFPSLatencyIndicatorController>(clientOptions());
-    g.fpsLatency->setWindow(window);
-    g.fpsLatency->setFrameDurations(frameDurations());
     g.fpsLatency->setWidgetItem(gameWindowController->gameWindowChild(QStringLiteral("tibiaFpsLatencyIndicator")));
     m_pEditTextController = std::make_unique<gamewindow::TEditTextController>(engine, dialogParentItem);
     m_pDeathDialogController = std::make_unique<gamewindow::TDeathDialogController>(engine, dialogParentItem);
@@ -754,9 +745,6 @@ bool TGameClient::createGameWindow(const TGameWindowSetup& setup)
     g.tutorialOverlay = std::make_unique<gamewindow::TTutorialOverlayController>(
         engine, gameWindowController->gameWindowChild(QStringLiteral("tutorialOverlay")), setup.placeholder,
         m_pEventFilterManager.get());
-    if (window)
-        connect(window, &QQuickWindow::afterAnimating, g.tutorialOverlay.get(),
-                &gamewindow::TTutorialOverlayController::update);
     g.imbuingDialog = std::make_unique<gamewindow::TImbuingDialogController>(
         appearanceInstanceFactory(), clientOptions(), engine, dialogParentItem);
     m_pBlessingsDialogController = std::make_unique<gamewindow::TBlessingsDialogController>(engine, dialogParentItem);
@@ -789,7 +777,6 @@ bool TGameClient::createGameWindow(const TGameWindowSetup& setup)
     g.clientOptionsModeSwitcher->connectToGameSession([this] { return sidebarOptions(); });
     // Host: the game's end and the client's game actions that feed the
     // dialogs above until they follow the session and the router themselves.
-    clearQuestLogOnGameEnd(m_pQuestLogController.get());
     g.gameActions.on(input::EGameAction::OPEN_QUESTLOG_DIALOG, [this](const input::TGameActionOpenQuestLog& action) {
         m_pQuestLogController->showDialog(action.questId());
         return true;
@@ -1006,6 +993,7 @@ bool TGameClient::createGameWindow(const TGameWindowSetup& setup)
     handleFromRouter(g.skillWheelDialog.get());
     handleFromRouter(m_pShowImageDialogController.get());
     handleFromRouter(m_pNaggingMessageDialogController.get());
+    handleFromRouter(g.imbuingDialog.get());
     handleFromRouter(m_pWeaponProficiencyDialogController.get());
     handleFromRouter(m_pWeaponProficiencyShapeDialogController.get());
     handleFromRouter(m_pWeaponProficiencyShapeOptionsDialogController.get());
@@ -1179,8 +1167,6 @@ bool TGameClient::createGameWindow(const TGameWindowSetup& setup)
         g.sidebarPanels->setSidebarOptions(nullptr);
         g.sidebarWidgets->setSidebarOptions(nullptr);
         g.optionsDialog->setInGame(false);
-        m_pDialogStackController->hideAll();
-        g.gameWindowController->showStartScreen();
         qmlcomponents::applyOptionVolumes(); // resume login anthem when offline
     });
     connect(application, &QCoreApplication::aboutToQuit, this, [this, &g] {
@@ -1268,12 +1254,9 @@ void TGameClient::connectGameWindowControllersToGameSession(const std::shared_pt
         g->gameWindowController->connectToGameSession(GameSession);
     if (g && g->mapWindowController)
         g->mapWindowController->connectToGameSession(GameSession);
-    // Host: the battle lists' mouse target and the FPS indicator's build
-    // times are the session's world map frame's.
+    // Host: the battle lists' mouse target is the session's world map frame's.
     if (g && g->sidebarWidgets)
         g->sidebarWidgets->battleLists()->setWorldMapRenderProvider(session ? session->worldMapRenderProvider().get() : nullptr);
-    if (g && g->fpsLatency)
-        g->fpsLatency->setRenderProvider(session ? session->worldMapRenderProvider().get() : nullptr);
     if (g && g->containers)
         g->containers->connectToGameSession(GameSession);
     if (m_pSelectObjectAmountDialogController)

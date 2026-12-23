@@ -49,8 +49,8 @@ struct SpecialConditionsOptions
     /// HUD off, bar on, every known condition in the bar, most in the HUD.
     static SpecialConditionsOptions defaults();
     /// After loading: an empty order resets the whole section to the
-    /// defaults; otherwise unknown entries leave the order and missing known
-    /// ones are appended.
+    /// defaults; otherwise unknown entries leave the order and both sets, and
+    /// missing known ones are appended and shown where they are by default.
     void fixSpecialConditionsOrder();
     /// The section as CIP stores it ([type, value] pairs, sets sorted).
     QJsonObject toJson() const;

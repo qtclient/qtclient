@@ -5,7 +5,7 @@
 #include "container/containerciptypes.h"
 #include "container/qmlitemslotdata.h"
 #include "game/gamesessionbase.h"
-#include "input/gameactionhandlers.h"
+#include "input/gameaction.h"
 #include "worldmap/worldmapfield.h"
 #include "worldmap/worldmapstorage.h"
 

@@ -37,8 +37,7 @@ namespace gamewindow {
 /// inventory.qml's controller (CIP: TPlayerInventoryAndStatusController, ctor
 /// ): the equipped objects, soul points and capacity, the combat
 /// tactics, blessings and special conditions, and the slots' clicks, hovers
-/// and drags, with the slots' context menu. Not ported yet: the blessing
-/// dialog's contents.
+/// and drags, with the slots' context menu.
 class TPlayerInventoryAndStatusController final
     : public TSidebarPanelController<cip::tibia::gamewindow::TPlayerInventoryAndStatusController>
 {

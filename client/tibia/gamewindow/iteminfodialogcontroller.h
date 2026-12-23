@@ -1,14 +1,18 @@
 #pragma once
 
-#include <client/staticdata.h>
 #include "gamewindow/appearancetypelistmodel.h"
 #include "gamewindow/cyclopediadialogcontext.h"
+#include "gamewindow/inspectobjectdata.h"
+#include "qtconnectionmanager.h"
+
+#include <client/declarations.h>
 
 #include <cip_gen.h>
 
 #include <QPointer>
 #include <QTimer>
 
+#include <cstdint>
 #include <memory>
 #include <string>
 #include <utility>
@@ -22,7 +26,6 @@ namespace config {
 class TClientOptions;
 }
 namespace analysers {
-class TAnalyserStorages;
 class TItemPriceStorage;
 }
 namespace cyclopedia {
@@ -35,18 +38,20 @@ class TQuickLootBlackWhitelistStorage;
 
 namespace tibia {
 namespace game {
+enum EInspectionListWindow : int32_t;
+class IGameSession;
+class TGameSessionBase;
 class TPremiumTimeStorage;
 }
 namespace gamewindow {
 
 /// The "Basic Item Details" of an inspected type (CIP: TInspectObjectQMLData
-/// as built by the item page,).
+/// as the item page shows it).
 class TItemInspectData final : public cip::tibia::gamewindow::TInspectObjectQMLData
 {
     Q_OBJECT
 public:
-    TItemInspectData(const QString& name, uint16_t typeId, const std::vector<std::pair<std::string, std::string>>& descriptions,
-                     QObject* parent = nullptr);
+    explicit TItemInspectData(const TInspectObjectData& Data, QObject* parent = nullptr);
 };
 
 /// The Cyclopedia's item page, ItemInfoDialog.qml (CIP:
@@ -62,6 +67,9 @@ public:
                               config::TClientOptions* ClientOptions, QObject* parent = nullptr);
     ~TItemInfoDialogController() override;
 
+    /// The page hides, its list is filled again and follows the session's
+    /// player, prices and tracked items (null: no session).
+    void connectToGameSession(const std::shared_ptr<game::IGameSession>& GameSession);
     /// The session's premium state (none: a free account).
     void setPremiumTimeStorage(game::TPremiumTimeStorage* storage);
     /// The page left for another tab: category, name search, filter buttons, type.
@@ -137,7 +145,6 @@ private:
     void updateAvailableClassifications();
     void setEnableTier(bool enable);
     void setClassificationIndex(int index);
-    void setButtons(bool level, bool vocation, bool oneHand, bool twoHand);
     /// The "loading" details, no NPC data, no type; the inspect request is
     /// cancelled.
     void resetInspect();
@@ -147,45 +154,35 @@ private:
     /// The character's item settings changed: the type's loot value source
     /// again, and its value, tracking and list state.
     void onCharacterConfigurationChanged();
-    /// Host: the current session's inspection results and forge base data
-    /// (CIP's connector is not ported).
-    void connectToCurrentGameSession();
-    void onInspectObjectDataReceived(const ItemInspectionData& data);
+    /// The Cyclopedia's inspections only: the first object's details, none
+    /// for an empty list.
+    void onInspectObjectDataReceived(const std::vector<TInspectObjectData>& InspectObjectList, game::EInspectionListWindow ClientWindow);
     void setInspectData(TItemInspectData* data);
     /// CIP .
     void updateNpcData();
     /// CIP .
     void onInspectRequestTimeoutReached();
+    /// A leader whose party hunt counts the leader's prices sends the type's
+    /// new loot price.
+    void sendChangedLootPrice();
 
-    analysers::TAnalyserStorages* storages() const;
-    /// The session's item price storage (connectToCurrentGameSession); null without a session.
+    /// The session's storages; null without a session.
     analysers::TItemPriceStorage* prices() const;
     cyclopedia::TItemTrackingStorage* itemTracking() const;
     quickloot::TQuickLootBlackWhitelistStorage* lootBlackWhitelist() const;
-    bool hasCharacter() const;
-    /// itemTracking arrives with the game session; the page is built earlier.
-    void ensureItemTrackingConnection();
 
     std::shared_ptr<appearances::TAppearancesManager> m_pAppearancesManager;
     QPointer<config::TClientOptions> m_pClientOptions;
     TAppearanceTypeListModelSortFilterProxy m_proxy;
-    bool m_entriesBuilt = false;
-    bool m_shown = false;
-    bool m_itemTrackingConnected = false;
-    const quickloot::TQuickLootBlackWhitelistStorage* m_connectedLootBlackWhitelist = nullptr;
-    QMetaObject::Connection m_lootBlackWhitelistConnection;
+    std::shared_ptr<game::TGameSessionBase> m_pGameSession;
+    /// The connections of the shown page.
+    shared::TQtConnectionManager m_connections;
     uint16_t m_typeId = 0;
     QPointer<game::TPremiumTimeStorage> m_premiumTimeStorage;
     int m_primaryLootValueSource = 0;
     int m_category = -1;
-    QString m_name;
-    bool m_buttons[4] = {};
     QTimer m_inspectTimer;
     qint64 m_lastInspect = 0;
-    QMetaObject::Connection m_inspectionConnection;
-    QMetaObject::Connection m_exaltationConnection;
-    QPointer<analysers::TItemPriceStorage> m_prices;
-    std::vector<QMetaObject::Connection> m_priceConnections;
 };
 
 }

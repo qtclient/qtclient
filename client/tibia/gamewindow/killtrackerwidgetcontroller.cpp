@@ -7,7 +7,6 @@
 #include "gamewindow/preydialogcontroller.h"
 #include "gamewindow/taskboarddialogcontroller.h"
 #include "input/gameaction.h"
-#include "input/gameactionhandlers.h"
 #include "taskboard/taskboardbountytasksstorage.h"
 #include "taskboard/taskboardweeklytasksstorage.h"
 

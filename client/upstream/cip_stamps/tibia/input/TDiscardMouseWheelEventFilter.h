@@ -7,7 +7,7 @@ namespace tibia {
   namespace input {
     class TDiscardMouseWheelEventFilter {
     public:
-      // b1/57351dab5e19e3e6 @ 0x100eaaea0
+      // b1/a872f826e9d4acc1 @ 0x100ead1d0
       void eventFilter();
     };
   } // namespace input

@@ -127,23 +127,25 @@ void TSoundControllerMusic::setPause(const int pause)
 {
     const TSoundSettings& settings = configuration()->settings();
     int64_t seconds = 0;
+    QString message;
     switch (pause) {
     case Immediate:
-        qCDebug(lcSoundMusic) << "setting music pause to immediate (0 seconds)";
+        message = QStringLiteral("setting music pause to immediate (0 seconds)");
         break;
     case ShortPause:
         seconds = randomSeconds(settings.shortMusicPause);
-        qCDebug(lcSoundMusic) << "setting music pause to" << seconds << "seconds";
+        message = QStringLiteral("setting music pause to first track (%1 seconds)").arg(seconds);
         break;
     case LongPause:
         seconds = randomSeconds(settings.longMusicPause);
-        qCDebug(lcSoundMusic) << "setting music pause to" << seconds << "seconds";
+        message = QStringLiteral("setting music pause to between music (%1 seconds)").arg(seconds);
         break;
     default:
-        qCDebug(lcSoundMusic) << "setting music pause to unknown";
+        message = QStringLiteral("setting music pause to unknown");
         break;
     }
     m_nextMusicSeconds = seconds + m_nowSeconds;
+    qCDebug(lcSoundMusic) << message;
 }
 
 void TSoundControllerMusic::startMusic(const TSoundEffectID soundId)

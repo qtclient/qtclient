@@ -1,7 +1,6 @@
 #include "deathdialogcontroller.h"
 
 #include "input/gameaction.h"
-#include "input/gameactionhandlers.h"
 
 #include <QKeySequence>
 #include <QQuickItem>

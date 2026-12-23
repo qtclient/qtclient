@@ -2,7 +2,7 @@
 
 #include "chat/chatchannel.h"
 #include "game/gamesessionbase.h"
-#include "input/gameactionhandlers.h"
+#include "input/gameaction.h"
 #include "reporting/reportingciptypes.h"
 
 #include <creatures/creaturestorage.h>

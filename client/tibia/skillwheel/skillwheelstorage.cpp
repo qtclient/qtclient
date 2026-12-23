@@ -201,18 +201,17 @@ std::optional<TGem> TSkillWheelStorage::gem(const int id) const
     return *it;
 }
 
-std::optional<TGem> TSkillWheelStorage::findGem(const TGem& gem) const
+std::vector<TGem> TSkillWheelStorage::findGems(const TGem& gem) const
 {
-    std::optional<TGem> sameModsGem;
+    std::vector<TGem> gems;
     for (const TGem& candidate : m_gemInventory) {
         if (!sameMods(candidate, gem))
             continue;
-        if (candidate.id == gem.id)
-            return candidate;
-        if (!sameModsGem)
-            sameModsGem = candidate;
+        if (static_cast<uint16_t>(candidate.id) == static_cast<uint16_t>(gem.id))
+            return { candidate };
+        gems.push_back(candidate);
     }
-    return sameModsGem;
+    return gems;
 }
 
 int TSkillWheelStorage::basicModGemCount(const int mod) const

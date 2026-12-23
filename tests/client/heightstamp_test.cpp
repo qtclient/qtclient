@@ -224,11 +224,12 @@ TEST(HeightStamp, RidgeSolidHeightWithRoundFootprint)
     ridge.fatPole();
     EXPECT_EQ(ridge.stamp(false, ThingShape::Ridge), ThingShape::Ridge);
 
-    // Floor-level surface on the silhouette blends with Flat mountain fillers.
-    // (12,12) is not inked by fatPole — use a mid-stem pixel that is.
+    // Rock for the lamps: a mid-stem pixel is as high as it is drawn, on a tile-high mass. The
+    // ridge mark (R) tells the sun to read it as floor, like the flat fillers beside it.
     EXPECT_EQ(ridge.surfaceAt(8, 16)[3], 0xFF);
-    EXPECT_EQ(ridge.surfaceAt(8, 16)[2], 0) << "floor-level surface blends with Flat ground";
-    EXPECT_EQ(ridge.surfaceAt(8, 16)[1], 0);
+    EXPECT_EQ(ridge.surfaceAt(8, 16)[2], 8 * 2);
+    EXPECT_EQ(ridge.surfaceAt(8, 16)[1], CELL * 2);
+    EXPECT_EQ(ridge.surfaceAt(8, 16)[0], 0x40) << "without the mark the sun checkers the mountain";
 
     // Round-scaled SE footprint (not a plan disc under the ink) + solid floor→tip for caves.
     EXPECT_GT(ridge.columnCount(), 0);

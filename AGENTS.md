@@ -27,9 +27,12 @@ upstream. Do not treat other open clients as upstream or as a behavioral source.
 
 ## Porting CipSoft code (mandatory)
 
-- The port is complete: client (CipSoft 15.33.0aa90c) and launcher at 100% in
+- Every function is accounted for: client (CipSoft 15.40.caad4a) and launcher at 100% in
   `python3 tools/re/port.py coverage` (umbrella). Keep it there: absorb new
   CipSoft releases and fix stale locks.
+- Coverage is not behaviour parity: it compares functions one at a time. When you
+  touch a flow, also check that every signal CipSoft connects is connected here,
+  and that no host code acts beside the ported state machine or controller.
 - Every class with a CipSoft counterpart is written from its port unit (the
   decompiled class), never from memory, OTClient or invention. Recipe: skill
   `cip-port` in the umbrella (`.cursor/skills/cip-port/SKILL.md`).

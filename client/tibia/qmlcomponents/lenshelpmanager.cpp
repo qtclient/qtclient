@@ -1,7 +1,7 @@
 #include "lenshelpmanager.h"
 
 #include "gamewindow/mousecursorcontroller.h"
-#include "input/gameactionhandlers.h"
+#include "input/gameaction.h"
 #include "qmlcomponents/lenshelpquickitem.h"
 
 #include <QCoreApplication>

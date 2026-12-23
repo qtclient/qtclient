@@ -5,7 +5,7 @@
 
 #include "gamewindow/contextmenucontroller.h"
 #include "gamewindow/mousecursorcontroller.h"
-#include "input/gameactionhandlers.h"
+#include "input/gameaction.h"
 
 #include <creatures/creaturestorage.h>
 #include <tibia/game/tgamenotify.h>

@@ -21,7 +21,6 @@
 #include "protocol/gameactioncontexthelper.h"
 #include "trade/npctradestorage.h"
 #include "trade/tradeciptypes.h"
-#include "input/gameactionhandlers.h"
 
 #include <client/outfit.h>
 #include <tibia/appearances/appearancetype.h>
@@ -96,29 +95,6 @@ TTargetSelectionEventFilter::TTargetSelectionEventFilter(QQuickItem* root, QObje
     : cip::tibia::gamewindow::TTargetSelectionEventFilter(parent)
     , m_root(root)
 {}
-
-void TTargetSelectionEventFilter::setSelecting(const bool selecting)
-{
-    TMouseCursorController* cursor = TMouseCursorController::instance();
-    if (!selecting) {
-        if (cursor)
-            cursor->setTargetSelection(false);
-        if (m_filtering)
-            qApp->removeEventFilter(this);
-        m_filtering = false;
-        return;
-    }
-    if (TDialogStackController* dialogs = TDialogStackController::instance(); dialogs && !dialogs->isEmpty()) {
-        input::finishTargetSelection(nullptr);
-        return;
-    }
-    if (cursor)
-        cursor->setTargetSelection(true);
-    m_initialButtons = QGuiApplication::mouseButtons();
-    if (!m_filtering)
-        qApp->installEventFilter(this);
-    m_filtering = true;
-}
 
 void TTargetSelectionEventFilter::emitTargetSelected(const QPointF& scenePosition)
 {

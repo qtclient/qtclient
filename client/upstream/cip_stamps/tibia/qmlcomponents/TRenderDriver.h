@@ -7,13 +7,13 @@ namespace tibia {
   namespace qmlcomponents {
     class TRenderDriver {
     public:
-      // b1/5b1ee01dedea0fcb @ 0x1010e14a0
+      // b1/5b1ee01dedea0fcb @ 0x1010e3930
       void updatePaintNode();
-      // b1/1785ae4ca69997b1 @ 0x1010e14b0
+      // b1/0bd3a52304861581 @ 0x1010e3940
       void updatePolish();
-      // b1/0af4558d859fd454 @ 0x1010a93e0
+      // b1/7da3405355977033 @ 0x1010ab870
       void v0_10();
-      // b1/22ce3aa251c1862d @ 0x1010a93f0
+      // b1/9844412faba50510 @ 0x1010ab880
       void v1_10();
     };
   } // namespace qmlcomponents

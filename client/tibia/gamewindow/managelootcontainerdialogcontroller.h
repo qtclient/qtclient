@@ -128,8 +128,6 @@ public Q_SLOTS:
     void onLootBlackWhitelisteChanged();
 
 private:
-    enum class PickMode { None, LootContainer, ObtainContainer };
-
     void installHandlers();
     void uninstallHandlers();
     bool handleGameAction(const input::IGameAction& action);
@@ -137,8 +135,9 @@ private:
     void applyListFilter();
     void syncFallback();
     void startContainerPick(int category, bool lootColumn);
-    void finishPick(const input::TTargetSelectedPtr& target);
-    void cancelPick();
+    /// The clicked object becomes the category's container, else a message refuses it.
+    void onContainerPicked(const input::TGameActionTargetSelected& target);
+    void onTargetSelectionFinished();
     void onClearItemBlackWhitelistConfirmed();
 
     shared::TQtConnectionManager m_gameSessionConnections;
@@ -151,7 +150,9 @@ private:
     TMessageDialogController* m_info = nullptr;
     /// CIP +0xe8: the clear list confirmation.
     TMessageDialogController* m_confirm = nullptr;
-    PickMode m_pick = PickMode::None;
+    /// The next target is the picked category's loot or obtain container.
+    bool m_pickLootContainer = false;
+    bool m_pickObtainContainer = false;
     int m_pickCategory = 0;
     bool m_scrollOnShow = false;
 

@@ -199,6 +199,10 @@ private:
     void closeConnection();
     /// The connection ended (`clean`: the server closed it).
     void onConnectionLost(const QString& message, bool clean);
+    /// Emits `disconnected`, once per session.
+    void announceDisconnected();
+
+    bool m_disconnectedAnnounced = false;
 
     std::shared_ptr<authentication::TLoginProtocolMessageHandler> m_loginProtocolMessageHandler;
     std::shared_ptr<network::TNetworkQualityProtocolMessageHandler> m_networkQualityProtocolMessageHandler;

@@ -73,8 +73,6 @@ public:
         const TDialogStackController* dialogs = instance();
         return dialogs && dialogs->hasDialogWithoutPersonalMouseShield();
     }
-    /// Hides every dialog (leaving the world).
-    void hideAll();
     /// Escape: closes the topmost shown dialog with a personal mouse shield;
     /// false when there is none.
     bool closeTopShieldedDialog();

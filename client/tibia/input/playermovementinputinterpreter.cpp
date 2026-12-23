@@ -4,7 +4,6 @@
 #include "config/clientoptions.h"
 #include "config/hotkeyoptions.h"
 #include "input/gameaction.h"
-#include "input/gameactionhandlers.h"
 #include "input/inputciptypes.h"
 
 

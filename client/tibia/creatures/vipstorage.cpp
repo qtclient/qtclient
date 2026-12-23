@@ -2,7 +2,7 @@
 
 #include "chat/chatchannel.h"
 #include "creatures/creaturesciptypes.h"
-#include "input/gameactionhandlers.h"
+#include "input/gameaction.h"
 
 #include <tibia/game/tgamenotify.h>
 

@@ -4,7 +4,6 @@
 #include "chat/chatgameactionhandler.h"
 #include <stdexcept>
 #include <utility>
-#include "input/gameactionhandlers.h"
 #include "input/gameaction.h"
 #include "creatures/creaturestorage.h"
 #include "analysers/itempricestorage.h"

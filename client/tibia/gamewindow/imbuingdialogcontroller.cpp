@@ -9,7 +9,7 @@
 #include "game/gameciptypes.h"
 #include "game/gamesessionbase.h"
 #include "imbuing/imbuingciptypes.h"
-#include "input/gameactionhandlers.h"
+#include "input/gameaction.h"
 
 #include <tibia/appearances/appearancetype.h>
 #include <tibia/assets/things.h>
@@ -513,21 +513,26 @@ void TImbuingDialogController::handlePickItemToImbue()
 {
     m_picking = true;
     dialog()->hide();
-    // The picked object goes to the server; when the selection ends the
-    // dialog comes back if it is still there.
-    input::startTargetSelection([this](const input::TTargetSelectedPtr& target) {
-        if (!m_picking)
-            return;
-        if (target && target->objectClientId()) {
+    Q_EMIT publishGameAction(std::make_shared<input::TGameActionStartTargetSelection>());
+}
+
+void TImbuingDialogController::handleGameAction(const input::IGameActionPtr& pGameAction)
+{
+    if (!pGameAction || !m_picking)
+        return;
+    if (const auto target = std::dynamic_pointer_cast<const input::TGameActionTargetSelected>(pGameAction)) {
+        // The picked object goes to the server.
+        const input::TGameActionContextPtr& object = target->object();
+        if (object && object->gameActionContextType() == input::EGameActionContextType::OBJECT_APPEARANCE_TYPE
+            && tibia::game::currentGameSession()) {
             const uint8_t stackpos = target->stackPosition() >= 0 ? static_cast<uint8_t>(target->stackPosition()) : 0;
-            if (const game::TGameSessionBase* session = tibia::game::currentGameSession();
-                session)
-                tibia::protocol::gameclient::sendImbuementWindowAction(tibia::client::IMBUEMENT_WINDOW_SELECT_ITEM, target->objectClientId(), target->position(), stackpos);
+            tibia::protocol::gameclient::sendImbuementWindowAction(tibia::client::IMBUEMENT_WINDOW_SELECT_ITEM, target->objectClientId(), target->position(), stackpos);
         }
+    } else if (pGameAction->gameActionType() == input::EGameAction::TARGET_SELECTION_FINISHED) {
         m_picking = false;
         if (dialog()->item() && !dialog()->isShown())
             dialog()->show();
-    });
+    }
 }
 
 void TImbuingDialogController::handleImbueScroll()

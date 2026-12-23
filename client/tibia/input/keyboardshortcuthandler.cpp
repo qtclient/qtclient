@@ -2,7 +2,7 @@
 
 #include "chat/chatchannel.h"
 #include "config/hotkeyoptions.h"
-#include "input/gameactionhandlers.h"
+#include "input/gameaction.h"
 #include "input/inputciptypes.h"
 #include "input/keyboardshortcuthandlereventfilter.h"
 #include "iclockservice.h"

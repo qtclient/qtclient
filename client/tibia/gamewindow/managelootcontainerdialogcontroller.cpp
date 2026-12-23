@@ -6,7 +6,7 @@
 #include "gamewindow/marketcontroller.h"
 #include "gamewindow/messagedialogcontroller.h"
 #include "gamewindow/mousecursorcontroller.h"
-#include "input/gameactionhandlers.h"
+#include "input/gameaction.h"
 #include "game/gameciptypes.h"
 #include "game/gamesessionbase.h"
 #include "quickloot/managedcontainerstorage.h"
@@ -135,7 +135,6 @@ TManageLootContainerDialogController::TManageLootContainerDialogController(QQmlE
         // CIP: the container pick is over; the dialog comes back while it exists.
         if (!dialog()->item())
             return;
-        m_pick = PickMode::None;
         dialog()->show();
     });
     m_confirm = new TMessageDialogController(Engine, DialogParentItem, this);
@@ -183,6 +182,11 @@ void TManageLootContainerDialogController::installHandlers()
     const auto handle = [this](const input::IGameAction& action) { return handleGameAction(action); };
     for (const A type : { A::OPEN_MANAGE_LOOT_CONTAINER, A::OPEN_MANAGE_LOOT_CONTAINER_STASH })
         m_gameActions.on(type, handle);
+    m_gameActions.on(A::TARGET_SELECTED, [this](const input::TGameActionTargetSelected& target) {
+        if (m_pickLootContainer || m_pickObtainContainer)
+            onContainerPicked(target);
+    });
+    m_gameActions.on(A::TARGET_SELECTION_FINISHED, [this](const input::IGameAction&) { onTargetSelectionFinished(); });
 }
 
 void TManageLootContainerDialogController::uninstallHandlers()
@@ -244,7 +248,8 @@ void TManageLootContainerDialogController::showDialog()
 
 void TManageLootContainerDialogController::closeDialog()
 {
-    cancelPick();
+    m_info->dialog()->close();
+    m_confirm->dialog()->close();
     dialog()->close();
 }
 
@@ -424,55 +429,48 @@ void TManageLootContainerDialogController::syncFallback()
 
 void TManageLootContainerDialogController::startContainerPick(const int category, const bool lootColumn)
 {
-    m_pick = lootColumn ? PickMode::LootContainer : PickMode::ObtainContainer;
+    (lootColumn ? m_pickLootContainer : m_pickObtainContainer) = true;
     m_pickCategory = category;
-    if (TMouseCursorController* cursor = TMouseCursorController::instance())
-        cursor->setTargetSelection(true);
     dialog()->hide();
-    QPointer<TManageLootContainerDialogController> self(this);
-    input::startTargetSelection([self](const input::TTargetSelectedPtr& target) {
-        if (TMouseCursorController* cursor = TMouseCursorController::instance())
-            cursor->setTargetSelection(false);
-        if (self)
-            self->finishPick(target);
-    });
+    Q_EMIT publishGameAction(std::make_shared<input::TGameActionStartTargetSelection>());
 }
 
-void TManageLootContainerDialogController::finishPick(const input::TTargetSelectedPtr& target)
+void TManageLootContainerDialogController::onContainerPicked(const input::TGameActionTargetSelected& target)
 {
-    const PickMode mode = m_pick;
-    const int category = m_pickCategory;
-    m_pick = PickMode::None;
-    m_pickCategory = 0;
-    if (mode == PickMode::None)
+    if (!m_gameSession)
         return;
-    if (target && target->objectClientId()) {
-        const uint16_t typeId = target->objectClientId();
-        TAppearanceType* type = tibia::appearances::TAppearancesManager::instance().findAppearanceType(ThingCategoryItem, typeId);
-        if (type && type->isContainer()) {
-            Q_EMIT publishGameAction(std::make_shared<input::TGameActionSelectManagedContainer>(
-                mode == PickMode::LootContainer ? A::LOOT_CONTAINER_SELECT : A::OBTAIN_CONTAINER_SELECT, category,
-                target->context()));
-        } else {
-            m_info->setButtons({ new TMessageDialogButton(qtTrId("ok"), TMessageDialogController::Button::OK,
-                                                          QKeySequence(QStringLiteral("Return"))) });
-            m_info->showMessage(qtTrId("managecontainer_invalid_container_caption"), qtTrId("managecontainer_invalid_container_text"));
-        }
+    const input::TGameActionContextPtr& object = target.object();
+    if (!object || object->gameActionContextType() != input::EGameActionContextType::OBJECT_APPEARANCE_TYPE)
+        return;
+    const TAppearanceType* type =
+        tibia::appearances::TAppearancesManager::instance().findAppearanceType(ThingCategoryItem, target.objectClientId());
+    const input::EGameActionContextType location = target.context().locationType();
+    const bool owned = location == input::EGameActionContextType::LOCATION_INVENTORY
+        || location == input::EGameActionContextType::LOCATION_CONTAINER_WITH_SLOT
+        || location == input::EGameActionContextType::LOCATION_DEPOT_SEARCH_DEPOT_ITEM;
+    if (!owned || !type || type->isCorpse() || !type->isContainer()) {
+        m_info->setButtons({ new TMessageDialogButton(qtTrId("ok"), TMessageDialogController::Button::OK,
+                                                      QKeySequence(QStringLiteral("Return"))) });
+        m_info->showMessage(qtTrId("managecontainer_invalid_container_caption"), qtTrId("managecontainer_invalid_container_text"));
+        return;
     }
-    if (const auto* session = dynamic_cast<const game::TGameSessionBase*>(m_gameSession.get()); session && session->isOnline())
-        dialog()->show();
+    if (m_pickLootContainer)
+        Q_EMIT publishGameAction(std::make_shared<input::TGameActionSelectManagedContainer>(A::LOOT_CONTAINER_SELECT, m_pickCategory,
+                                                                                            target.context()));
+    if (m_pickObtainContainer)
+        Q_EMIT publishGameAction(std::make_shared<input::TGameActionSelectManagedContainer>(A::OBTAIN_CONTAINER_SELECT, m_pickCategory,
+                                                                                            target.context()));
 }
 
-void TManageLootContainerDialogController::cancelPick()
+void TManageLootContainerDialogController::onTargetSelectionFinished()
 {
-    if (m_pick == PickMode::None)
+    if (!m_pickLootContainer && !m_pickObtainContainer)
         return;
-    m_pick = PickMode::None;
-    m_pickCategory = 0;
-    if (input::isSelectingTarget())
-        input::finishTargetSelection(nullptr);
-    if (TMouseCursorController* cursor = TMouseCursorController::instance())
-        cursor->setTargetSelection(false);
+    m_pickLootContainer = false;
+    m_pickObtainContainer = false;
+    // The invalid container message brings the dialog back when it closes.
+    if (dialog()->item() && !dialog()->isShown() && !m_info->dialog()->isShown())
+        dialog()->show();
 }
 
 }

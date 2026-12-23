@@ -10,7 +10,6 @@
 #include "game/playerdata.h"
 #include "gamewindow/contextmenucontroller.h"
 #include "input/gameaction.h"
-#include "input/gameactionhandlers.h"
 #include "proficiency/proficiencystorage.h"
 
 #include <algorithm>
@@ -137,9 +136,12 @@ void TStatusBarController::connectToGameSession(const std::shared_ptr<game::IGam
             m_gameSessionConnections.add(connect(configuration.get(), &config::TCharacterConfigurationManager::configurationLoadedForCharacter,
                                                  this, &TStatusBarController::onStatusbarOptionsChanged));
         }
-        if (playerData)
+        if (playerData) {
             m_gameSessionConnections.add(
                 connect(playerData.get(), &game::TPlayerData::vocationChanged, this, &TStatusBarController::comboPointsSereneChanged));
+            m_gameSessionConnections.add(connect(playerData.get(), &game::TPlayerData::vocationSpecificPlayerDataChanged, this,
+                                                 &TStatusBarController::comboPointsSereneChanged));
+        }
         // The progress follows the unspent perk, the weapon's XP and what the hands hold.
         m_proficiencyStorage = session->proficiencyStorage();
         if (m_proficiencyStorage) {

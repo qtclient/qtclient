@@ -4,7 +4,7 @@
 #include "gamewindow/messagedialogcontroller.h"
 #include "gamewindow/taskboardshopcontroller.h"
 #include "gamewindow/weeklytaskscontroller.h"
-#include "input/gameactionhandlers.h"
+#include "input/gameaction.h"
 #include "game/gamesessionbase.h"
 #include "game/playerdata.h"
 #include "taskboard/taskboardbountytasksstorage.h"

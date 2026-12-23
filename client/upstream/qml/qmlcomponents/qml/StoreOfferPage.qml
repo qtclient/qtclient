@@ -529,8 +529,10 @@ Item {
                 } // StoreOfferVisualisation
 
                 TibiaText {
+                  Layout.fillWidth: true
                   Layout.leftMargin: TibiaStyle.marginRelated
                   Layout.alignment: Qt.AlignVCenter | Qt.AlignLeft
+                  wrapMode: Text.WordWrap
                   text: modelData.name
                   styleType: "Default"
                 } //TibiaText

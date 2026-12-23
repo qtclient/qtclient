@@ -7,11 +7,11 @@ namespace tibia {
   namespace gamewindow {
     class TSpellListDataModelSortFilterProxy {
     public:
-      // b1/65a34ff77b36f79c @ 0x100ca8ca0
+      // b1/64c9a2c73c388b3e @ 0x100cab0a0
       void data();
-      // b1/8d912a25aeb59b1f @ 0x100ca9010
+      // b1/39b5ca95a7ad57f5 @ 0x100cab410
       void filterAcceptsRow();
-      // b1/e5ea80c98c9493b0 @ 0x100ca9d20
+      // b1/b2754d3d56ec0a31 @ 0x100cac120
       void lessThan();
     };
   } // namespace gamewindow

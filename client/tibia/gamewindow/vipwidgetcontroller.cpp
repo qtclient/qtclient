@@ -7,7 +7,7 @@
 #include "gamewindow/editvipdialogcontroller.h"
 #include "gamewindow/genericentertextdialogcontroller.h"
 #include "gamewindow/messagedialogcontroller.h"
-#include "input/gameactionhandlers.h"
+#include "input/gameaction.h"
 
 
 #include <QJsonArray>

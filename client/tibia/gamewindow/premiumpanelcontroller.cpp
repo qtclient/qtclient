@@ -5,7 +5,7 @@
 #include "game/gamesessionbase.h"
 #include "store/storestorage.h"
 
-#include "input/gameactionhandlers.h"
+#include "input/gameaction.h"
 
 
 #include <QDateTime>

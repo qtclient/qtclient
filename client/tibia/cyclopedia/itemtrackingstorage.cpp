@@ -5,7 +5,7 @@
 #include "chat/textstorage.h"
 #include "config/clientoptions.h"
 #include "game/gameciptypes.h"
-#include "input/gameactionhandlers.h"
+#include "input/gameaction.h"
 
 #include <tibia/appearances/appearancetype.h>
 #include <tibia/assets/things.h>

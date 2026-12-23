@@ -127,6 +127,8 @@ public:
                              QObject* parent = nullptr);
 
     void connectToGameSession(const std::shared_ptr<game::IGameSession>& GameSession);
+    /// TARGET_SELECTED and TARGET_SELECTION_FINISHED while an item is picked.
+    void handleGameAction(const input::IGameActionPtr& pGameAction);
     void connectToPremiumTimeStorage(game::TPremiumTimeStorage* PremiumTimeStorage);
     bool clientSettingSmoothFiltering() const override;
 

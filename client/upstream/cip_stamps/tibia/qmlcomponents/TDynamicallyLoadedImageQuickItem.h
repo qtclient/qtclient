@@ -7,13 +7,13 @@ namespace tibia {
   namespace qmlcomponents {
     class TDynamicallyLoadedImageQuickItem {
     public:
-      // b1/dc134835efa25006 @ 0x1010c91f0
+      // b1/159b8e3fd9e7330b @ 0x1010cb680
       void geometryChange();
-      // b1/222dc3f0fb44a2c4 @ 0x1010c91b0
+      // b1/f8b724a40f1c6054 @ 0x1010cb640
       void itemChange();
-      // b1/37d9aa71d86dea86 @ 0x1010a8920
+      // b1/e22419ec3ba99446 @ 0x1010aadb0
       void v0_10();
-      // b1/9cb1d22e77b89034 @ 0x1010a89c0
+      // b1/1ed9f4052208f924 @ 0x1010aae50
       void v1_10();
     };
   } // namespace qmlcomponents

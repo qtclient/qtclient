@@ -3,7 +3,6 @@
 #include "chat/chatchannel.h"
 #include "gamewindow/mousecursorcontroller.h"
 #include "input/gameaction.h"
-#include "input/gameactionhandlers.h"
 #include "game/gamesessionbase.h"
 #include "jsondocumenthttppostsender.h"
 #include "news/newsciptypes.h"

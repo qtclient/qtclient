@@ -8,7 +8,6 @@
 #include "game/passiveabilityinfostorage.h"
 #include "input/gameaction.h"
 #include "input/gameactioncontext.h"
-#include "input/gameactionhandlers.h"
 #include "input/multiactionprioritysolver.h"
 #include "qmlcomponents/appearanceinstancerenderer.h"
 #include "spells/spellinfostorage.h"

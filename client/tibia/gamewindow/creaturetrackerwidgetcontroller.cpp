@@ -6,7 +6,7 @@
 #include "game/gamesessionbase.h"
 #include "config/sidebaroptions.h"
 #include "gamewindow/contextmenucontroller.h"
-#include "input/gameactionhandlers.h"
+#include "input/gameaction.h"
 #include "qmlcomponents/texthelper.h"
 
 

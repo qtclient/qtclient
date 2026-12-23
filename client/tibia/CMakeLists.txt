@@ -85,7 +85,6 @@ qt_add_executable(tibia
   app/launcherenv.cpp app/launcherenv.h
   app/loginsplash.cpp app/loginsplash.h
   app/sessionbootstrap.cpp app/sessionbootstrap.h
-  app/loginwaitdialogcontroller.cpp app/loginwaitdialogcontroller.h
   app/overrideinterceptor.cpp app/overrideinterceptor.h
   app/packqmlinterceptor.cpp app/packqmlinterceptor.h
   app/qmldisk.cpp app/qmldisk.h
@@ -761,7 +760,7 @@ if(TIBIA_WITH_GAMECORE)
     gamewindow/appearancetypefilterselection.cpp gamewindow/appearancetypefilterselection.h
     input/gameaction.cpp input/gameaction.h
     input/gameactioncontext.cpp input/gameactioncontext.h
-    input/gameactionhandlers.cpp input/gameactionhandlers.h
+    input/moveobjectcount.cpp input/moveobjectcount.h
     input/gameactionmapper.cpp input/gameactionmapper.h
     input/genericobjectgameactionprovider.cpp input/genericobjectgameactionprovider.h
     input/genericchatgameactionprovider.cpp input/genericchatgameactionprovider.h
