@@ -62,6 +62,8 @@ Versioning follows semver for public tags (`vX.Y.Z`).
   is still starting.
 - The Cloudflare dialog makes its web profile with the first challenge and asks
   for CipSoft's languages.
+- The browser client no longer cuts off slow but steady downloads: the timeout
+  starts again whenever data arrives (Qt kit 88a0ab7).
 - The quest log closes and starts empty with a new game session.
 - The impact, loot and waste analysers show or hide their gauges and graphs as
   soon as the premium time changes.
