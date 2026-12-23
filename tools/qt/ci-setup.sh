@@ -42,13 +42,15 @@ install_deps() {
       sudo apt-get update -qq
       sudo apt-get install -y -qq build-essential ninja-build ccache zstd \
         libgl1-mesa-dev libxkbcommon-dev libfontconfig1-dev patchelf \
-        libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-render-util0 \
-        libxcb-util1 libxcb-xinerama0 libxcb-xkb1 libxkbcommon-x11-0 \
+        libxcb-cursor0 libxcb-glx0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 \
+        libxcb-randr0 libxcb-render-util0 libxcb-render0 libxcb-shape0 libxcb-shm0 \
+        libxcb-sync1 libxcb-util1 libxcb-xfixes0 libxcb-xinerama0 libxcb-xkb1 libxkbcommon-x11-0 \
         libegl1-mesa-dev gzip brotli git curl zip unzip tar || \
       sudo apt-get install -y -qq ninja-build ccache zstd \
         libgl1-mesa-dev libxkbcommon-dev libfontconfig1-dev \
-        libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-render-util0 \
-        libxcb-util1 libxcb-xinerama0 libxcb-xkb1 libxkbcommon-x11-0
+        libxcb-cursor0 libxcb-glx0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 \
+        libxcb-randr0 libxcb-render-util0 libxcb-render0 libxcb-shape0 libxcb-shm0 \
+        libxcb-sync1 libxcb-util1 libxcb-xfixes0 libxcb-xinerama0 libxcb-xkb1 libxkbcommon-x11-0
       ;;
     Darwin)
       brew install ninja ccache zstd
