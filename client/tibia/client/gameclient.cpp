@@ -1791,8 +1791,9 @@ void TGameClient::onBeforeRenderFrameMainThread()
         controller->requestRenderDriverUpdate();
     m_predictor->setOffset(renderTimeMicros);
     const qint64 nextFrameTimestamp = m_predictor->predict();
-    // Host: the appearance animations and sounds run on the frame clock.
-    updateWithTimestamp(static_cast<qint64>(shared::TClockService::frameMillis()));
+    // Not the frame clock: that one stands still without a game session, and the
+    // title music would stay at the start of its fade in (silent).
+    updateWithTimestamp(nextFrameTimestamp);
     beforeRenderFrameOptionsDialog();
     auto* session = m_started ? dynamic_cast<game::TGameSessionBase*>(m_currentGameSession.get()) : nullptr;
     if (session) {
