@@ -157,16 +157,11 @@ def _wasm_src_dir() -> Path | None:
 
 
 def _cip_stamp(fallback_path: Path) -> str:
-    # Match CIP Play-button stamps (15.33.<6 hex>). Prefer SOURCE_COMMIT
+    # Match CIP Play-button stamps (15.40.<6 hex>). Prefer SOURCE_COMMIT
     # (CI), else content hash of the tip binary so CipSoft reinstalls after a
     # local wasm rebuild even when git HEAD is unchanged.
-    cip = "15.33"
-    version_json = OTC / "cip" / "VERSION.json"
-    if version_json.is_file():
-        try:
-            cip = json.loads(version_json.read_text()).get("cip_version") or cip
-        except (OSError, ValueError):
-            pass
+    from content_store import cip_version  # noqa: PLC0415
+
     sha = os.environ.get("SOURCE_COMMIT", "").strip()
     if not sha and fallback_path.is_file():
         sha = hashlib.sha256(fallback_path.read_bytes()).hexdigest()
@@ -182,7 +177,7 @@ def _cip_stamp(fallback_path: Path) -> str:
             ).stdout.strip()
         except (OSError, subprocess.CalledProcessError, ValueError):
             sha = f"{int(fallback_path.stat().st_mtime_ns):x}"
-    return f"{cip}.{sha[:6]}"
+    return f"{cip_version()}.{sha[:6]}"
 
 
 def wasm() -> int:

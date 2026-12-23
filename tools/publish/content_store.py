@@ -20,6 +20,7 @@ import hashlib
 import io
 import json
 import os
+import re
 import stat
 import zipfile
 from pathlib import Path
@@ -28,6 +29,17 @@ SCHEMA = 3
 PACK_TARGET = 16 * 1024 * 1024
 # Already compressed: deflate would only burn CPU on both ends.
 STORED_SUFFIXES = {".lzma", ".png", ".jpg", ".jpeg", ".webp", ".gif", ".wasm", ".gz", ".zip", ".ogg", ".mp3"}
+
+
+def cip_version() -> str:
+    """CipSoft version the client is ported from, `15.40` for ClientVersion = 1540
+    (tools/tibia-sync/sync.py sets it with every CipSoft update)."""
+    header = Path(__file__).resolve().parents[2] / "client/tibia/client/gameclientbase.h"
+    match = re.search(r"\bClientVersion\s*=\s*(\d+)\s*;", header.read_text(encoding="utf-8"))
+    if not match:
+        raise SystemExit(f"[publish] no ClientVersion in {header}")
+    number = int(match[1])
+    return f"{number // 100}.{number % 100:02d}"
 
 
 def blob_path(store: Path, digest: str) -> Path:

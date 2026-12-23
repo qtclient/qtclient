@@ -92,15 +92,8 @@ def source_commit() -> str:
 
 
 def cip_client_version() -> str:
-    """CIP launcher stamp: `<cip_version>.<6 hex>` (e.g. 15.33.c9e45e)."""
-    cip = "15.33"
-    version_json = OTC / "cip" / "VERSION.json"
-    if version_json.is_file():
-        try:
-            cip = json.loads(version_json.read_text()).get("cip_version") or cip
-        except (OSError, ValueError):
-            pass
-    return f"{cip}.{source_commit()[:6]}"
+    """CIP launcher stamp: `<cip_version>.<6 hex>` (e.g. 15.40.c9e45e)."""
+    return f"{content_store.cip_version()}.{source_commit()[:6]}"
 
 
 def default_revision() -> str:
