@@ -11,7 +11,7 @@ namespace tibia::assets {
 
 TAssetAsyncLoaderWorker::TAssetAsyncLoaderWorker(std::shared_ptr<TAssetAsyncLoaderWorkQueue> queue,
                                                  std::shared_ptr<TAssetFileSystemHelper> fileSystemHelper,
-                                                 std::shared_ptr<bool> stopped)
+                                                 std::shared_ptr<std::atomic<bool>> stopped)
     : m_queue(std::move(queue))
     , m_fileSystemHelper(std::move(fileSystemHelper))
     , m_stopped(std::move(stopped))

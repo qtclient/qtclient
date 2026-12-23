@@ -969,6 +969,7 @@ bool TGameClient::createGameWindow(const TGameWindowSetup& setup)
             &authentication::TAuthenticationProcessController::handleGameAction);
     handleActionFromRouter(m_pLinkCopyWarningDialogController.get());
     handleFromRouter(g.tutorialOverlay.get());
+    handleFromRouter(m_pInfoBannerController.get());
     handleFromRouter(gamewindow::TContextMenuController::instance());
     handleFromRouter(g.clientOptionsModeSwitcher.get());
     handleFromRouter(m_pPreyDialogController.get());

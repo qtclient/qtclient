@@ -1,5 +1,7 @@
 #pragma once
 
+#include "input/gameaction.h"
+
 #include <cip_gen.h>
 
 #include <QPointer>
@@ -25,7 +27,8 @@ namespace tibia::gamewindow {
 
 /// The info banners over the map window (CIP: TInfoBannerController): makes
 /// tutorial/InfoBannerWrapper.qml (its `controller` is this) under the parent
-/// item; QML shows the banners of showInfoBanner. Turning the "show info
+/// item; QML shows the banners of showInfoBanner, one per game event of the
+/// server. Turning the "show info
 /// banner" option off clears the queued banners.
 class TInfoBannerController final : public cip::tibia::gamewindow::TInfoBannerController
 {
@@ -42,12 +45,30 @@ public:
     void connectToGameSession(const std::shared_ptr<game::IGameSession>& GameSession);
 
 public Q_SLOTS:
+    /// CIP: a game event shows its banner, unless the option is off.
+    void handleGameAction(const tibia::input::IGameActionPtr& pGameAction);
     /// Reads the option; off clears the queue.
     void onShowInfoBannerOptionChanged();
 
 private:
     /// The wrapper item, made once.
     void createInfoBannerWrapper();
+    void showBanner(const input::gameactions::TGameActionGameEvent::TSimple& Event);
+    void showBanner(const input::gameactions::TGameActionGameEvent::TAchievement& Event);
+    void showBanner(const input::gameactions::TGameActionGameEvent::TTitle& Event);
+    void showBanner(const input::gameactions::TGameActionGameEvent::TLevelUp& Event);
+    void showBanner(const input::gameactions::TGameActionGameEvent::TSkillUp& Event);
+    void showBanner(const input::gameactions::TGameActionGameEvent::TBestiaryProgress& Event);
+    void showBanner(const input::gameactions::TGameActionGameEvent::TBosstiaryProgress& Event);
+    void showBanner(const input::gameactions::TGameActionGameEvent::TQuestProgress& Event);
+    void showBanner(const input::gameactions::TGameActionGameEvent::TOutfitPartUnlocked& Event);
+    void showBanner(const input::gameactions::TGameActionGameEvent::TWeaponProficiency& Event);
+    void showBanner(const input::gameactions::TGameActionGameEvent::TBountyTaskFinished& Event);
+    void showBanner(const input::gameactions::TGameActionGameEvent::TWeeklyTaskSpecificCreatureFinished& Event);
+    void showBanner(const input::gameactions::TGameActionGameEvent::TSpellUnlocked& Event);
+    void showBanner(const input::gameactions::TGameActionGameEvent::TLeaderMonsterKilled& Event);
+    void showBanner(const input::gameactions::TGameActionGameEvent::TSubAreaUnlocked& Event);
+    void showBanner(const input::gameactions::TGameActionGameEvent::TAreaUnlocked& Event);
 
     config::TClientOptions* m_clientOptions;
     QQmlEngine* m_engine;

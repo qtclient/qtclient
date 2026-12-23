@@ -23,20 +23,26 @@ TCloudflareChallengeController::TCloudflareChallengeController(QObject* parent)
     qRegisterMetaType<TCloudflareChallengeError>("tibia::authentication::TCloudflareChallengeError");
     m_timeout.setSingleShot(true);
     connect(&m_timeout, &QTimer::timeout, this, &TCloudflareChallengeController::onSolveTimeout);
-
-#if defined(TIBIA_DESKTOP_WEBENGINE)
-    m_profile = new QQuickWebEngineProfile(QStringLiteral("tibia-cf-challenge"), this);
-    m_profile->setOffTheRecord(true);
-    m_profile->setPersistentCookiesPolicy(QQuickWebEngineProfile::NoPersistentCookies);
-    if (QWebEngineCookieStore* store = m_profile->cookieStore())
-        connect(store, &QWebEngineCookieStore::cookieAdded, this, &TCloudflareChallengeController::onCookieAdded);
-#endif
 }
 
 TCloudflareChallengeController::~TCloudflareChallengeController()
 {
     m_timeout.stop();
 }
+
+#if defined(TIBIA_DESKTOP_WEBENGINE)
+void TCloudflareChallengeController::createProfile()
+{
+    if (m_profile)
+        return;
+    m_profile = new QQuickWebEngineProfile(QStringLiteral("CloudflareChallenge"), this);
+    m_profile->setHttpAcceptLanguage(QStringLiteral("en-GB,en;q=0.9"));
+    m_profile->setOffTheRecord(true);
+    m_profile->setPersistentCookiesPolicy(QQuickWebEngineProfile::NoPersistentCookies);
+    connect(m_profile->cookieStore(), &QWebEngineCookieStore::cookieAdded, this, &TCloudflareChallengeController::onCookieAdded);
+    m_profile->cookieStore()->loadAllCookies();
+}
+#endif
 
 QObject* TCloudflareChallengeController::webProfileObject() const
 {
@@ -84,14 +90,14 @@ void TCloudflareChallengeController::start(const int Timeout)
     failWithoutSolver();
     return;
 #else
-    if (!m_profile || !m_targetUrl.isValid()) {
+    if (!m_targetUrl.isValid()) {
         failWithoutSolver();
         return;
     }
     m_running = true;
+    createProfile();
     // The solver starts without cookies.
-    if (QWebEngineCookieStore* store = m_profile->cookieStore())
-        store->deleteAllCookies();
+    m_profile->cookieStore()->deleteAllCookies();
     m_timeout.start(Timeout);
     dialog()->create();
     dialog()->show();
@@ -142,8 +148,7 @@ void TCloudflareChallengeController::succeed()
         return;
     stopAndCloseDialog();
 #if defined(TIBIA_DESKTOP_WEBENGINE)
-    if (m_profile)
-        m_clearance.userAgent = m_profile->httpUserAgent();
+    m_clearance.userAgent = m_profile->httpUserAgent();
 #endif
     Q_EMIT challengeSolveSuccess(m_clearance);
 }

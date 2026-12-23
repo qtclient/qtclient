@@ -49,7 +49,7 @@ bool TAssetAsyncLoaderWorkQueue::takeNext(TAsset& asset, bool& prioritized, cons
     // queue alone, which on the desktop is never empty while sheets are
     // requested (every sheet is preloaded); a priority request that arrives
     // while the workers are busy would otherwise wait for an unrelated add.
-    if (m_assets.empty() && m_prioritizedAssets.empty() && wait)
+    if (m_assets.empty() && m_prioritizedAssets.empty() && wait && !m_cleared)
         m_assetsAvailable.wait(&m_assetsMutex);
     if (m_prioritizedAssets.empty()) {
         if (m_assets.empty())
@@ -81,6 +81,7 @@ void TAssetAsyncLoaderWorkQueue::clear()
 {
     const QMutexLocker lock(&m_assetsMutex);
     m_assets.clear();
+    m_cleared = true;
     m_assetsAvailable.wakeAll();
 }
 
@@ -125,7 +126,7 @@ size_t workerThreadCount()
 TAssetAsyncLoader::TAssetAsyncLoader(std::shared_ptr<TAssetFileSystemHelper> fileSystemHelper)
     : m_fileSystemHelper(std::move(fileSystemHelper))
     , m_queue(std::make_shared<TAssetAsyncLoaderWorkQueue>())
-    , m_stopped(std::make_shared<bool>(false))
+    , m_stopped(std::make_shared<std::atomic<bool>>(false))
 {
     for (size_t i = 0; i < workerThreadCount(); ++i)
         startWorkerThread();

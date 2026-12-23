@@ -63,6 +63,9 @@ private:
     void succeed();
 
 #if defined(TIBIA_DESKTOP_WEBENGINE)
+    /// CIP: the solver's web profile is made with the first challenge.
+    void createProfile();
+
     QQuickWebEngineProfile* m_profile = nullptr;
 #endif
     QTimer m_timeout;

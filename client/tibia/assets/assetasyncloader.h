@@ -7,6 +7,7 @@
 #include <QObject>
 #include <QWaitCondition>
 
+#include <atomic>
 #include <deque>
 #include <memory>
 #include <string>
@@ -46,7 +47,8 @@ public:
     bool takeNext(TAsset& asset, bool& prioritized, bool wait = true);
     /// Moves a waiting spritesheet to the priority queue; false if it was not waiting.
     bool prioritize(const sprites::TSpritesheetID& spritesheetId);
-    /// Drops every waiting asset and wakes the workers.
+    /// Drops every waiting asset and wakes the workers, for good: takeNext no longer
+    /// blocks (host: in CIP a worker that arrives after the wake-up sleeps forever).
     void clear();
     void addResult(TAssetLoadResult result);
     bool takeResult(TAssetLoadResult& result);
@@ -62,6 +64,7 @@ private:
     std::unordered_map<QString, TAsset, Hash> m_assets;
     std::deque<TAsset> m_prioritizedAssets;
     std::deque<TAssetLoadResult> m_results;
+    bool m_cleared = false;
     QMutex m_assetsMutex;
     QMutex m_resultsMutex;
     QWaitCondition m_assetsAvailable;
@@ -100,7 +103,7 @@ private:
     std::shared_ptr<TAssetFileSystemHelper> m_fileSystemHelper;
     std::vector<QThread*> m_threads;
     std::shared_ptr<TAssetAsyncLoaderWorkQueue> m_queue;
-    std::shared_ptr<bool> m_stopped;
+    std::shared_ptr<std::atomic<bool>> m_stopped;
     uint32_t m_priorityAsks = 0;
 };
 

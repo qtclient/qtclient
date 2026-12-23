@@ -185,6 +185,24 @@ TEST(AssetManager, LoadErrorsAreReported)
     EXPECT_EQ(f.errors[0], QStringLiteral("Failed to load asset 'a.bmp': boom"));
 }
 
+// A worker that saw the loader running may reach the queue only after stop() woke the
+// waiting ones: it must not sleep then, or the loader's destructor waits forever.
+TEST(AssetAsyncLoaderWorkQueue, ClearedQueueDoesNotBlock)
+{
+    tibia::assets::TAssetAsyncLoaderWorkQueue queue;
+    queue.clear();
+    TAsset asset;
+    bool prioritized = false;
+    EXPECT_FALSE(queue.takeNext(asset, prioritized));
+}
+
+TEST(AssetAsyncLoader, StopsWhileItsWorkersStart)
+{
+    ensureApplication();
+    for (int i = 0; i < 500; ++i)
+        TAssetAsyncLoader loader(nullptr);
+}
+
 TEST(AssetManager, AdditionalAssetsCountWhenQueued)
 {
     Fixture f;

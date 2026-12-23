@@ -2,6 +2,7 @@
 
 #include <QObject>
 
+#include <atomic>
 #include <memory>
 
 namespace tibia {
@@ -16,7 +17,8 @@ class TAssetAsyncLoaderWorker : public QObject
     Q_OBJECT
 public:
     TAssetAsyncLoaderWorker(std::shared_ptr<TAssetAsyncLoaderWorkQueue> queue,
-                            std::shared_ptr<TAssetFileSystemHelper> fileSystemHelper, std::shared_ptr<bool> stopped);
+                            std::shared_ptr<TAssetFileSystemHelper> fileSystemHelper,
+                            std::shared_ptr<std::atomic<bool>> stopped);
 
 Q_SIGNALS:
     void assetLoaded();
@@ -28,7 +30,7 @@ public Q_SLOTS:
 private:
     std::shared_ptr<TAssetAsyncLoaderWorkQueue> m_queue;
     std::shared_ptr<TAssetFileSystemHelper> m_fileSystemHelper;
-    std::shared_ptr<bool> m_stopped;
+    std::shared_ptr<std::atomic<bool>> m_stopped;
 };
 
 }

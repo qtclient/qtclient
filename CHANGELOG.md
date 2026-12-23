@@ -55,6 +55,13 @@ Versioning follows semver for public tags (`vX.Y.Z`).
   its failure dialog. The character list no longer flickers over them, and a
   session that ends before the world is entered always leaves the connecting
   dialog.
+- The info banners show again: level and skill ups, achievements, titles, quest,
+  bestiary and bosstiary progress, finished tasks, unlocked outfits, spells and
+  areas, and the warnings about capacity, ammunition and soul points.
+- The client no longer hangs now and then when it closes while its asset loader
+  is still starting.
+- The Cloudflare dialog makes its web profile with the first challenge and asks
+  for CipSoft's languages.
 - The quest log closes and starts empty with a new game session.
 - The impact, loot and waste analysers show or hide their gauges and graphs as
   soon as the premium time changes.
