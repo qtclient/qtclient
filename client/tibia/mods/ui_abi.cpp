@@ -16,6 +16,7 @@
 #include "gamewindow/storedialogcontroller.h"
 #include "minimap/minimapdiskio.h"
 #include "minimap/minimapmanager.h"
+#include "minimap/minimapmarkerstorage.h"
 #include "minimap/minimaptilestorage.h"
 #include "minimap/minimapvisiblearea.h"
 #include "platform/platform.h"
@@ -558,19 +559,87 @@ int uiMinimapReplaceFiles(void (*write)(void* user, const char* minimap_dir_utf8
     const std::shared_ptr<minimap::TMinimapTileStorage> storage = client->minimapTileStorage();
     const std::shared_ptr<minimap::TMinimapDiskIOAsync> diskIO = client->minimapTileDiskIO();
     const std::shared_ptr<shared::TTibiaFileSystemHelper> files = client->tibiaFileSystemHelper();
-    // CipSoft's minimap export: the loaded tiles go to disk first; qtclient's tile writes
-    // are asynchronous, so none may land after `write`.
+    // CipSoft's minimap export: the loaded tiles go to disk first, and so do changed markers;
+    // qtclient's writes are asynchronous, so none may land after `write`.
     if (storage)
         storage->saveAllTilesToDisk();
+    if (const std::shared_ptr<minimap::TMinimapMarkerStorage> markers = client->minimapMarkerStorage();
+        markers && markers->isDirty())
+        markers->saveMarkers();
     if (diskIO)
         diskIO->waitForDone();
     const QString dir = files ? files->getMinimapDirectory().absolutePath() : minimap::TMinimapManager::minimapDir();
     write(user, dir.toUtf8().constData());
-    // CipSoft's options import (TOptionsMenuDialogController::importArchive): the visible
-    // minimap shows the new tiles.
+    // CipSoft's options import (TOptionsMenuDialogController::importArchive): the markers are
+    // read again and the visible minimap shows the new tiles.
+    if (diskIO)
+        diskIO->loadMinimapMarkerFileContentFromDiskIfPossible();
     if (storage)
         Q_EMIT storage->reloadVisibleMinimap();
     return 1;
+}
+
+// --- minimap markers ---
+
+struct TMinimapMarkerWatch
+{
+    Subscribers<std::function<void()>> listeners;
+    QPointer<minimap::TMinimapMarkerStorage> bound;
+    QMetaObject::Connection connection;
+};
+
+TMinimapMarkerWatch& minimapMarkerWatch()
+{
+    static TMinimapMarkerWatch w;
+    return w;
+}
+
+minimap::TMinimapMarkerStorage* minimapMarkers()
+{
+    const HostObjects* h = host();
+    client::TGameClient* client = h ? h->gameClient : nullptr;
+    return client ? client->minimapMarkerStorage().get() : nullptr;
+}
+
+void bindMinimapMarkers()
+{
+    TMinimapMarkerWatch& w = minimapMarkerWatch();
+    minimap::TMinimapMarkerStorage* storage = minimapMarkers();
+    if (w.bound == storage)
+        return;
+    QObject::disconnect(w.connection);
+    w.bound = storage;
+    if (storage)
+        w.connection = QObject::connect(storage, &cip::tibia::minimap::TMinimapMarkerStorage::markersChanged, storage,
+                                        [] { minimapMarkerWatch().listeners.call(); });
+}
+
+size_t uiMinimapMarkers(void (*visit)(void* user, const QtClientMinimapMarker* marker), void* user)
+{
+    const minimap::TMinimapMarkerStorage* storage = minimapMarkers();
+    if (!storage)
+        return 0;
+    const std::vector<minimap::TMinimapMarkerPtr> markers = storage->markers();
+    if (visit) {
+        for (const minimap::TMinimapMarkerPtr& marker : markers) {
+            const QByteArray text = marker->description.toUtf8();
+            const QtClientMinimapMarker row{ marker->coordinate.x, marker->coordinate.y, marker->coordinate.z,
+                                             marker->icon, text.constData() };
+            visit(user, &row);
+        }
+    }
+    return markers.size();
+}
+int uiSubscribeMinimapMarkersChanged(void (*fn)(void* user), void* user)
+{
+    if (!fn)
+        return 0;
+    bindMinimapMarkers();
+    return minimapMarkerWatch().listeners.add([fn, user] { fn(user); });
+}
+void uiUnsubscribeMinimapMarkersChanged(int id)
+{
+    minimapMarkerWatch().listeners.remove(id);
 }
 
 // --- Cyclopedia map renderer ---
@@ -933,6 +1002,9 @@ const QtClientUiApiV1 g_uiApi = {
     .minimap_replace_files = &uiMinimapReplaceFiles,
     .map_renderer_set_extra_zone_bits = &uiRendererSetExtraZoneBits,
     .map_renderer_set_extra_captions = &uiRendererSetExtraCaptions,
+    .minimap_markers = &uiMinimapMarkers,
+    .subscribe_minimap_markers_changed = &uiSubscribeMinimapMarkersChanged,
+    .unsubscribe_minimap_markers_changed = &uiUnsubscribeMinimapMarkersChanged,
 };
 
 /// The game window's sidebar signals (re-bound for each game window).
@@ -967,6 +1039,7 @@ void bindUiWatchersToHost()
 {
     bindSidebars();
     bindMinimap();
+    bindMinimapMarkers();
     applyStoreImageBase();
     bindGameHostWatcher();
     attachMenuExtensions();

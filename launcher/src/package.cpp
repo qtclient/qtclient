@@ -110,6 +110,7 @@ TFileInPackage parseFileInPackage(const QJsonObject& file, const QUrl& baseUrl)
     parsed.unpackedHash = file.value(QStringLiteral("unpackedhash")).toString();
     // Files are lzma-packed unless the record says "unpack": false (sprites stay packed).
     parsed.unpack = file.value(QStringLiteral("unpack")).toBool(true);
+    parsed.keepExisting = file.value(QStringLiteral("keepexisting")).toBool(false);
     parsed.executable = file.value(QStringLiteral("executable")).toBool();
     // Delta patches are parsed; downloads always fetch the whole file.
     if (file.value(QStringLiteral("patches")).isArray()) {

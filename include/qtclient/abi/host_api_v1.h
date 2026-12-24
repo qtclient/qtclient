@@ -133,6 +133,13 @@ typedef struct QtClientHostApiV1 {
     const QtClientBackendApiV1* backends;
     /** CipSoft objects for CipSoft's QML: social / team finder models (cip_object_api.h). */
     const QtClientCipObjectApiV1* cip_object;
+
+    /** An overlay on the ground of the player's floor: `update_scene` gets, as `camera`, a node
+     *  drawn over that floor's ground and borders (and the floors below) and under its objects
+     *  and creatures and the floors above; same coordinates, the world's light falls on it.
+     *  `after_sprites` is null. Ground larger than a field is drawn with the objects, as in
+     *  CipSoft's order. Call from qtclient_mod_register only. */
+    void (*add_world_ground_overlay_factory)(const QtClientWorldOverlayFactory* factory);
 } QtClientHostApiV1;
 
 enum {

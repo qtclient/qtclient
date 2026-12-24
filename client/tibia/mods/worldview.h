@@ -121,6 +121,10 @@ void clearWorldOverlayFactories();
 void abandonWorldOverlayNodes();
 void dropWorldOverlayNodes();
 const std::vector<WorldOverlayFactory*>& worldOverlayFactories();
+/// Overlays between the ground of the player's floor and its objects: updateScene gets the node
+/// there as `camera`, and no `afterSprites`. Cleared, abandoned and dropped with the others.
+void addWorldGroundOverlayFactory(WorldOverlayFactory* factory);
+const std::vector<WorldOverlayFactory*>& worldGroundOverlayFactories();
 
 void setWorldFrameHooks(WorldFrameHooks hooks);
 void setWorldFrameHooksAbi(const QtClientWorldFrameHooks& hooks);

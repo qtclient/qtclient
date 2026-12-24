@@ -65,6 +65,11 @@ public:
     /// whole image when every pixel is transparent.
     static QImage trimmedToOpaquePixels(const QImage& image, QRect& rect);
 
+    /// Host: the HD scaler is for the sprites of appearances (creatures, objects, effects). What
+    /// maps are made of (minimap and satellite tiles, masks, marker symbols) stays as it is, and
+    /// so do creature marks and the baseplate.
+    static bool scalesToHd(const sprites::ISpriteIdentifier& identifier);
+
     qmlcomponents::TSpriteTextureCache& cache() { return *m_cache; }
     const qmlcomponents::TSpriteTextureCache& cache() const { return *m_cache; }
 
@@ -105,10 +110,17 @@ public:
     /// idle sprites. Host: the renderers reach the game client's manager (the
     /// last one made; a private one when there is none).
     static TSpriteTextureProvider& sharedProvider(QQuickWindow* window);
+    /// Host: the game client's manager, or null outside one.
+    static TSpriteTextureProviderManager* live();
     /// REMOVE_SPRITEIDENTIFIER_FROM_CACHE goes to every provider.
     void handleGameAction(const ::tibia::input::IGameActionPtr& pGameAction);
 
     const std::shared_ptr<sprites::TSpriteResolver>& spriteResolver() const { return m_spriteResolver; }
+
+Q_SIGNALS:
+    /// Host: a minimap tile's textures were dropped (it was read from disk, or changed). An
+    /// item that shows it is redrawn: until then it shows the black stand-in or the old tile.
+    void minimapTileTexturesDropped();
 
 private:
     TSpriteTextureProvider& provider(QQuickWindow* window);

@@ -30,6 +30,8 @@ bool fileMatches(const QString& path, const TFileInPackage& file)
     const qint64 size = file.unpack ? file.unpackedSize : file.packedSize;
     const QString& expectedHash = contentHash(file);
     const QFileInfo info(path);
+    if (file.keepExisting && info.isFile())
+        return true;
     if (!info.isFile() || info.size() != size)
         return false;
     if (expectedHash.isEmpty()) {

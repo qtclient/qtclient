@@ -260,7 +260,9 @@ void addEntry(QtClientContextMenu* menu, const char* label, int flags, void (*tr
     entry->setCheckable((flags & QTCLIENT_MENU_ENTRY_CHECKABLE) != 0);
     entry->setChecked((flags & QTCLIENT_MENU_ENTRY_CHECKED) != 0);
     const bool disabled = (flags & QTCLIENT_MENU_ENTRY_DISABLED) != 0;
-    if (triggered && !disabled)
+    if (disabled)
+        entry->setDisabled();
+    else if (triggered)
         QObject::connect(entry, &gamewindow::TContextMenuEntryItem::triggered, entry, [triggered, user] { triggered(user); });
     if (!closed)
         return;

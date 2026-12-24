@@ -196,6 +196,30 @@ TEST_F(LauncherInstallation, UpdateRemovesOldFilesAndRepairsChangedOnes)
     EXPECT_EQ(package()->localStatus(), TPackage::InstalledAndUsable);
 }
 
+TEST_F(LauncherInstallation, UpdateKeepsTheUsersCopyOfAKeepExistingFile)
+{
+    const auto publishMarkers = [this](const QByteArray& version, const QByteArray& data) {
+        publish(version, {{"bin/client", "program " + version}}, {{"markers", data}});
+        QJsonObject assets = QJsonDocument::fromJson(manifest({{"markers", data}})).object();
+        QJsonArray files = assets.value("files").toArray();
+        QJsonObject file = files.at(0).toObject();
+        file.insert("keepexisting", true);
+        files.replace(0, file);
+        assets.insert("files", files);
+        write(m_cdn.filePath(QStringLiteral("client/assets.json")), QJsonDocument(assets).toJson());
+    };
+    publishMarkers("1", "published");
+    startLauncher();
+    ASSERT_TRUE(install());
+    EXPECT_EQ(installed(QStringLiteral("markers")), "published");
+    write(installedPath(QStringLiteral("markers")), "the user's");
+    publishMarkers("2", "published again");
+    startLauncher();
+    ASSERT_TRUE(install());
+    EXPECT_EQ(installed(QStringLiteral("bin/client")), "program 2");
+    EXPECT_EQ(installed(QStringLiteral("markers")), "the user's");
+}
+
 TEST_F(LauncherInstallation, FailedInstallationCanBeRetried)
 {
     const QString file = m_cdn.filePath(QStringLiteral("client/files/a"));

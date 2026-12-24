@@ -290,6 +290,16 @@ TMinimapRendererQuickItem::TMinimapRendererQuickItem(QQuickItem* parent)
     connect(tibia::sprites::TSpriteSystem::instance().decompressor().get(),
             &tibia::sprites::TSpritesheetDecompressor::decompressingSpritesheetFinished, this,
             &TMinimapRendererQuickItem::onRenderInfosChanged);
+    // Host: the same for the local minimap's tiles, read from disk: a tile still loading draws
+    // black. Queued: a tile may be taken from the storage while the scene graph syncs.
+    if (renderer::TSpriteTextureProviderManager* textures = renderer::TSpriteTextureProviderManager::live()) {
+        connect(textures, &renderer::TSpriteTextureProviderManager::minimapTileTexturesDropped, this,
+                [this] {
+                    if (m_tileType == ETileType::LocalMinimap)
+                        scheduleUpdate();
+                },
+                Qt::QueuedConnection);
+    }
     // Host: the player marker follows the local player.
     m_playerTimer.setInterval(250);
     connect(&m_playerTimer, &QTimer::timeout, this, [this] {

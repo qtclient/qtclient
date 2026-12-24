@@ -58,6 +58,7 @@ enum {
     /** context_menu_add_entry flags. */
     QTCLIENT_MENU_ENTRY_CHECKABLE = 1 << 0,
     QTCLIENT_MENU_ENTRY_CHECKED = 1 << 1,
+    /** Greyed out; `triggered` never runs. */
     QTCLIENT_MENU_ENTRY_DISABLED = 1 << 2,
 };
 

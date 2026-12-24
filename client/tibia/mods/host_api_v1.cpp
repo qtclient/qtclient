@@ -324,6 +324,14 @@ void abiAddOverlay(const QtClientWorldOverlayFactory* factory)
     tibia::mods::addWorldOverlayFactory(g_abiOverlays.back().get());
 }
 
+void abiAddGroundOverlay(const QtClientWorldOverlayFactory* factory)
+{
+    if (!factory)
+        return;
+    g_abiOverlays.push_back(std::make_unique<AbiOverlayAdapter>(*factory));
+    tibia::mods::addWorldGroundOverlayFactory(g_abiOverlays.back().get());
+}
+
 QtClientLoginSyncEnqueueFn g_abiLoginSync = nullptr;
 
 void tipLoginSync(std::function<void()> fn)
@@ -432,6 +440,7 @@ const QtClientHostApiV1 g_hostApi = {
     .ui = tibia::mods::uiApiV1(),
     .backends = tibia::mods::backendApiV1(),
     .cip_object = tibia::mods::cipObjectApiV1(),
+    .add_world_ground_overlay_factory = &abiAddGroundOverlay,
 };
 
 } // namespace

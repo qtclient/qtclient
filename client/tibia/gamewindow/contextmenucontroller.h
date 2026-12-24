@@ -38,6 +38,8 @@ public:
     /// CIP.
     void setCheckable(bool checkable) { m_checkable = checkable; }
     void setChecked(bool checked) { m_checked = checked; }
+    /// Mods' entries that can't be chosen now: greyed out.
+    void setDisabled() { m_styleType = QStringLiteral("Disabled"); }
 };
 
 /// The context menu (CIP: TContextMenuController, ctor , the root

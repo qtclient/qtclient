@@ -112,8 +112,9 @@ public:
     struct CreatureHud
     {
         uint32_t creatureId = 0;
-        /// Map pixel of the creature's top-left, walk and elevation included; the
-        /// HUD stands on it, centred one field to the right.
+        /// Map pixel of the creature's top-left, walk, elevation and displacement
+        /// included (CIP: displacedDrawSubfieldCoordinate); the HUD covers one
+        /// field from it.
         QPoint point;
     };
 
@@ -122,6 +123,9 @@ public:
         /// False while there is no world to show; everything else is then empty.
         bool valid = false;
         std::vector<SpriteRecord> sprites;
+        /// Host: how many of `sprites` come before the objects of the camera's floor: the floors
+        /// below it and its ground and borders (an extension's ground overlay goes after them).
+        size_t groundEnd = 0;
         std::vector<CreatureHud> creatures;
         /// One pixel per walked field (CIP: TLightMap), multiplied over the world.
         /// Pixel (0, 0) is the field at map pixel (0, 0).

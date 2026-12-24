@@ -152,6 +152,14 @@ typedef struct QtClientWorldFrameView {
     int last_floor;
     uint32_t item_revision;        /* the map's object revision (changes with any object) */
     uint64_t clock_start_millis;   /* the frame clock's start (session millis() minus this = time since start) */
+    /* The part of the draw grid shown, for items laid over the map window: its top-left in grid
+     * pixels (32 per field; follows the player's steps), its size in fields, and the scale it is
+     * drawn at, centred in the map window. */
+    int view_x;
+    int view_y;
+    int view_width;
+    int view_height;
+    double view_scale;
 } QtClientWorldFrameView;
 
 typedef void (*QtClientWorldFrameFn)(void* user, const QtClientWorldFrameView* view);

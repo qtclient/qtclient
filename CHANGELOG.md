@@ -6,6 +6,14 @@ Versioning follows semver for public tags (`vX.Y.Z`).
 
 ## [Unreleased]
 
+### Added
+
+- Mods read the user's minimap markers (`ui->minimap_markers`, with a change
+  subscription), and the world frame hooks tell where and at which scale the map
+  is shown, so a Mod can lay items over the game view on their fields.
+- `add_world_ground_overlay_factory`: a Mod draws on the ground of the player's floor,
+  under its objects and creatures.
+
 ### Changed
 
 - The launcher comes as an installer on every platform: a per-user setup on
@@ -31,6 +39,17 @@ Versioning follows semver for public tags (`vX.Y.Z`).
 
 ### Fixed
 
+- A Mod's disabled context menu entry (`QTCLIENT_MENU_ENTRY_DISABLED`) is greyed out.
+- A Mod's HD scaler no longer changes the maps: minimap tiles and marker symbols keep
+  their own pixels, on the minimap and in the Cyclopedia.
+- An underground map that opens before its tiles are read from disk draws them when
+  they arrive, instead of staying black until something else moves it.
+- A creature's name, bars and icons stand over its displaced sprite, as in
+  CipSoft's client, instead of 8 pixels to the right and below.
+- A client update no longer replaces the user's minimap markers: the launcher
+  installs a file marked `"keepexisting": true` only when it is missing.
+- `minimap_replace_files` reads the markers again too, and the default marker file
+  is copied into a minimap directory without one.
 - "Restart" after a V-Sync, renderer or font change and "Manage Clients" open the
   launcher again instead of failing with "Update failed. Please reinstall". In the
   browser the page reloads into the launcher.

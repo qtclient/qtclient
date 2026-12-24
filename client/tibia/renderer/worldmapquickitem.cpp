@@ -273,7 +273,16 @@ QSGNode* TWorldMapQuickItem::updatePaintNode(QSGNode* oldNode, UpdatePaintNodeDa
 
     // Opacity groups: sprites below full opacity share one opacity node per percent,
     // placed where that opacity first appears; fully transparent ones are not drawn.
-    Children root{ sprites, sprites->firstChild() };
+    // Host: with an extension's ground overlays the sprites are in two parts, the overlays' node
+    // between them.
+    const std::vector<tibia::mods::WorldOverlayFactory*>& groundOverlays = tibia::mods::worldGroundOverlayFactories();
+    const bool split = !groundOverlays.empty();
+    if (split && !sprites->firstChild()) {
+        for (int i = 0; i < 3; ++i)
+            sprites->appendChildNode(new QSGNode);
+    }
+    QSGNode* const below = split ? sprites->firstChild() : sprites;
+    Children root{ below, below->firstChild() };
     std::array<std::optional<Children>, 100> groups;
     const auto parentFor = [&](const float opacity) -> Children* {
         const int percent = static_cast<int>(std::lround(opacity * 100.f));
@@ -291,7 +300,13 @@ QSGNode* TWorldMapQuickItem::updatePaintNode(QSGNode* oldNode, UpdatePaintNodeDa
     };
 
     bool waiting = false;
-    for (const SpriteRecord& record : frame.sprites) {
+    for (size_t i = 0; i < frame.sprites.size(); ++i) {
+        const SpriteRecord& record = frame.sprites[i];
+        if (split && i == frame.groundEnd) {
+            trim(root);
+            QSGNode* const above = sprites->lastChild();
+            root = Children{ above, above->firstChild() };
+        }
         Children* parent = parentFor(record.opacity);
         if (!parent)
             continue;
@@ -353,12 +368,19 @@ QSGNode* TWorldMapQuickItem::updatePaintNode(QSGNode* oldNode, UpdatePaintNodeDa
             trim(*group);
     }
     trim(root);
+    if (split && frame.groundEnd >= frame.sprites.size()) {
+        // Nothing stands on the ground.
+        Children above{ sprites->lastChild(), sprites->lastChild()->firstChild() };
+        trim(above);
+    }
     m_textures->cache().endFrame();
     // Sheets still loading: the highlight pulse would keep this incomplete tree.
     m_spritesPending = waiting;
     if (waiting)
         update();
 
+    for (tibia::mods::WorldOverlayFactory* factory : groundOverlays)
+        factory->updateScene(window(), sprites->childAtIndex(1), nullptr);
     // Pack overlays (raycast, weather, …) — each factory owns its node; startup registration only.
     for (tibia::mods::WorldOverlayFactory* factory : tibia::mods::worldOverlayFactories()) {
         if (factory)

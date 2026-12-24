@@ -95,6 +95,17 @@ typedef struct QtClientMinimapView {
     float world_to_item[16];
 } QtClientMinimapView;
 
+/** A marker the user set on the minimap (CipSoft TMinimapMarker). */
+typedef struct QtClientMinimapMarker {
+    int x;
+    int y;
+    int z;
+    /** The `<icon>` of image://minimap-markers/<icon>. */
+    int icon;
+    /** Never null (empty without a text); borrowed for the call. */
+    const char* text_utf8;
+} QtClientMinimapMarker;
+
 /** An extra zone the Cyclopedia map renderer draws like a highlighted subarea (CipSoft
  *  TMinimapRendererQuickItem::TExtraZoneMask). */
 typedef struct QtClientZoneMask {
@@ -296,9 +307,9 @@ typedef struct QtClientUiApiV1 {
     /* --- minimap files --- */
 
     /** Replaces files of the minimap directory while the game runs, the way CipSoft's options
-     *  import does: the loaded tiles are written and the pending tile writes finish, `write`
+     *  import does: the loaded tiles and changed markers are written and those writes finish, `write`
      *  runs on the calling thread with the minimap directory (UTF-8) to change its files, and
-     *  the visible minimap then reads its tiles from disk again. Main thread; nonzero when
+     *  the markers and the visible minimap's tiles are then read from disk again. Main thread; nonzero when
      *  `write` ran (0 without a game client). */
     int (*minimap_replace_files)(void (*write)(void* user, const char* minimap_dir_utf8), void* user);
 
@@ -308,6 +319,15 @@ typedef struct QtClientUiApiV1 {
     int (*map_renderer_set_extra_zone_bits)(QtClientQQuickItemPtr renderer, const QtClientZoneBits* zones, size_t count);
     /** Copied; replaces the previous list. Never collides with map.dat's own captions. */
     int (*map_renderer_set_extra_captions)(QtClientQQuickItemPtr renderer, const QtClientMapCaption* captions, size_t count);
+
+    /* --- the minimap markers (CipSoft TMinimapMarkerStorage) --- */
+
+    /** Calls `visit` for every marker of every floor, in coordinate order; returns their count
+     *  (`visit` may be null). Main thread. */
+    size_t (*minimap_markers)(void (*visit)(void* user, const QtClientMinimapMarker* marker), void* user);
+    /** `fn` runs when markers were added, changed, removed or read from disk (CipSoft markersChanged). */
+    int (*subscribe_minimap_markers_changed)(void (*fn)(void* user), void* user);
+    void (*unsubscribe_minimap_markers_changed)(int id);
 } QtClientUiApiV1;
 
 #ifdef __cplusplus

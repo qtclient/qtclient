@@ -138,9 +138,16 @@ void TMinimapDiskIOAsync::saveTile(const TMinimapTilePtr& tile)
 void TMinimapDiskIOAsync::importDefaultTiles(const QString& sourceDir)
 {
     setDefaultTilesDir(sourceDir);
-    // CipSoft bulk copy into user AppData/minimap when empty.
+    // CipSoft bulk copy into user AppData/minimap: the tiles when it has none, the markers
+    // when it has no marker file.
     auto copy = [dir = QDir::cleanPath(m_fileSystemHelper->getMinimapDirectory().absolutePath()),
                  source = QDir::cleanPath(sourceDir)] {
+        if (dir == source)
+            return;
+        QDir().mkpath(dir);
+        const QDir out(dir);
+        // QFile::copy keeps an existing marker file: it is the user's.
+        QFile::copy(QDir(source).filePath(markerFileName()), out.filePath(markerFileName()));
         const QStringList pattern{ QStringLiteral("Minimap_*.png") };
         if (!QDir(dir).entryList(pattern, QDir::Files).isEmpty())
             return;
@@ -148,8 +155,6 @@ void TMinimapDiskIOAsync::importDefaultTiles(const QString& sourceDir)
         const QStringList files = sourceDir.entryList(pattern, QDir::Files);
         if (files.isEmpty())
             return;
-        QDir().mkpath(dir);
-        const QDir out(dir);
         for (const QString& name : files)
             QFile::copy(sourceDir.filePath(name), out.filePath(name));
     };

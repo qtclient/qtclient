@@ -8,6 +8,7 @@ namespace {
 
 WorldLightingDriver* g_lighting = nullptr;
 std::vector<WorldOverlayFactory*> g_overlays;
+std::vector<WorldOverlayFactory*> g_groundOverlays;
 WorldFrameHooks g_frameHooks;
 
 /// The driver ABI reads the classic grids as RGBA8888 bytes; the light map is
@@ -191,34 +192,49 @@ void setWorldLightingDriverAbi(const QtClientLightingDriver* driver)
     g_lighting = g_abiLighting.get();
 }
 
-void addWorldOverlayFactory(WorldOverlayFactory* factory)
+namespace {
+
+void addOverlayTo(std::vector<WorldOverlayFactory*>& overlays, WorldOverlayFactory* factory)
 {
     if (!factory)
         return;
-    g_overlays.push_back(factory);
-    std::stable_sort(g_overlays.begin(), g_overlays.end(),
+    overlays.push_back(factory);
+    std::stable_sort(overlays.begin(), overlays.end(),
                      [](WorldOverlayFactory* a, WorldOverlayFactory* b) {
                          return a->order() < b->order();
                      });
 }
 
+}
+
+void addWorldOverlayFactory(WorldOverlayFactory* factory)
+{
+    addOverlayTo(g_overlays, factory);
+}
+
+void addWorldGroundOverlayFactory(WorldOverlayFactory* factory)
+{
+    addOverlayTo(g_groundOverlays, factory);
+}
+
 void clearWorldOverlayFactories()
 {
     g_overlays.clear();
+    g_groundOverlays.clear();
 }
 
 void abandonWorldOverlayNodes()
 {
-    for (WorldOverlayFactory* factory : g_overlays) {
-        if (factory)
+    for (const auto* overlays : { &g_overlays, &g_groundOverlays }) {
+        for (WorldOverlayFactory* factory : *overlays)
             factory->abandonNode();
     }
 }
 
 void dropWorldOverlayNodes()
 {
-    for (WorldOverlayFactory* factory : g_overlays) {
-        if (factory)
+    for (const auto* overlays : { &g_overlays, &g_groundOverlays }) {
+        for (WorldOverlayFactory* factory : *overlays)
             factory->dropNode();
     }
 }
@@ -226,6 +242,11 @@ void dropWorldOverlayNodes()
 const std::vector<WorldOverlayFactory*>& worldOverlayFactories()
 {
     return g_overlays;
+}
+
+const std::vector<WorldOverlayFactory*>& worldGroundOverlayFactories()
+{
+    return g_groundOverlays;
 }
 
 void setWorldFrameHooks(WorldFrameHooks hooks)

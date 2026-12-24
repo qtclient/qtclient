@@ -29,6 +29,8 @@ struct TFileInPackage {
     qint64 unpackedSize = 0;
     QString unpackedHash;
     bool unpack = false;
+    /// Host: a file the user changes (the minimap markers): installed when missing, never replaced.
+    bool keepExisting = false;
     bool executable = false;
     std::vector<TFilePatch> patches;
 };

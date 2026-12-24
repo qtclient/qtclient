@@ -564,6 +564,12 @@ bool TWorldMapRenderProvider::build()
     if (const std::shared_ptr<appearances::TAppearanceInstanceTracker> tracker = instanceTracker())
         tracker->loadSpritesheetsOf(m_frameTypes);
     sortDrawCommands(m_records, frame.sprites);
+    // The first key of the camera floor's group 2 (packed() offsets x and y by these).
+    const uint64_t objects = DrawKey{ .group = 2, .x = -0x380, .y = -0x700, .z = m_camera.z, .layer = 0 }.packed();
+    frame.groundEnd = static_cast<size_t>(
+        std::partition_point(frame.sprites.begin(), frame.sprites.end(),
+                             [objects](const SpriteRecord& record) { return record.key < objects; })
+        - frame.sprites.begin());
     const qint64 walkNs = phase.nsecsElapsed();
     m_raycastGatherNs = m_lighting ? m_lighting->gatherNs() : 0;
     m_tilesNs = std::max<qint64>(0, walkNs - m_raycastGatherNs);
@@ -594,6 +600,11 @@ QtClientWorldFrameView TWorldMapRenderProvider::frameView() const
     const worldmap::TWorldMapStorage* storage = worldMapStorage();
     view.item_revision = storage ? storage->itemRevision() : 0;
     view.clock_start_millis = static_cast<uint64_t>(tibia::shared::TClockService::startMillis());
+    view.view_x = m_frame.camera.x();
+    view.view_y = m_frame.camera.y();
+    view.view_width = m_visibleWidth;
+    view.view_height = m_visibleHeight;
+    view.view_scale = m_viewScale;
     return view;
 }
 
@@ -1532,7 +1543,10 @@ void TWorldMapRenderProvider::addCreature(const tibia::creatures::TCreature& sto
         const bool listed = std::any_of(m_frame.creatures.begin(), m_frame.creatures.end(),
                                         [id](const CreatureHud& hud) { return hud.creatureId == id; });
         if (!listed) {
-            m_frame.creatures.push_back({ id, at });
+            // The HUD stands on the displaced creature, like its sprite; `at`
+            // already carries the elevation.
+            const worldmap::TWorldMapSubfieldExtent displacement = placeholder->creatureDisplacement();
+            m_frame.creatures.push_back({ id, at - QPoint(displacement.width, displacement.height) });
         }
     }
 

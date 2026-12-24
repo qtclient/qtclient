@@ -129,6 +129,23 @@ QImage TSpriteTextureProvider::textureImage(const sprites::TSprite& sprite, QRec
     return image;
 }
 
+bool TSpriteTextureProvider::scalesToHd(const sprites::ISpriteIdentifier& identifier)
+{
+    using EKind = appearances::TAppearanceInstanceSpriteInfo::EKind;
+    switch (identifier.identifierKind()) {
+    case sprites::ISpriteIdentifier::SpriteInfoIdentifier: {
+        const EKind kind = static_cast<const appearances::TAppearanceInstanceSpriteInfo&>(identifier).kind();
+        return kind != EKind::CreatureMark && kind != EKind::HighlightBaseplate;
+    }
+    case sprites::ISpriteIdentifier::EffectWrapperIdentifier: {
+        const auto& wrapped = static_cast<const sprites::TEffectWrapperSpritesheetIdentifier&>(identifier).wrapped();
+        return wrapped && scalesToHd(*wrapped);
+    }
+    default:
+        return false;
+    }
+}
+
 QImage TSpriteTextureProvider::resolvedImage(const SpriteIdentifier& identifier, const uint8_t scale,
                                              const Qt::TransformationMode mode, QRect& rect, bool& loading,
                                              bool& cacheable) const
@@ -154,18 +171,14 @@ QImage TSpriteTextureProvider::resolvedImage(const SpriteIdentifier& identifier,
     if (image.isNull())
         return image;
     // Host: an extension's tint (image tint hook), then its HD scaler (the texture then holds
-    // hdFactor texels per sprite pixel; creature marks and the baseplate stay native).
-    // Uncached sprites (whole asset spritesheets: satellite tiles, subarea masks) are
-    // rebuilt on every request, so they stay native too.
+    // hdFactor texels per sprite pixel).
     if (identifier.tint) {
         if (const auto apply = tibia::mods::applyImageTintHook()) {
             image = image.convertToFormat(QImage::Format_RGBA8888);
             apply(image, identifier.tint);
         }
     }
-    using EKind = appearances::TAppearanceInstanceSpriteInfo::EKind;
-    const bool native = info && (info->kind() == EKind::CreatureMark || info->kind() == EKind::HighlightBaseplate);
-    if (m_cache->hdMode() && sprite->isCacheable() && !native && tibia::sprites::hdFactor() > 1) {
+    if (m_cache->hdMode() && sprite->isCacheable() && scalesToHd(resolved) && tibia::sprites::hdFactor() > 1) {
         if (QImage scaled = tibia::sprites::scaleHd(image); !scaled.isNull())
             image = std::move(scaled);
     }
@@ -282,6 +295,11 @@ TSpriteTextureProvider& TSpriteTextureProviderManager::sharedProvider(QQuickWind
     return fallback->provider(window);
 }
 
+TSpriteTextureProviderManager* TSpriteTextureProviderManager::live()
+{
+    return g_liveManager;
+}
+
 TSpriteTextureProvider& TSpriteTextureProviderManager::provider(QQuickWindow* window)
 {
     const QMutexLocker lock(&m_mutex);
@@ -304,9 +322,15 @@ void TSpriteTextureProviderManager::handleGameAction(const input::IGameActionPtr
 {
     if (pGameAction->gameActionType() != input::EGameAction::REMOVE_SPRITEIDENTIFIER_FROM_CACHE)
         return;
-    const QMutexLocker lock(&m_mutex);
-    for (TSpriteTextureProvider* provider : std::as_const(m_providers))
-        provider->handleGameAction(pGameAction);
+    {
+        const QMutexLocker lock(&m_mutex);
+        for (TSpriteTextureProvider* provider : std::as_const(m_providers))
+            provider->handleGameAction(pGameAction);
+    }
+    const auto* remove = input::gameActionAs<input::TGameActionRemoveSpriteIdentifierFromCache>(pGameAction);
+    if (remove && remove->spriteIdentifier()
+        && remove->spriteIdentifier()->identifierKind() == sprites::ISpriteIdentifier::MinimapTileIdentifier)
+        Q_EMIT minimapTileTexturesDropped();
 }
 
 namespace {
