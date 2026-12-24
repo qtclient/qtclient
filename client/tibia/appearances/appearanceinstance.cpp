@@ -216,15 +216,19 @@ TOutfitAppearanceInstance::TOutfitAppearanceInstance(TAppearanceType* type, cons
 template <class Sequence>
 void TOutfitAppearanceInstance::buildSequences()
 {
-    // The moving sequence's phases follow the creature's steps.
+    // The moving sequence's phases follow the creature's steps, unless its
+    // animation is synchronized: that one runs by the clock like the idle one.
     if (auto idle = typeSpritesInfo(m_type, EFixedFrameGroup::OutfitIdle))
         m_idleSequence = std::make_shared<Sequence>(std::move(idle), false);
     else
         m_idleSequence.reset();
-    if (auto moving = typeSpritesInfo(m_type, EFixedFrameGroup::OutfitMoving))
-        m_movingSequence = std::make_shared<Sequence>(std::move(moving), true);
-    else
+    if (auto moving = typeSpritesInfo(m_type, EFixedFrameGroup::OutfitMoving)) {
+        const animation::TAnimationInfo* info = moving->animation();
+        const bool followsSteps = !info || !info->synchronized;
+        m_movingSequence = std::make_shared<Sequence>(std::move(moving), followsSteps);
+    } else {
         m_movingSequence.reset();
+    }
     m_spriteSequence = m_idleSequence;
 }
 
@@ -1131,18 +1135,14 @@ std::shared_ptr<TTutorialFieldEffectInstance> TAppearanceInstanceFactory::create
                                                      static_cast<qint64>(tibia::shared::TClockService::frameMillis()));
 }
 
-TAppearanceInstancePtr TAppearanceInstanceFactory::fromOutfit(const Outfit& outfit, TAppearanceType* type)
+TAppearanceInstancePtr TAppearanceInstanceFactory::fromOutfit(const Outfit& outfit)
 {
-    if (!type && outfit.getCategory() < ThingLastCategory)
-        type = m_pAppearancesManager->findAppearanceType(outfit.getCategory(), outfit.getId());
     if (outfit.isItem())
-        return makeTracked<TObjectOutfitAppearanceInstance>(type);
-    if (outfit.isEffect())
-        return makeTracked<TEffectInstance>(type);
-    // Host: an outfit without a known appearance (invisible) draws nothing.
-    if (!type || type->isNull())
-        return makeTracked<TWorldMapAppearanceInstance>(type);
-    return createOutfit(type, outfit, 2);
+        return createObjectOutfit(outfit.getAuxId());
+    if (outfit.isCreature())
+        return createOutfit(appearanceType(ThingCategoryCreature, outfit.getId()), outfit, 2);
+    // Host: a creature whose outfit has not been received draws nothing.
+    return makeTracked<TWorldMapAppearanceInstance>(nullptr);
 }
 
 TShowOffSocketAppearanceInstance::TShowOffSocketAppearanceInstance(TAppearanceType* type, const bool visible,

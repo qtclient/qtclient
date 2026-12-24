@@ -31,6 +31,9 @@ Versioning follows semver for public tags (`vX.Y.Z`).
 
 ### Fixed
 
+- An invisible creature shimmers and lights the map as in CipSoft's client, and a
+  creature that looks like an object is drawn. Outfits with a synchronized
+  animation no longer restart it when they start or stop walking.
 - An installation whose package and assets both list a file no longer fails or
   installs again on every start; the assets' version counts.
 - The macOS package leaves out the options, character data, cache and minimap of

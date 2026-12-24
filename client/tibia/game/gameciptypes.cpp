@@ -214,7 +214,7 @@ void TGameProtocolMessageHandler::handleInspectionListMessage(const GameserverMe
         } else if (information.has_outfit()) {
             // Looking south.
             appearance = m_appearanceInstanceFactory->fromOutfit(
-                creatures::outfitFromProtocol(information.outfit(), nullptr), nullptr);
+                creatures::outfitFromProtocol(information.outfit(), nullptr));
         }
         // A cumulative object's count shows when it is more than one.
         QString amountText;

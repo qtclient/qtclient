@@ -72,8 +72,8 @@ Outfit outfitFromProtocol(const protobuf::protocol::ProtocolOutfit& look, const 
         outfit.setFeet(static_cast<uint8_t>(look.feet()));
         outfit.setAddons(static_cast<uint8_t>(look.addons()));
     } else if (uint16_t item = static_cast<uint16_t>(look.look_type_ex()); item == 0) {
-        outfit.setCategory(ThingCategoryEffect);
-        outfit.setAuxId(13);
+        // An invisible creature wears outfit 0, the shimmering placeholder.
+        outfit.setCategory(ThingCategoryCreature);
     } else {
         if (!appearances::TAppearancesManager::instance().isValidDatId(item, ThingCategoryItem))
             item = 0;
@@ -103,8 +103,8 @@ Outfit outfitFromProtocol(const protobuf::protocol::Outfit& look, const protobuf
         outfit.setFeet(static_cast<uint8_t>(look.colors().feet()));
         outfit.setAddons(static_cast<uint8_t>(look.addons()));
     } else if (uint16_t item = static_cast<uint16_t>(look.object_type()); item == 0) {
-        outfit.setCategory(ThingCategoryEffect);
-        outfit.setAuxId(13);
+        // An invisible creature wears outfit 0, the shimmering placeholder.
+        outfit.setCategory(ThingCategoryCreature);
     } else {
         if (!appearances::TAppearancesManager::instance().isValidDatId(item, ThingCategoryItem))
             item = 0;

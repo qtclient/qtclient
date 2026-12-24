@@ -1538,37 +1538,10 @@ void TWorldMapRenderProvider::addCreature(const tibia::creatures::TCreature& sto
 
     // Host: an extension's decorations under and over the creature.
     addCreatureDecorations(stored, at, false);
-    const appearances::TAppearanceInstancePtr outfitAppearance = stored.outfitAppearance();
-    if (!outfitAppearance || dynamic_cast<const appearances::TOutfitAppearanceInstance*>(outfitAppearance.get())
-        || !outfitAppearance->thingType()) {
-        // The creature draws what its placeholder hands the map.
-        // Host: the mouse target is an object of a field (field, stack position,
-        // type), never a creature's placeholder.
-        addRenderInfos(*placeholder, coordinate, dest, SpriteRecord::NoHighlight, lift, stackIndex, grid);
-    } else {
-        // Host: an effect worn as an outfit has no outfit sequences; it cycles
-        // its phases past the first and last by the clock.
-        TAppearanceType* type = outfitAppearance->thingType();
-        const QPoint lightCenter = at + QPoint(FieldSize / 2, FieldSize / 2);
-        const auto addCreatureLight = [&](const Light& light) {
-            addLight(lightCenter, light.intensity, light.color);
-            if (m_lighting)
-                m_lighting->addCenterLight(lightCenter.x(), lightCenter.y(), light.intensity, light.color);
-        };
-        addCreatureLight(creatureLight(stored));
-        if (type->hasLight())
-            addCreatureLight(type->getLight());
-        const int phases = std::max(1, type->getAnimationPhases() - 2);
-        // The invisible creature's shimmer: 75 ms per phase.
-        constexpr int ticks = 75;
-        int phase = 0;
-        if (phases > 1)
-            phase = static_cast<int>((tibia::shared::TClockService::frameMillis() % (static_cast<long long>(ticks) * phases)) / ticks);
-        phase = std::min(phase + 1, phases);
-        addSprites(type, at, 0, 0, 0, phase, false, 0, highlightOf(stored.creatureId()));
-        m_objectCounter.addObject(coordinate, type->getId());
-        m_frameTypes.insert(type);
-    }
+    // The creature draws what its placeholder hands the map.
+    // Host: the mouse target is an object of a field (field, stack position,
+    // type), never a creature's placeholder.
+    addRenderInfos(*placeholder, coordinate, dest, SpriteRecord::NoHighlight, lift, stackIndex, grid);
     addCreatureDecorations(stored, at, true);
 }
 

@@ -277,11 +277,7 @@ void TCreature::updateCoveredField()
 
 void TCreature::rebuildOutfitAppearance()
 {
-    // An outfit without a category (none received yet) has no type.
-    TAppearanceType* type = m_outfit.getCategory() < ThingLastCategory
-        ? tibia::appearances::TAppearancesManager::instance().findAppearanceType(m_outfit.getCategory(), m_outfit.getId())
-        : nullptr;
-    appearances::TAppearanceInstancePtr appearance = appearances::TAppearanceInstanceFactory::installed()->fromOutfit(m_outfit, type);
+    appearances::TAppearanceInstancePtr appearance = appearances::TAppearanceInstanceFactory::installed()->fromOutfit(m_outfit);
     if (appearance)
         appearance->linkCreature(m_creatureId);
     setOutfitAppearance(appearance);

@@ -453,6 +453,10 @@ int TAppearanceInstanceRenderer::outfitPhase(TAppearanceType* type, const bool m
         return 0;
     const animation::TAnimationInfo* walk = type->movingAnimation();
     if (moving && walk && walk->phaseCount() > 0) {
+        // A synchronized walk runs by the clock, not by the steps.
+        if (walk->synchronized)
+            return type->getIdleAnimationPhases()
+                + m_idleAnimators.phaseAt(walk, walk, tibia::shared::TClockService::frameMillis());
         animation::TMovingOutfitAnimator animator(
             walk->phaseCount(), walk->loopType == animation::TAnimationInfo::ELoopType::PingPong);
         animator.setKey(millisecondsPerField > 0 ? millisecondsPerField : animation::TMovingOutfitAnimator::kMaximumCycleMs, 0);

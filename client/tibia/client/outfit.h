@@ -72,7 +72,6 @@ public:
     ThingCategory getCategory() const { return m_category; }
     bool isCreature() const { return m_category == ThingCategoryCreature; }
     bool isInvalid() const { return m_category == ThingInvalidCategory; }
-    bool isEffect() const { return m_category == ThingCategoryEffect; }
     bool isItem() const { return m_category == ThingCategoryItem; }
     bool isTemp() const { return m_temp; }
 

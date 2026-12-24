@@ -727,7 +727,9 @@ public:
     std::shared_ptr<TAppearanceInstanceTracker> instanceTracker() const;
     TAppearanceInstancePtr fromProtocolObject(TAppearanceType* type, uint16_t count = 0, uint8_t subType = 0,
                                                      uint8_t tier = 0, uint8_t fluid = 0, uint8_t hangSide = 0);
-    TAppearanceInstancePtr fromOutfit(const Outfit& outfit, TAppearanceType* type);
+    /// The outfit's instance, looking south: an object's, or a creature's
+    /// (outfit 0 is the invisible creature's shimmer).
+    TAppearanceInstancePtr fromOutfit(const Outfit& outfit);
     /// A tutorial marker on `field`: kind 1 is effect 57, any other kind effect 56.
     std::shared_ptr<TTutorialFieldEffectInstance> createTutorialFieldEffect(int kind, const Position& field);
 
