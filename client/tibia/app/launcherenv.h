@@ -40,9 +40,10 @@ struct LauncherEnv
     /// Optional full URL or path overrides keyed by QTCLIENT_URL_* env names (e.g. QTCLIENT_URL_GET_COINS).
     QHash<QString, QString> urlOverrides;
 
-    /// Bring the launcher window forward. Writes QTCLIENT_SHOW_FILE when the
-    /// launcher started this process; otherwise starts QTCLIENT_LAUNCHER_BIN.
-    static void showLauncher();
+    /// The launcher executable: QTCLIENT_LAUNCHER_BIN (set by the launcher that
+    /// started this process), else the launcher that ran last (launcherPathFile),
+    /// else a dev build's. Empty when there is none.
+    static QString launcherBinary();
 
     /// CIP `checkForPatchMarkerAndStartLauncherIfItExists`: an installed
     /// client whose package version is behind the CDN starts the launcher

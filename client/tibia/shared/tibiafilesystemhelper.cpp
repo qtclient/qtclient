@@ -1,5 +1,6 @@
 #include "shared/tibiafilesystemhelper.h"
 
+#include "app/launcherenv.h"
 #include "filesystemhelper.h"
 #include "platform/platform.h"
 #include "shared/sharedciptypes.h"
@@ -11,7 +12,6 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QImage>
-#include <QSaveFile>
 #include <QSettings>
 #include <QUrl>
 
@@ -93,7 +93,6 @@ const QString kSystemSurveyTxt = QStringLiteral("systemsurvey.txt");
 const QString kEventScheduleJson = QStringLiteral("eventschedule.json");
 const QString kAssetsJsonSha256 = QStringLiteral("assets.json.sha256");
 const QString kLauncherExecutableName = QStringLiteral("Tibia");
-const QString kClientExecutableName = QStringLiteral("client");
 const QString kForcePatchMarkerName = QStringLiteral("FORCE_PATCH");
 constexpr const char* kImageFormat = "PNG";
 
@@ -508,16 +507,22 @@ QDir TTibiaFileSystemHelper::getPackageRootDirectory()
     return directory;
 }
 
+QString TTibiaFileSystemHelper::getLauncherFilePath()
+{
+    if (const QString launcher = tibia::app::LauncherEnv::launcherBinary(); !launcher.isEmpty())
+        return launcher;
+    return getPackageRootDirectory().absoluteFilePath(kLauncherExecutableName);
+}
+
 QDir TTibiaFileSystemHelper::getLauncherDirectory()
 {
-    const QDir packageRoot = getPackageRootDirectory();
-    return QDir(QFileInfo(packageRoot.absoluteFilePath(kLauncherExecutableName)).canonicalPath());
+    return QDir(QFileInfo(getLauncherFilePath()).canonicalPath());
 }
 
 bool TTibiaFileSystemHelper::startLauncherDetached(const QStringList& arguments)
 {
     const QDir launcherDirectory = getLauncherDirectory();
-    const QString program = launcherDirectory.absoluteFilePath(kLauncherExecutableName);
+    const QString program = launcherDirectory.absoluteFilePath(QFileInfo(getLauncherFilePath()).fileName());
     QDir pluginDirectory(launcherDirectory);
     pluginDirectory.cd(QStringLiteral("../PlugIns"));
     qputenv("QT_QPA_PLATFORM_PLUGIN_PATH", pluginDirectory.canonicalPath().toLocal8Bit());
@@ -526,14 +531,6 @@ bool TTibiaFileSystemHelper::startLauncherDetached(const QStringList& arguments)
 
 bool TTibiaFileSystemHelper::startLauncher(const ELauncherStartReason reason, const QString& patchPath)
 {
-    // Host: qtclient's launcher started this client and waits for a marker
-    // file instead of a second launcher process.
-    const QByteArray markerVariable = reason == LAUNCHER_START_PATCH ? QByteArrayLiteral("QTCLIENT_RESTART_FILE")
-                                                                     : QByteArrayLiteral("QTCLIENT_SHOW_FILE");
-    if (const QString marker = qEnvironmentVariable(markerVariable.constData()); !marker.isEmpty()) {
-        QSaveFile file(marker);
-        return file.open(QIODevice::WriteOnly) && file.write("1") == 1 && file.commit();
-    }
     QStringList arguments;
     switch (reason) {
     case LAUNCHER_START_FIRST_LAUNCH:
@@ -557,7 +554,8 @@ bool TTibiaFileSystemHelper::startLauncher(const ELauncherStartReason reason, co
 
 bool TTibiaFileSystemHelper::startLauncherToPatchClient()
 {
-    const QString clientPath = QCoreApplication::applicationDirPath() + QLatin1Char('/') + kClientExecutableName;
+    // Host: the launcher finds the package by its executable (bin/tibia.js on the web).
+    const QString clientPath = QCoreApplication::applicationFilePath();
     return startLauncher(LAUNCHER_START_PATCH, QDir::toNativeSeparators(clientPath));
 }
 

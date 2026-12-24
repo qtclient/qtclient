@@ -132,7 +132,7 @@ TLauncherApplication::TLauncherApplication(int& argc, char** argv)
     m_parser.addOption(m_showUiOption);
     m_parser.addOption(m_patchOption);
     // Host flags (--no-mods) are not CipSoft options; parse() ignores unknown ones.
-    m_parser.parse(arguments());
+    m_parser.parse(arguments() + host::handoffArguments());
 }
 
 TLauncherApplication::~TLauncherApplication()

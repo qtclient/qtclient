@@ -22,6 +22,8 @@ function(qtclient_browser_runtime target)
     "${_dir}/qtclient_opfs_backend.cpp"
     "${_dir}/qtclient_opfs_backend.h"
     "${_dir}/main_thread_wait.cpp"
+    "${_dir}/page_handoff.cpp"
+    "${_dir}/page_handoff.h"
     "${_dir}/wasm_heap_stats.cpp")
   # The WasmFS backend API (backend.h / file.h) is internal to Emscripten.
   get_filename_component(_emscripten_root "${CMAKE_C_COMPILER}" DIRECTORY)

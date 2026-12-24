@@ -31,6 +31,11 @@ Versioning follows semver for public tags (`vX.Y.Z`).
 
 ### Fixed
 
+- "Restart" after a V-Sync, renderer or font change and "Manage Clients" open the
+  launcher again instead of failing with "Update failed. Please reinstall". In the
+  browser the page reloads into the launcher.
+- The question whether to keep the renderer after a restart comes only after a
+  renderer change, and every time.
 - An invisible creature shimmers and lights the map as in CipSoft's client, and a
   creature that looks like an object is drawn. Outfits with a synchronized
   animation no longer restart it when they start or stop walking.

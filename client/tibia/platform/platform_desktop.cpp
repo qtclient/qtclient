@@ -141,6 +141,11 @@ bool startDetached(const QString& program, const QStringList& arguments, const Q
     return process.startDetached();
 }
 
+QString launcherProgram()
+{
+    return {};
+}
+
 void restartApplication()
 {
     QProcess::startDetached(QCoreApplication::applicationFilePath(), QCoreApplication::arguments().mid(1));

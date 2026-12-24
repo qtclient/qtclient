@@ -2,6 +2,7 @@
 
 #include "platform/platform.h"
 
+#include "browser/page_handoff.h"
 #include "browser/qtclient_opfs_backend.h"
 
 #include <algorithm>
@@ -9,6 +10,7 @@
 #include <QCollator>
 #include <QCoreApplication>
 #include <QEvent>
+#include <QFileInfo>
 #include <QGuiApplication>
 #include <QObject>
 #include <QOpenGLContext>
@@ -21,6 +23,7 @@
 #include <QUrl>
 #include <QUrlQuery>
 
+#include <utility>
 #include <dlfcn.h>
 #include <emscripten.h>
 #include <emscripten/heap.h>
@@ -138,14 +141,42 @@ bool isCapsLockActive()
     return false;
 }
 
-bool startDetached(const QString&, const QStringList&, const QHash<QString, QString>&, const QString&)
+namespace {
+
+QString nextClientProgram;
+QStringList nextArguments;
+
+/// The page can only hold one program: the next one starts when this one has
+/// saved its files and is gone (the application's destructor).
+void reloadWhenClosed(const QString& clientProgram, const QStringList& arguments)
 {
-    return false;
+    static bool scheduled = false;
+    nextClientProgram = clientProgram;
+    nextArguments = arguments;
+    if (std::exchange(scheduled, true))
+        return;
+    qAddPostRoutine([] { qtclientReloadInto(nextClientProgram, nextArguments); });
+}
+
+}
+
+bool startDetached(const QString& program, const QStringList& arguments, const QHash<QString, QString>&, const QString&)
+{
+    // /play starts the launcher or an installed client, nothing else.
+    if (QFileInfo(program).fileName() != launcherProgram())
+        return false;
+    reloadWhenClosed({}, arguments);
+    return true;
+}
+
+QString launcherProgram()
+{
+    return QStringLiteral("launcher.js");
 }
 
 void restartApplication()
 {
-    // A page cannot relaunch itself as a process; the portal reloads on quit.
+    reloadWhenClosed(QCoreApplication::applicationFilePath(), qtclientHandoffArguments());
     QCoreApplication::quit();
 }
 
@@ -183,9 +214,10 @@ QString dataDirectory()
 
 QStringList extraArguments()
 {
-    // The page URL carries the options: tibia.html?preview&renderer=software.
+    // The launcher's arguments, then the options of the page URL:
+    // tibia.html?preview&renderer=software.
     // Portal-only keys (launcher → game handoff) are not client flags.
-    QStringList args;
+    QStringList args = qtclientHandoffArguments();
     const auto search = QString::fromStdString(emscripten::val::global("location")["search"].as<std::string>());
     const QUrlQuery query(search.mid(1));
     for (const auto& [key, value] : query.queryItems(QUrl::FullyDecoded)) {

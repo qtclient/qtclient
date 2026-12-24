@@ -395,13 +395,15 @@ void TOptionsMenuDialogController::applyButtonClicked()
 
     // A renderer, vsync or font renderer change needs a restart.
     const TRendererOptions currentRenderer(current);
-    const bool restartNeeded = TRendererOptions(*pending) != currentRenderer;
-    if (restartNeeded) {
-        // Keep the previous graphics trio so keep_renderer_after_restart can revert.
-        app::graphicsrestart::markPendingConfirm(currentRenderer.renderer, currentRenderer.vSync, currentRenderer.freetype);
-    }
+    const TRendererOptions pendingRenderer(*pending);
+    const bool restartNeeded = pendingRenderer != currentRenderer;
 
     app::ClientOptions::storeChanged(*pending);
+
+    // Only another renderer asks keep_renderer_after_restart. Marked after the
+    // pages are stored: `pending` still holds the flag's old value.
+    if (pendingRenderer.renderer != currentRenderer.renderer)
+        app::graphicsrestart::markPendingConfirm(currentRenderer.renderer, currentRenderer.vSync, currentRenderer.freetype);
 
     if (restartNeeded)
         showRestartMessage(qtTrId("graphics_setting_requires_restart_caption"), qtTrId("graphics_setting_requires_restart_text"));
@@ -689,7 +691,8 @@ void TOptionsMenuDialogController::onResartMessageControllerClicked(const cip::t
     // CANCEL/NO: dismiss only — settings are already stored for the next launch.
     if (ButtonIdentifier != Button::USER_DEFINED)
         return;
-    // OPEN_LAUNCHER starts this client again and quits without the exit prompt.
+    // OPEN_LAUNCHER quits without the exit prompt; the launcher checks the
+    // package and starts the default client again.
     Q_EMIT publishGameAction(simpleAction(EGameAction::OPEN_LAUNCHER));
 }
 

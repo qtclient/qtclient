@@ -132,28 +132,22 @@ QString findDevLauncherBinary()
 
 }
 
-void LauncherEnv::showLauncher()
+QString LauncherEnv::launcherBinary()
 {
-    // The browser session has no desktop launcher to raise.
-    if (!tibia::platform::kCanSpawnProcesses)
-        return;
-    const QString marker = qEnvironmentVariable("QTCLIENT_SHOW_FILE");
-    if (!marker.isEmpty()) {
-        QFile file(marker);
-        if (file.open(QIODevice::WriteOnly | QIODevice::Truncate))
-            file.write("1");
-        return;
+    if (const QString fixed = tibia::platform::launcherProgram(); !fixed.isEmpty())
+        return fixed;
+    const auto executable = [](const QString& path) {
+        const QFileInfo info(path);
+        return !path.isEmpty() && info.isFile() && info.isExecutable() ? info.canonicalFilePath() : QString();
+    };
+    if (const QString bin = executable(qEnvironmentVariable("QTCLIENT_LAUNCHER_BIN")); !bin.isEmpty())
+        return bin;
+    QFile pathFile(launcherPathFile());
+    if (pathFile.open(QIODevice::ReadOnly)) {
+        if (const QString bin = executable(QString::fromUtf8(pathFile.readAll()).trimmed()); !bin.isEmpty())
+            return bin;
     }
-    QString bin = qEnvironmentVariable("QTCLIENT_LAUNCHER_BIN");
-    if (bin.isEmpty()) {
-        QFile pathFile(launcherPathFile());
-        if (pathFile.open(QIODevice::ReadOnly))
-            bin = QString::fromUtf8(pathFile.readAll()).trimmed();
-    }
-    if (bin.isEmpty() || !QFileInfo::exists(bin))
-        bin = findDevLauncherBinary();
-    if (!bin.isEmpty() && QFileInfo::exists(bin))
-        tibia::platform::startDetached(bin, {});
+    return findDevLauncherBinary();
 }
 
 namespace {

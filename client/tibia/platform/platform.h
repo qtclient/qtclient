@@ -92,7 +92,11 @@ bool isCapsLockActive(quint32 nativeModifiers);
 bool startDetached(const QString& program, const QStringList& arguments,
                    const QHash<QString, QString>& environment = {},
                    const QString& workingDirectory = {});
-/// Restarts the client where possible, then quits.
+/// The launcher where it is fixed (the browser: /play's launcher engine, which
+/// startDetached reloads the page into once the client has closed); empty where
+/// it is an installed program.
+QString launcherProgram();
+/// Restarts the client, then quits.
 void restartApplication();
 /// Install roots above the binary for asset lookup (the .app bundle root on macOS).
 QStringList installRoots(const QString& applicationDir);

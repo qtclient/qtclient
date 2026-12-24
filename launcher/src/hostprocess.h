@@ -13,5 +13,8 @@ namespace launcher::host {
 /// current one on desktop; /play sets the engine's own on the web.
 bool startDetached(const QString& program, const QStringList& arguments, const QString& workingDirectory,
                    const QHash<QString, QString>& environment = {});
+/// On the web, the arguments the page was reloaded with (the client asking for
+/// `--show-ui` or `--patch`); on desktop they are the process's own arguments.
+QStringList handoffArguments();
 
 } // namespace launcher::host

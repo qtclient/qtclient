@@ -143,6 +143,10 @@ public:
     /// The nearest directory at or above the application directory that holds
     /// the launcher executable ("Tibia"); a default QDir when there is none.
     static QDir getPackageRootDirectory();
+    /// Host: the launcher executable. A Mod names its launcher after its
+    /// product, so LauncherEnv finds it; CipSoft's lookup beside the packages
+    /// is the fallback.
+    static QString getLauncherFilePath();
     /// The canonical directory of the launcher executable.
     static QDir getLauncherDirectory();
     /// Starts the launcher detached in its directory, with the Qt platform
@@ -150,7 +154,7 @@ public:
     static bool startLauncherDetached(const QStringList& arguments);
     /// Starts the launcher with the switch for `reason` (`patchPath` only for PATCH).
     static bool startLauncher(ELauncherStartReason reason, const QString& patchPath);
-    /// Starts the launcher to patch this client (<application dir>/client).
+    /// Starts the launcher to patch this client (its executable).
     static bool startLauncherToPatchClient();
     /// Creates the FORCE_PATCH marker two levels above the resources directory.
     static void createForcePatchMarker();
