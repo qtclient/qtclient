@@ -183,6 +183,11 @@ void applyPackIdentity(const tibia::mods::ModIdentity& id)
         QString::fromStdString(id.organization.empty() ? id.displayName : id.organization));
     QCoreApplication::setOrganizationDomain(QString::fromStdString(
         id.organizationDomain.empty() ? std::string("tibia.local") : id.organizationDomain));
+    // The company the texts name; a pack without one shows its organization.
+    tibia::app::setCompanyName(id.companyName.empty() ? QCoreApplication::organizationName()
+                                                      : QString::fromStdString(id.companyName));
+    tibia::app::setCompanyLegalName(id.companyLegalName.empty() ? tibia::app::companyName()
+                                                                : QString::fromStdString(id.companyLegalName));
 }
 
 }

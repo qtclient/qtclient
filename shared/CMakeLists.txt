@@ -23,6 +23,8 @@ add_library(qtclient_shared STATIC
   src/datetimehelper.cpp
   src/datetimehelper.h
   src/downloadpool.cpp
+  src/producttext.cpp
+  src/producttext.h
   src/randomhints.cpp
   src/randomhints.h
   src/downloadpool.h

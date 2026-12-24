@@ -49,8 +49,18 @@ QString mountGraphicsResources(const QStringList& dirs);
 /// client-less start; the game application loads them with its translation
 /// loader).
 void installTranslations();
+/// Host: the company the client's texts name, CipSoft unless a pack's identity
+/// sets another. Not QCoreApplication::organizationName(): that names the data
+/// folders. Set before the client's strings are loaded.
+QString companyName();
+void setCompanyName(const QString& name);
+/// Host: the company's registered name, in the about dialog's copyright notice;
+/// CipSoft GmbH unless a pack's identity sets another.
+QString companyLegalName();
+void setCompanyLegalName(const QString& name);
 /// Host: the translator CIP's client strings are loaded into; it shows the
-/// application name where the strings name the client "Tibia".
+/// application name where the strings name the client "Tibia", and companyName()
+/// where they name CipSoft.
 std::unique_ptr<QTranslator> createClientTranslator();
 /// Host: where the client strings are (CIP: the application directory;
 /// qtclient bundles client.en.qm in its resources).

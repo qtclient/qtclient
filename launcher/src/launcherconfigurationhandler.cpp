@@ -1,5 +1,6 @@
 #include "launcherconfigurationhandler.h"
 
+#include "brand.h"
 #include "downloadpool.h"
 #include "qnetworkaccessmanagerwrapper.h"
 #include "launcherfilesystemhelper.h"
@@ -240,7 +241,9 @@ void TLauncherConfigurationHandler::onConfigurationDownloadFinished(const QUrl& 
             tibia::shared::selectHint(tibia::shared::parseHints(data), QDateTime::currentDateTimeUtc());
         if (!hint)
             return;
-        m_hint = *hint;
+        // Host: the hint names the brand's product, company and website.
+        const LauncherBrand& brand = LauncherBrand::instance();
+        m_hint = tibia::shared::withDeployment(*hint, brand.productName, brand.companyName, QUrl(brand.productUrl));
         Q_EMIT hintAreaDataReceived(m_hint);
         return;
     }

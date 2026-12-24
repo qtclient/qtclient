@@ -228,6 +228,7 @@ private:
     /// Seconds since the epoch of the last hints download.
     int m_hintsDownloadedAt = 0;
     QString m_cdnBase;
+    QUrl m_websiteUrl;
     std::vector<news::TEventInformation> m_events;
     QTimer m_eventsSchedulePreviewTimer;
     bool m_beforeServerSave = true;

@@ -53,6 +53,11 @@ else()
 endif()
 
 qtclient_add_port_test(client_durationtween_tests durationtween_test.cpp)
+qtclient_add_port_test(client_randomhints_tests
+    randomhints_test.cpp
+    ${CMAKE_SOURCE_DIR}/shared/src/producttext.cpp
+    ${CMAKE_SOURCE_DIR}/shared/src/randomhints.cpp)
+target_compile_definitions(client_randomhints_tests PRIVATE QTCLIENT_HINTS_FILE="${CMAKE_SOURCE_DIR}/data/hints.json")
 qtclient_add_port_test(client_worldmaplinearmovementtween_tests
     worldmaplinearmovementtween_test.cpp
     ${CMAKE_SOURCE_DIR}/client/tibia/animation/worldmaplinearmovementtween.cpp

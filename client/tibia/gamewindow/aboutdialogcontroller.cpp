@@ -1,5 +1,6 @@
 #include "aboutdialogcontroller.h"
 
+#include "app/bootstrap.h"
 #include "app/launcherenv.h"
 #include "app/portalurls.h"
 #include "client/gameclient.h"
@@ -60,6 +61,11 @@ QString TAboutDialogController::websiteHost() const
     if (!m_portalBase.host().isEmpty())
         return app::PortalUrls::hostText(m_portalBase);
     return QCoreApplication::applicationName();
+}
+
+QString TAboutDialogController::companyLegalName() const
+{
+    return app::companyLegalName();
 }
 
 void TAboutDialogController::setPortalBase(const QUrl& loginBase)

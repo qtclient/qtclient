@@ -32,8 +32,10 @@ class InstanceBackend;
 struct ModIdentity {
     std::string id;
     std::string displayName;
-    std::string organization;
+    std::string organization; ///< Names the data folders; not shown.
     std::string organizationDomain;
+    std::string companyName; ///< Shown where CIP's texts name CipSoft.
+    std::string companyLegalName; ///< Shown in the copyright notice (CIP: CipSoft GmbH).
     std::string bundleId;
     std::string cdnBaseUrl;
     int priority = 100;

@@ -37,6 +37,8 @@ bool readBrandJson(const QString& path, LauncherBrand* out)
     };
     str("productName", &out->productName);
     str("productOrg", &out->productOrg);
+    out->companyName = out->productOrg;
+    str("companyName", &out->companyName);
     str("productUrl", &out->productUrl);
     str("defaultCdn", &out->defaultCdn);
     out->loaded = true;

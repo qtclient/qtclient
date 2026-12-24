@@ -15,6 +15,8 @@ struct LauncherBrand {
     QString id;
     QString productName = QStringLiteral(TIBIA_PRODUCT_NAME);
     QString productOrg = QStringLiteral(TIBIA_PRODUCT_ORG);
+    /// Shown where CIP's texts name CipSoft; productOrg names the data folders.
+    QString companyName = QStringLiteral(TIBIA_PRODUCT_ORG);
     QString productUrl = QStringLiteral(TIBIA_PRODUCT_URL);
     QString defaultCdn = QStringLiteral(TIBIA_DEFAULT_CDN);
     QString packRoot; // empty = stock qtclient (qrc chrome)

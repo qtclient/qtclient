@@ -6,6 +6,7 @@
 #include <QQmlComponent>
 #include <QQmlEngine>
 
+#include "app/bootstrap.h"
 #include "app/clientoptions.h"
 #include "config/clientoptions.h"
 #include "input/eventfiltermanager.h"
@@ -338,6 +339,7 @@ void TGameWindowController::loadHints()
     const app::LauncherEnv env = app::LauncherEnv::load(QDir::currentPath());
     // Host: the hints' images are under the asset base.
     m_cdnBase = env.assetBase.toString();
+    m_websiteUrl = env.loginBase;
     m_hintsDownloadedAt = 0;
     updateHint();
 }
@@ -382,12 +384,15 @@ void TGameWindowController::onHintDownloadFailed(const QUrl& url)
 
 void TGameWindowController::selectRandomHintFromCache()
 {
-    const std::optional<tibia::shared::Hint> hint = tibia::shared::selectHint(m_hints, QDateTime::currentDateTimeUtc());
-    if (!hint)
+    const std::optional<tibia::shared::Hint> selected = tibia::shared::selectHint(m_hints, QDateTime::currentDateTimeUtc());
+    if (!selected)
         return;
-    setHintAreaTitle(hint->title);
+    // Host: the hint names this deployment, like the client's strings.
+    const tibia::shared::Hint hint =
+        tibia::shared::withDeployment(*selected, QCoreApplication::applicationName(), app::companyName(), m_websiteUrl);
+    setHintAreaTitle(hint.title);
     // qtclient: hint images are served from our CDN.
-    setHintAreaRichText(tibia::shared::hintHtml(*hint, m_cdnBase));
+    setHintAreaRichText(tibia::shared::hintHtml(hint, m_cdnBase));
 }
 
 void TGameWindowController::setHintAreaTitle(const QString& title)

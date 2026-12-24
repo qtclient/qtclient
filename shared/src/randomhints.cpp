@@ -1,10 +1,13 @@
 #include "randomhints.h"
 
+#include "producttext.h"
+
 #include <QDebug>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QJsonValue>
+#include <QRegularExpression>
 
 namespace tibia::shared {
 
@@ -79,6 +82,20 @@ std::optional<Hint> selectHint(const QVector<Hint>& hints, const QDateTime& now)
         return std::nullopt;
     const quint64 msecs = static_cast<quint64>(now.toMSecsSinceEpoch());
     return candidates.at(static_cast<qsizetype>(msecs % static_cast<quint64>(candidates.size())));
+}
+
+Hint withDeployment(Hint hint, const QString& productName, const QString& companyName, const QUrl& website)
+{
+    hint.title = withVendorNames(hint.title, productName, companyName);
+    hint.richText = withVendorNames(hint.richText, productName.toHtmlEscaped(), companyName.toHtmlEscaped());
+    if (website.host().isEmpty())
+        return hint;
+    const QString host = website.host() + (website.port() > 0 ? QStringLiteral(":%1").arg(website.port()) : QString());
+    static const QRegularExpression address(QStringLiteral("\\bhttps?://www\\.tibia\\.com\\b"));
+    static const QRegularExpression name(QStringLiteral("\\bwww\\.tibia\\.com\\b"));
+    hint.richText.replace(address, website.scheme() + QStringLiteral("://") + host);
+    hint.richText.replace(name, host);
+    return hint;
 }
 
 QString hintHtml(const Hint& hint, const QString& cdnBase)

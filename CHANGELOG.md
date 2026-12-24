@@ -25,7 +25,9 @@ Versioning follows semver for public tags (`vX.Y.Z`).
   hashed and saved off the main thread and the download queue no longer rescans
   itself.
 - CipSoft's texts name the website the Mod's portal origin gives where they said
-  www.tibia.com, as they already show the application name for Tibia.
+  www.tibia.com, as they already show the application name for Tibia, and
+  the Mod's company where they said CipSoft. The hints of the start screen and
+  the launcher do the same.
 
 ### Fixed
 

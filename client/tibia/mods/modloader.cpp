@@ -81,6 +81,8 @@ bool readMeta(const QString& packDir, PackMeta* out)
     out->identity.organization = id.value(QStringLiteral("organization")).toString().toStdString();
     out->identity.organizationDomain =
         id.value(QStringLiteral("organizationDomain")).toString().toStdString();
+    out->identity.companyName = id.value(QStringLiteral("companyName")).toString().toStdString();
+    out->identity.companyLegalName = id.value(QStringLiteral("companyLegalName")).toString().toStdString();
     out->identity.bundleId = id.value(QStringLiteral("bundleId")).toString().toStdString();
     out->identity.cdnBaseUrl = id.value(QStringLiteral("cdnBaseUrl")).toString().toStdString();
     out->identity.priority = out->priority;

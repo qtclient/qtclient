@@ -18,6 +18,8 @@ class TAboutDialogController final : public TDialogController<cip::tibia::gamewi
     Q_OBJECT
     /// Host shown on the Website button (portal origin; CIP hardcodes www.tibia.com).
     Q_PROPERTY(QString websiteHost READ websiteHost CONSTANT)
+    /// Company of the copyright notice (CIP hardcodes CipSoft GmbH).
+    Q_PROPERTY(QString companyLegalName READ companyLegalName CONSTANT)
 public:
     explicit TAboutDialogController(QObject* parent = nullptr);
 
@@ -30,6 +32,7 @@ public:
     /// CIP : "%1-%2" of 2002 and 2026.
     QString copyrightPeriod() const override;
     QString websiteHost() const;
+    QString companyLegalName() const;
 
     /// Portal origin for OPEN_URL_TIBIA_PAGE (LauncherEnv::loginBase).
     void setPortalBase(const QUrl& loginBase);

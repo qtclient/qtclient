@@ -8,6 +8,7 @@
 #include "overrideinterceptor.h"
 #include "packqmlinterceptor.h"
 #include "portalurls.h"
+#include "producttext.h"
 #include "qmldisk.h"
 #ifdef TIBIA_WITH_GAMECORE
 #include "client/gameapplication.h"
@@ -27,7 +28,6 @@
 #include <QQmlContext>
 #include <QQmlEngine>
 #include <QQuickWindow>
-#include <QRegularExpression>
 #include <QResource>
 #include <QOffscreenSurface>
 #include <QSurfaceFormat>
@@ -63,9 +63,20 @@ constexpr Renderer Renderers[] = {
     { 10, "d3d12", QSGRendererInterface::Direct3D12 },
 };
 
+QString& processCompanyLegalName()
+{
+    static QString name = QStringLiteral("CipSoft GmbH");
+    return name;
+}
+
+QString& processCompanyName()
+{
+    static QString name = QStringLiteral("CipSoft");
+    return name;
+}
+
 /// CIP's strings name the client and the game "Tibia"; show the application name instead,
-/// and this deployment's website for www.tibia.com.
-/// Tibia Coins and Embrace of Tibia are game content the server and store use by name.
+/// the pack's company for CipSoft and this deployment's website for www.tibia.com.
 class AppNameTranslator final : public QTranslator
 {
 public:
@@ -73,12 +84,9 @@ public:
 
     QString translate(const char* context, const char* sourceText, const char* disambiguation, int n) const override
     {
-        QString text = PortalUrls::withWebsite(QTranslator::translate(context, sourceText, disambiguation, n));
-        if (text.contains(QLatin1String("Tibia"))) {
-            static const QRegularExpression name(QStringLiteral("(?<!Embrace of )\\bTibia\\b(?! Coin)"));
-            text.replace(name, QCoreApplication::applicationName());
-        }
-        return text;
+        return tibia::shared::withVendorNames(
+            PortalUrls::withWebsite(QTranslator::translate(context, sourceText, disambiguation, n)),
+            QCoreApplication::applicationName(), companyName());
     }
 };
 
@@ -329,6 +337,26 @@ void alignTextHinting(QQmlEngine* engine)
     QFont font = style->property("defaultTextFont").value<QFont>();
     font.setHintingPreference(*hinting);
     style->setProperty("defaultTextFont", font);
+}
+
+QString companyName()
+{
+    return processCompanyName();
+}
+
+void setCompanyName(const QString& name)
+{
+    processCompanyName() = name;
+}
+
+QString companyLegalName()
+{
+    return processCompanyLegalName();
+}
+
+void setCompanyLegalName(const QString& name)
+{
+    processCompanyLegalName() = name;
 }
 
 std::unique_ptr<QTranslator> createClientTranslator()
