@@ -20,7 +20,7 @@ else
   TOOLS_DIR := $(UMBRELLA_TOOLS)
 endif
 # The asset extractor is private: it only exists in the umbrella checkout.
-EXTRACT_PY := $(wildcard $(UMBRELLA_TOOLS)/extract/tibia/cli.py)
+EXTRACT_PY := $(wildcard $(HERE)/../cipsoft-data/tools/tibia/cli.py)
 SYNC_PY := $(firstword $(wildcard $(TOOLS_DIR)/tibia-sync/sync.py $(HERE)/tools/tibia-sync/sync.py))
 
 PRODUCT ?= 0

@@ -73,10 +73,9 @@ publish_things() {
     echo "[assets] missing graphics_resources.rcc — run: make extract / tibia-sync" >&2
     exit 1
   fi
-  # CipSoft minimap: CIP Resources/minimap/ tiles (copied by make extract). Optional
-  # tibiamaps minimap.otmm is legacy (`make extract … EXTRACT_FLAGS=--otmm`).
-  if [[ ! -d "$src/minimap" && ! -f "$src/minimap.otmm" ]]; then
-    echo "[assets] WARN: no CIP minimap/ (or minimap.otmm) under $src — CipSoft starts with an empty map" >&2
+  # CipSoft minimap: Resources/minimap/ tiles (copied by make extract).
+  if [[ ! -d "$src/minimap" ]]; then
+    echo "[assets] WARN: no CIP minimap/ under $src — CipSoft starts with an empty map" >&2
   fi
 
   # The map's satellite-/minimap-*.bmp.lzma chunks ship as in CipSoft's install
@@ -100,7 +99,7 @@ publish_things() {
   # CipSoft: Resources/minimap is a sibling of Resources/assets (not nested under assets).
   rsync -a --delete \
     --exclude 'sounds' --exclude 'graphics_resources.rcc' \
-    --exclude 'minimap' --exclude 'minimap.otmm' \
+    --exclude 'minimap' \
     --include "$appearances" --exclude 'appearances-*' "$src/" "$assets_dir/"
 
   # Every catalog file must be in the package (CipSoft's asset manager fails the
@@ -128,10 +127,6 @@ PY
     mkdir -p "$tree/Contents/Resources/minimap"
     rsync -a --delete "$src/minimap/" "$tree/Contents/Resources/minimap/"
     echo "[assets] CipSoft minimap → Contents/Resources/minimap"
-  fi
-  if [[ -f "$src/minimap.otmm" ]]; then
-    mkdir -p "$tree/Contents/Resources/minimap"
-    cp "$src/minimap.otmm" "$tree/Contents/Resources/minimap/minimap.otmm"
   fi
 
   # Prefer CIP-flat assets/spells.json from extract; fall back to game-tables carve.
