@@ -361,6 +361,13 @@ void TCreateCharacterDialogController::initialize()
 
 TCreateCharacterDialogController::~TCreateCharacterDialogController() = default;
 
+void TCreateCharacterDialogController::adoptServices(const TCreateCharacterDialogController& Replaced)
+{
+    m_tibiaFileSystemHelper = Replaced.m_tibiaFileSystemHelper;
+    m_authentication = Replaced.m_authentication;
+    m_serviceUrl = Replaced.m_serviceUrl;
+}
+
 void TCreateCharacterDialogController::setAccountHasNoCharacters(const bool noCharacters)
 {
     // The first character can neither be cancelled nor skip the tutorial.
@@ -499,7 +506,7 @@ void TCreateCharacterDialogController::createCharacter(const QString& CharacterN
     if (m_pending > 0)
         return;
     QJsonObject request{
-        { QStringLiteral("SessionKey"), m_authentication ? m_authentication->loginData().sessionKey : m_sessionKey },
+        { QStringLiteral("SessionKey"), m_authentication ? m_authentication->loginData().sessionKey : QString() },
         { QStringLiteral("Type"), QStringLiteral("createCharacter") },
         { QStringLiteral("CharacterName"), CharacterName },
         { QStringLiteral("CharacterSex"), CharacterSexMale ? QStringLiteral("male") : QStringLiteral("female") },

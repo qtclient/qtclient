@@ -152,14 +152,13 @@ public:
                                      std::shared_ptr<authentication::TAuthenticationProcessController> Authentication,
                                      const QUrl& ServiceUrl, QObject* parent = nullptr);
     /// Host (dialog replacement): a pack's dialog with its own `qmlFile` (see TDialog); it
-    /// gets the service url and the session key through the setters.
+    /// works once it has the services of the dialog it replaces (adoptServices).
     explicit TCreateCharacterDialogController(const QString& qmlFile, QObject* parent = nullptr);
     ~TCreateCharacterDialogController() override;
 
-    /// Host (pack dialog): the account service.
-    void setServiceUrl(const QUrl& url) { m_serviceUrl = url; }
-    /// Host (pack dialog): the login session the new character goes to.
-    void setSessionKey(const QString& sessionKey) { m_sessionKey = sessionKey; }
+    /// Host (dialog replacement): the file system helper, the authentication and
+    /// the account service of the dialog this one replaces.
+    void adoptServices(const TCreateCharacterDialogController& Replaced);
 
     /// SHOW_CREATE_CHARACTER_DIALOG; ignored while a request is pending. The
     /// parameter: the account has no characters yet, so the dialog can be neither
@@ -211,7 +210,6 @@ private:
     std::shared_ptr<shared::TTibiaFileSystemHelper> m_tibiaFileSystemHelper;
     std::shared_ptr<authentication::TAuthenticationProcessController> m_authentication;
     QUrl m_serviceUrl;
-    QString m_sessionKey;
     QNetworkAccessManager* m_network;
     TWorldSelectionSortProxyModel* m_proxy;
     TMessageDialogController* m_error;

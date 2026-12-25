@@ -220,11 +220,6 @@ int main(int argc, char** argv)
     QCoreApplication::setOrganizationDomain(QStringLiteral("tibia.local"));
     applyPackIdentity(tibia::mods::ModLoader::identityBeforeApplication(
         argc > 0 ? QFileInfo(QString::fromLocal8Bit(argv[0])).absolutePath() : QString()));
-#ifdef TIBIA_WITH_GAMECORE
-    // CIP TGameApplication: the process log starts once the identity names AppData.
-    client::TGameApplication::setUpLogging();
-#endif
-
 #if defined(TIBIA_DESKTOP_WEBENGINE)
     // CIP: Chromium logs errors only; the web engine starts before the
     // application, and its context warnings stay out of the log.
@@ -244,6 +239,9 @@ int main(int argc, char** argv)
     client::TGameApplicationBase::prepareProcess();
     // CIP: the application shows the client window and owns the game client.
     client::TGameApplication application(argc, argv);
+    // CIP TGameApplication: the process log. Only now: the package's folder, where
+    // it goes, is known once the application exists (before, Qt gives the current folder).
+    client::TGameApplication::setUpLogging();
 #else
     QGuiApplication application(argc, argv);
 #endif

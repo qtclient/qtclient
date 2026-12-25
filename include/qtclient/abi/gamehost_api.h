@@ -50,6 +50,13 @@ typedef struct QtClientGameHostApiV1 {
     int (*hd_mode)(void);
     /** Turns HD mode on / off; the sprite atlases are rebuilt. */
     void (*set_hd_mode)(int on);
+
+    /* --- Added after the first v9 host: check QTCLIENT_ABI_HAS. --- */
+
+    /** The session key of the last login answer (CipSoft `session.sessionkey`), "" without a
+     *  login (sized out). The login service's host knows the account by it, as for creating a
+     *  character: send it to that host (context.h login_base) only, never log or store it. */
+    int (*login_session_key)(char* buf, size_t buf_len);
 } QtClientGameHostApiV1;
 
 #ifdef __cplusplus

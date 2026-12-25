@@ -27,6 +27,9 @@
 #include "store/dynamicallyloadedimage.h"
 #include "store/storestorage.h"
 
+#include <tibia/appearances/appearancetype.h>
+#include <tibia/assets/things.h>
+
 #include <QDebug>
 #include <QHash>
 #include <QImage>
@@ -938,6 +941,20 @@ void uiSpriteImageRelease(QtClientImageView* image)
     image->pixels = nullptr;
 }
 
+uint32_t uiAppearanceSpriteId(const int category, const uint16_t type_id, const int pattern_x, const int phase)
+{
+    if (category < 0 || category >= ThingLastCategory || pattern_x < 0 || phase < 0)
+        return 0;
+    const auto thingCategory = static_cast<ThingCategory>(category);
+    const auto& manager = appearances::TAppearancesManager::instance();
+    if (!manager.isValidDatId(type_id, thingCategory))
+        return 0;
+    const appearances::TAppearanceType* type = manager.findAppearanceType(thingCategory, type_id);
+    if (!type || type->isNull() || phase >= type->getAnimationPhases())
+        return 0;
+    return type->spriteIdAt(0, pattern_x, 0, 0, phase).value_or(0);
+}
+
 const QtClientUiApiV1 g_uiApi = {
     .struct_size = sizeof(QtClientUiApiV1),
     .sidebar_count = &uiSidebarCount,
@@ -1005,6 +1022,7 @@ const QtClientUiApiV1 g_uiApi = {
     .minimap_markers = &uiMinimapMarkers,
     .subscribe_minimap_markers_changed = &uiSubscribeMinimapMarkersChanged,
     .unsubscribe_minimap_markers_changed = &uiUnsubscribeMinimapMarkersChanged,
+    .appearance_sprite_id = &uiAppearanceSpriteId,
 };
 
 /// The game window's sidebar signals (re-bound for each game window).

@@ -119,7 +119,7 @@ TNPCTradeStorage::TNPCTradeStorage(std::shared_ptr<game::TPlayerData> playerData
                 &TNPCTradeStorage::playerInventoryChanged);
     if (m_playerData) {
         connect(m_playerData.get(), &game::TPlayerData::playerDataChanged, this, &TNPCTradeStorage::onPlayerDataChanged);
-        m_freeCapacity = static_cast<uint32_t>(m_playerData->freeCapacity());
+        m_freeCapacity = m_playerData->freeCapacityHundredths();
     }
     if (m_sidebarOptions)
         connect(m_sidebarOptions.get(), &config::TSidebarOptions::npcTradeOptionsChanged, this, &TNPCTradeStorage::traderInventoryChanged);
@@ -181,7 +181,7 @@ void TNPCTradeStorage::onPlayerDataChanged()
 {
     if (!m_playerData)
         return;
-    const auto capacity = static_cast<uint32_t>(m_playerData->freeCapacity());
+    const auto capacity = m_playerData->freeCapacityHundredths();
     if (capacity == m_freeCapacity)
         return;
     m_freeCapacity = capacity;

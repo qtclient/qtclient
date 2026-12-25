@@ -51,16 +51,13 @@ Box* makeBox(QObject* parent, const QString& accept, const QString& discard)
 
 }
 
-TSessionBootstrap::TSessionBootstrap(client::TGameClient* client, const LauncherEnv& env,
-                                     gamewindow::TGameWindowController* gameWindow, QObject* parent)
+TSessionBootstrap::TSessionBootstrap(client::TGameClient* client, gamewindow::TGameWindowController* gameWindow, QObject* parent)
     : QObject(parent)
     , m_client(client)
     , m_gameWindow(gameWindow)
     , m_keepRenderer(makeBox(this, {}, {}))
 {
     m_keepRenderer->setYesNoButtons();
-
-    m_createAccountService = env.createAccountUrl();
 
     connect(m_keepRenderer, &Box::acceptClicked, this, [] { graphicsrestart::clearPendingConfirm(); });
     connect(m_keepRenderer, &Box::discardClicked, this, [] {
@@ -101,7 +98,6 @@ void TSessionBootstrap::installCreateCharacter(gamewindow::TCreateCharacterDialo
     if (!controller || controller == createCharacter())
         return;
     m_client->setCreateCharacterDialogController(controller);
-    controller->setServiceUrl(m_createAccountService);
     wireCreateCharacter();
 }
 
@@ -119,12 +115,9 @@ void TSessionBootstrap::wireCreateCharacter()
 void TSessionBootstrap::handleGameAction(const input::IGameActionPtr& pGameAction)
 {
     // CIP: the create-character dialog takes SHOW_CREATE_CHARACTER_DIALOG and the
-    // character selection's auto close itself; the login session goes first.
-    if (gamewindow::TCreateCharacterDialogController* controller = createCharacter(); controller && pGameAction) {
-        if (pGameAction->gameActionType() == input::EGameAction::SHOW_CREATE_CHARACTER_DIALOG)
-            controller->setSessionKey(m_client->loginRequestUploader()->playSessionData().sessionKey);
+    // character selection's auto close itself.
+    if (gamewindow::TCreateCharacterDialogController* controller = createCharacter(); controller && pGameAction)
         controller->handleGameAction(pGameAction);
-    }
     m_gameActions.handle(pGameAction);
 }
 

@@ -328,6 +328,13 @@ typedef struct QtClientUiApiV1 {
     /** `fn` runs when markers were added, changed, removed or read from disk (CipSoft markersChanged). */
     int (*subscribe_minimap_markers_changed)(void (*fn)(void* user), void* user);
     void (*unsubscribe_minimap_markers_changed)(int id);
+
+    /* --- sprites, continued --- */
+
+    /** The sprite (sprite_image) appearance `type_id` of `category` (QTCLIENT_THING_CATEGORY_*)
+     *  draws at `pattern_x` and animation `phase`: layer 0, first y / z pattern. 0 when the client
+     *  has none. Main thread. */
+    uint32_t (*appearance_sprite_id)(int category, uint16_t type_id, int pattern_x, int phase);
 } QtClientUiApiV1;
 
 #ifdef __cplusplus

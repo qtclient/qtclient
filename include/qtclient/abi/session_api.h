@@ -178,6 +178,19 @@ typedef struct QtClientAstralSource {
     char name[96];
 } QtClientAstralSource;
 
+/** A row of CipSoft's Party Hunt analyser (host API v9; TPartyHuntStorage): the server's last
+ *  numbers for one member, whether or not the analyser is open. `active` 0: no longer in the
+ *  party. `loot` and `supplies` are gold at the party's price type. */
+typedef struct QtClientPartyHuntMember {
+    uint32_t id;
+    char name[64];
+    int active;
+    int64_t loot;
+    int64_t supplies;
+    int64_t damage;
+    int64_t healing;
+} QtClientPartyHuntMember;
+
 typedef struct QtClientSessionApiV1 {
     int (*is_online)(void);
     int (*is_dead)(void);
@@ -394,6 +407,9 @@ typedef struct QtClientSessionApiV1 {
      *  walk. Fills up to `cap`, returns the total; 0: no way, out of range or already there. */
     size_t (*plan_walk_steps)(QtClientHandle costs, QtClientMapPos from, QtClientMapPos goal,
                               QtClientMapPos* out, size_t cap);
+
+    /** The rows of the current session's Party Hunt analyser (list; 0 without a party hunt). */
+    size_t (*party_hunt_members)(QtClientPartyHuntMember* out, size_t cap);
 } QtClientSessionApiV1;
 
 #ifdef __cplusplus

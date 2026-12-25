@@ -4,6 +4,8 @@
 #include "mods/abi_internal.h"
 #include "mods/cip_object_support.h"
 
+#include <cip_gen.h>
+
 #include <gtest/gtest.h>
 
 #include <QByteArray>
@@ -207,4 +209,14 @@ TEST(CipObjectTable, SetValueWritesStorageAndNotifies)
     EXPECT_EQ(changed.count, 2);
     EXPECT_EQ(api()->emit_signal(o, "noSuchSignal", "[]"), -1);
     // Deleted with the Qt parent.
+}
+
+// CreateAccountDialog.qml calls these two property setters as methods.
+TEST(CipGenerated, SettersCipDeclaresInvokableAreCallable)
+{
+    cip::tibia::gamewindow::TCreateAccountDialogController controller;
+    ASSERT_TRUE(QMetaObject::invokeMethod(&controller, "setTermsAndServicesAccepted", Q_ARG(bool, true)));
+    EXPECT_TRUE(controller.termsAndServicesAccepted());
+    ASSERT_TRUE(QMetaObject::invokeMethod(&controller, "setPersonalizedAdsAccepted", Q_ARG(bool, true)));
+    EXPECT_TRUE(controller.personalizedAdsAccepted());
 }

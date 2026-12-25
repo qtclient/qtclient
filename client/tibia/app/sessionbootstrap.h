@@ -5,7 +5,6 @@
 
 #include <QMetaObject>
 #include <QObject>
-#include <QUrl>
 
 namespace tibia {
 namespace client {
@@ -36,8 +35,7 @@ class TSessionBootstrap final : public QObject
 {
     Q_OBJECT
 public:
-    TSessionBootstrap(client::TGameClient* client, const LauncherEnv& env,
-                      gamewindow::TGameWindowController* gameWindow, QObject* parent = nullptr);
+    TSessionBootstrap(client::TGameClient* client, gamewindow::TGameWindowController* gameWindow, QObject* parent = nullptr);
     ~TSessionBootstrap() override;
 
     /// The game client's create-character dialog.
@@ -46,7 +44,7 @@ public:
     gamewindow::TCreateAccountDialogController* createAccount() const;
 
     /// Pack skin: replace stock create-character (the game client takes it
-    /// over). Keeps the same portal create-account service URL.
+    /// over and hands it the replaced one's services).
     void installCreateCharacter(gamewindow::TCreateCharacterDialogController* controller);
 
     void openCreateAccount();
@@ -58,7 +56,6 @@ private:
 
     client::TGameClient* m_client;
     gamewindow::TGameWindowController* m_gameWindow = nullptr;
-    QUrl m_createAccountService;
     gamewindow::TMessageDialogController* m_keepRenderer = nullptr;
     QMetaObject::Connection m_characterCreated;
 

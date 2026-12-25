@@ -24,7 +24,7 @@ JSONL): it refreshes upstream/cip_stamps/ (per-function // b1/<hash> headers).
 Raw decompiles stay in gitignored tmp/re/; commit upstream/.
 
 --check (CI) verifies MANIFEST.json against kind-B under upstream/ and kind-A
-under QTCLIENT_CIPSOFT_DIR / apps/cipsoft-data (qml/shaders/strings/conf/proto),
+under QTCLIENT_CIPSOFT_DIR / apps/game-data (qml/shaders/strings/conf/proto),
 plus pack override cip-base shas. cip_stamps/ are not required in the dump.
 The host has no client/overrides/ (CipSoft parity — product forks live in the pack).
 """
@@ -70,7 +70,7 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(MONOREPO_ROOT / "tools"))
 import drift  # noqa: E402
 
-FETCH = MONOREPO_ROOT / "apps/cipsoft-data/tools/fetch.py"  # private; absent in a qtclient-only checkout
+FETCH = MONOREPO_ROOT / "apps/game-data/tools/fetch.py"  # private; absent in a qtclient-only checkout
 
 GENERATED = ("DRIFT.md", "MANIFEST.json")
 OPTION_ANCHOR = b"\0actionBarBottomLocked\0"
@@ -436,7 +436,7 @@ def check_tree_manifest(out: Path) -> dict[str, str]:
     actual: dict[str, str] = {}
     for rel, digest in manifest(out).items():
         if rel.startswith("cip_stamps/") or _is_kind_a(rel):
-            # kind-A may linger locally as a gitignored cache; SoT is cipsoft-data.
+            # kind-A may linger locally as a gitignored cache; SoT is game-data.
             continue
         actual[rel] = digest
     expected_keys = json.loads((out / "MANIFEST.json").read_text()) if (out / "MANIFEST.json").is_file() else {}

@@ -3,6 +3,7 @@
 #include "mods/abi_internal.h"
 #include "qtclient/abi/const.h"
 
+#include "analysers/analyserstorages.h"
 #include "game/creaturesession.h"
 #include "game/currentgamesession.h"
 #include "game/gamesessionbase.h"
@@ -1283,6 +1284,26 @@ void sessSetAttackMark(uint32_t creature_id)
         storage->setAttackID(creature_id);
 }
 
+size_t sessPartyHuntMembers(QtClientPartyHuntMember* out, size_t cap)
+{
+    const tibia::game::TGameSessionBase* session = liveSession();
+    if (!session || !session->partyHuntStorage())
+        return 0;
+    const std::vector<tibia::analysers::TPartyHuntStorage::Member>& members = session->partyHuntStorage()->members();
+    for (size_t i = 0; out && i < members.size() && i < cap; ++i) {
+        const tibia::analysers::TPartyHuntStorage::Member& member = members[i];
+        out[i] = QtClientPartyHuntMember{};
+        out[i].id = member.id;
+        copyUtf8(out[i].name, sizeof out[i].name, member.name);
+        out[i].active = member.active ? 1 : 0;
+        out[i].loot = member.loot;
+        out[i].supplies = member.supplies;
+        out[i].damage = member.damage;
+        out[i].healing = member.healing;
+    }
+    return members.size();
+}
+
 const QtClientSessionApiV1 g_sessionApi = {
     .is_online = &sessIsOnline,
     .is_dead = &sessIsDead,
@@ -1416,6 +1437,7 @@ const QtClientSessionApiV1 g_sessionApi = {
     .npc_trade_option = &sessNpcTradeOption,
     .set_attack_mark = &sessSetAttackMark,
     .plan_walk_steps = &sessPlanWalkSteps,
+    .party_hunt_members = &sessPartyHuntMembers,
 };
 
 } // namespace

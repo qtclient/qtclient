@@ -53,6 +53,8 @@ class TCreatureHUDQmlRenderInfo : public cip::tibia::worldmap::TCreatureHUDQmlRe
     Q_OBJECT
     /// qtclient extension, not CipSoft: the HUD is the own character's (for pack QML overrides).
     Q_PROPERTY(bool isLocalPlayer READ isLocalPlayer NOTIFY isLocalPlayerChanged)
+    /// qtclient extension, not CipSoft: the creature the HUD is of (for pack QML overrides).
+    Q_PROPERTY(uint creatureId READ creatureId NOTIFY creatureIdChanged)
 public:
     explicit TCreatureHUDQmlRenderInfo(QObject* parent = nullptr);
     ~TCreatureHUDQmlRenderInfo() override;
@@ -88,9 +90,11 @@ public:
     bool isLeaderMinionMonster() const override { return m_renderInfo.statusMarks.count(1) != 0; }
     bool showSpecialConditions() const override { return m_renderInfo.showSpecialConditions; }
     bool isLocalPlayer() const { return m_renderInfo.isLocalPlayer; }
+    uint creatureId() const { return m_renderInfo.creatureId; }
 
 Q_SIGNALS:
     void isLocalPlayerChanged();
+    void creatureIdChanged();
 
 private:
     /// Fills the other-icon model from the record's icons.

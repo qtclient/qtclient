@@ -186,6 +186,8 @@ void TCreatureHUDQmlRenderInfo::setRenderInfo(const TCreatureHUDRenderInfo& rend
         Q_EMIT statusEffectsChanged();
     if (old.isLocalPlayer != now.isLocalPlayer)
         Q_EMIT isLocalPlayerChanged();
+    if (old.creatureId != now.creatureId)
+        Q_EMIT creatureIdChanged();
 }
 
 }

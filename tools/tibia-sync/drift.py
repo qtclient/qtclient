@@ -98,7 +98,7 @@ def resolve_kind_a_dir(qtclient_root: Path | None = None) -> Path | None:
     if env:
         candidates.append(Path(env))
     if qtclient_root is not None:
-        candidates.append(qtclient_root.parent / "cipsoft-data")
+        candidates.append(qtclient_root.parent / "game-data")
         candidates.append(qtclient_root / "cipsoft")
     for root in candidates:
         if (root / "client" / "qml").is_dir():
@@ -112,7 +112,7 @@ def _override_base_file(
     """Resolve the file an override's cip-base must match.
 
     Pack stock forks (qmlcomponents + QtQuick/LegacyControls) live under
-    kind-A `client/qml/` (cipsoft-data) or vendored upstream/qml/. LegacyControls
+    kind-A `client/qml/` (game-data) or vendored upstream/qml/. LegacyControls
     C++ stays in the Qt5LegacyControls submodule and is not part of cip-base checks.
     """
     if kind_a is None:

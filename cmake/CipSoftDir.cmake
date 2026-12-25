@@ -6,9 +6,9 @@ if(DEFINED ENV{QTCLIENT_CIPSOFT_DIR} AND NOT "$ENV{QTCLIENT_CIPSOFT_DIR}" STREQU
   set(_cipsoft_dir "$ENV{QTCLIENT_CIPSOFT_DIR}")
 elseif(DEFINED QTCLIENT_CIPSOFT_DIR AND NOT "${QTCLIENT_CIPSOFT_DIR}" STREQUAL "")
   set(_cipsoft_dir "${QTCLIENT_CIPSOFT_DIR}")
-elseif(EXISTS "${CMAKE_SOURCE_DIR}/../cipsoft-data/client/qml")
-  # Umbrella mount: apps/cipsoft-data next to apps/qtclient
-  set(_cipsoft_dir "${CMAKE_SOURCE_DIR}/../cipsoft-data")
+elseif(EXISTS "${CMAKE_SOURCE_DIR}/../game-data/client/qml")
+  # Umbrella mount: apps/game-data next to apps/qtclient
+  set(_cipsoft_dir "${CMAKE_SOURCE_DIR}/../game-data")
 elseif(EXISTS "${CMAKE_SOURCE_DIR}/cipsoft/client/qml")
   set(_cipsoft_dir "${CMAKE_SOURCE_DIR}/cipsoft")
 else()

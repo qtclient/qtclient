@@ -3,7 +3,7 @@
 # hash-pinned — bump when sync QML needs newer native types). Settings is a
 # small stub: CipSoft QML still references it; the public module does not
 # ship the type.
-# Prefer CipSoftDir kind-A (cipsoft-data / QTCLIENT_CIPSOFT_DIR); fall back to
+# Prefer CipSoftDir kind-A (game-data / QTCLIENT_CIPSOFT_DIR); fall back to
 # vendored upstream/qml for standalone qtclient CI checkouts.
 if(DEFINED CIPSOFT_QML_DIR AND EXISTS "${CIPSOFT_QML_DIR}/QtQuick/LegacyControls/BasicTableView.qml")
   set(LC_QML_ROOT "${CIPSOFT_QML_DIR}/QtQuick/LegacyControls")

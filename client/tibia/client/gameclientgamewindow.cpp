@@ -353,8 +353,10 @@ void TGameClient::setCreateCharacterDialogController(gamewindow::TCreateCharacte
 {
     if (!Controller || Controller == m_pCreateCharacterDialogController.get())
         return;
-    if (m_pCreateCharacterDialogController)
+    if (m_pCreateCharacterDialogController) {
+        Controller->adoptServices(*m_pCreateCharacterDialogController);
         m_pCreateCharacterDialogController.release()->deleteLater();
+    }
     Controller->setParent(nullptr);
     m_pCreateCharacterDialogController.reset(Controller);
 }
@@ -691,7 +693,7 @@ bool TGameClient::createGameWindow(const TGameWindowSetup& setup)
     // Host: session chrome (WaitDialog, errors, create account/character,
     // keep_renderer), once the message boxes exist.
     if (!preview)
-        g.sessionBootstrap = std::make_unique<app::TSessionBootstrap>(this, g.env, gameWindowController, g.productHost.get());
+        g.sessionBootstrap = std::make_unique<app::TSessionBootstrap>(this, gameWindowController, g.productHost.get());
     m_pQuestLogController = std::make_unique<gamewindow::TQuestLogController>(engine, dialogParentItem);
     m_pServerModalDialogController = std::make_unique<gamewindow::TServerModalDialogController>(engine, dialogParentItem);
     // CIP: the disconnect reaction, before the first session: it reacts to

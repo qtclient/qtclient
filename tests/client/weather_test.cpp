@@ -66,6 +66,17 @@ TEST(WeatherOpcode, LegacyFogKindMapsToFogLayer)
     EXPECT_TRUE(s.hasAtmosphere());
 }
 
+TEST(WeatherOpcode, ParsesFogKind)
+{
+    QJsonObject o;
+    o.insert(QStringLiteral("fog"), 0.3);
+    EXPECT_FLOAT_EQ(weatherStateFromOpcode(o).swamp, 0.f);
+    o.insert(QStringLiteral("fogKind"), QStringLiteral("mist"));
+    EXPECT_FLOAT_EQ(weatherStateFromOpcode(o).swamp, 0.f);
+    o.insert(QStringLiteral("fogKind"), QStringLiteral("swamp"));
+    EXPECT_FLOAT_EQ(weatherStateFromOpcode(o).swamp, 1.f);
+}
+
 TEST(WeatherOpcode, ParsesThunderSoundId)
 {
     QJsonObject o;

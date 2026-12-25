@@ -122,6 +122,12 @@ void ghSetHdMode(int on)
     tibia::host::app().setHdMode(on != 0);
 }
 
+int ghLoginSessionKey(char* buf, size_t buf_len)
+{
+    const HostObjects* host = hostObjects();
+    return writeSizedOut(host && host->gameClient ? host->gameClient->account().session.sessionKey : QString(), buf, buf_len);
+}
+
 const QtClientGameHostApiV1 g_gameHostApi = {
     .struct_size = sizeof(QtClientGameHostApiV1),
     .subscribe = &ghSubscribe,
@@ -132,6 +138,7 @@ const QtClientGameHostApiV1 g_gameHostApi = {
     .world_view_active = &ghWorldViewActive,
     .hd_mode = &ghHdMode,
     .set_hd_mode = &ghSetHdMode,
+    .login_session_key = &ghLoginSessionKey,
 };
 
 } // namespace

@@ -447,6 +447,11 @@ class Gen:
                 out.append((mname, ret, args))
             return out
 
+        # CIP methods QML calls that double as a property's setter: the setter itself is the
+        # invokable (`controller.setX(v)`), not only the property's WRITE.
+        invokable_setters = {m["name"] for k in ("slots", "invokables") for m in c[k]
+                             if m["access"] == "public" and m["name"] in setters and len(m["args"]) == 1}
+
         signals = methods("signals")
         declared_signals = {s for s, _, _ in signals}
         slots = [m for m in methods("slots")]
@@ -454,7 +459,8 @@ class Gen:
         invokables = [m for m in methods("invokables") if (m[0], tuple(t for t, _ in m[2])) not in slot_keys]
         sig_args = {s: a for s, _, a in signals}
         return dict(c=c, ns=ns, short=short, root=root, sup=sup, base=base, ctor_parent=ctor_parent,
-                    props=props, getters=getters, setters=setters, signals=signals,
+                    props=props, getters=getters, setters=setters,
+                    invokable_setters=invokable_setters, signals=signals,
                     declared_signals=declared_signals, inherited_signals=inherited_signals,
                     slots=slots, invokables=invokables, sig_args=sig_args)
 
@@ -515,7 +521,8 @@ class Gen:
                     emit = f' QMetaObject::invokeMethod(this, "{notify}");'
                 setter = "set" + pname[:1].upper() + pname[1:]
                 guard = f" if (::cip::unchanged(m_{pname}, v)) return;" if emit else ""
-                lines.append(f"    virtual void {setter}({self.param(t)} v) {{{guard} m_{pname} = v;{emit} }}")
+                inv = "Q_INVOKABLE " if setter in m["invokable_setters"] else ""
+                lines.append(f"    {inv}virtual void {setter}({self.param(t)} v) {{{guard} m_{pname} = v;{emit} }}")
         for kind, ms in (("public Q_SLOTS:", slots), ("public:", invokables)):
             if not ms:
                 continue
