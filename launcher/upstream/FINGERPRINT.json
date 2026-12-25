@@ -34,7 +34,7 @@
   "launcher_start_pointless_due_to_files_uptodate",
   "parseHints"
  ],
- "launcher_sha256": "c1817759462200420cd5fcb48d4393bb43016681eb9ca2b4617e792fe6da30b9",
+ "launcher_sha256": "58c9ae22e258d76a487bd9fc36dd3bee92919aa5b87e7f1782b5b4bec82f06f8",
  "client_sha256": "24751a335e59fdf97857a12ace5c3bcba8d10ec856ec072f0577145c76991e90",
  "hints_sha256": "db79372ae0c24857baebe3fb9364b9c25d27633255ceec3890e17b38a1249839",
  "hint_images": [

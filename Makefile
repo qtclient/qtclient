@@ -14,7 +14,7 @@ HERE := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
 LIFEDIR := $(HERE)/scripts/lifecycle
 
 UMBRELLA_TOOLS := $(abspath $(HERE)/../../tools)
-ifeq ($(wildcard $(UMBRELLA_TOOLS)/tibia_paths.py),)
+ifeq ($(wildcard $(UMBRELLA_TOOLS)/tibia-sync/sync.py),)
   TOOLS_DIR := $(HERE)/tools
 else
   TOOLS_DIR := $(UMBRELLA_TOOLS)
@@ -223,7 +223,6 @@ demo-run:
 setup:
 	@git submodule update --init third_party/Qt5LegacyControls 2>/dev/null || true
 	@$(MAKE) qt
-	@$(MAKE) sync
 	@if [ -n "$(EXTRACT_PY)" ]; then $(MAKE) extract; else echo "[setup] put CIP assets in data/assets/ (no extractor in this checkout)"; fi
 	@echo "[setup] done — make desktop build && make desktop run (launcher: make launcher build && make launcher run)"
 

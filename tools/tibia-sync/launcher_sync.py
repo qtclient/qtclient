@@ -8,7 +8,7 @@ its images, and writes a drift report for everything that still has to be
 ported by hand (stylesheet, chrome art, C++).
 
   launcher_sync.py --check
-  launcher_sync.py --launcher /Applications/Tibia.app --client <packages/Tibia.app> --apply
+  launcher_sync.py --launcher <launcher .app> --client <Tibia.app> --apply   (sync.py does this)
 
 --check (CI, no CIP app required) fails when hints.json names an image that
 is not in data/images/news, or when the saved fingerprint does not match
@@ -45,8 +45,6 @@ DRIFT = UPSTREAM / "DRIFT.md"
 CHROME = UPSTREAM  # chrome tree is launcher/upstream itself
 OURS_DIR = _OTC / "launcher/mods/idleot/images/launcher"
 
-DEFAULT_LAUNCHER = Path("/Applications/Tibia.app")
-DEFAULT_CLIENT = Path.home() / "Library/Application Support/CipSoft GmbH/Tibia/packages/Tibia.app"
 HINTS_URL = "https://static.tibia.com/hints.json"
 
 # Product replacements live under idleot-client/launcher/images (runtime tip pack).
@@ -408,21 +406,15 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--check", action="store_true", help="verify vendored hints and images (no CIP app required)")
     ap.add_argument("--apply", action="store_true", help="refresh hints and images, then write the drift report")
-    ap.add_argument("--launcher", type=Path, help="CIP launcher .app (default /Applications/Tibia.app when it exists)")
+    ap.add_argument("--launcher", type=Path, help="CIP launcher .app")
     ap.add_argument("--client", type=Path, help="CIP client .app (MacOS/client)")
     args = ap.parse_args()
 
     if args.check and not args.apply:
         raise SystemExit(check_tree())
 
-    launcher = args.launcher
-    if launcher is None and DEFAULT_LAUNCHER.is_dir():
-        launcher = DEFAULT_LAUNCHER
-    client = args.client
-    if client is None and DEFAULT_CLIENT.is_dir():
-        client = DEFAULT_CLIENT
-    if args.apply or launcher or client:
-        apply(launcher, client)
+    if args.apply or args.launcher or args.client:
+        apply(args.launcher, args.client)
         raise SystemExit(check_tree())
     ap.error("pass --check or --apply")
 

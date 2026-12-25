@@ -150,7 +150,9 @@ def carve(src: Path, out: Path) -> list[dict]:
         except struct.error:
             continue
         files = []
-        for p in name_positions:
+        # Several roots share name sets ("qt/qml/<module>/qmldir"): rcc emits a
+        # root's names next to its tree, so try the nearest name records first.
+        for p in sorted(name_positions, key=lambda q: abs(q - first_name_off - root)):
             base = p - first_name_off
             if not all((base + o) in name_at for o in child_name_offs):
                 continue
@@ -209,6 +211,10 @@ def data_after_names(buf: bytes, tree: Tree, probe) -> int | None:
     end = tree.names
     while (nm := read_name(buf, end)) is not None:
         end += 6 + 2 * len(nm)
+    # The zero padding before the size field also reads as a (shifted) size,
+    # so a byte-by-byte scan stops one byte early. The data array is a
+    # compiler-aligned symbol: prefer a 4-byte aligned candidate.
+    found: list[int] = []
     for pos in range(end, end + 16):
         (size,) = struct.unpack_from(">I", buf, pos)
         if not 0 < size < 1 << 24:
@@ -216,10 +222,14 @@ def data_after_names(buf: bytes, tree: Tree, probe) -> int | None:
         tree.data = pos
         try:
             tree.file_bytes(probe[1], probe[2])
-            return pos
         except Exception:  # noqa: BLE001
-            pass
-    return None
+            continue
+        found.append(pos)
+    if not found:
+        return None
+    pos = next((p for p in found if p % 4 == 0), found[0])
+    tree.data = pos
+    return pos
 
 
 def main() -> None:

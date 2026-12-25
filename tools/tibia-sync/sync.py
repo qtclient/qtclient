@@ -68,9 +68,9 @@ CACHE = QTCLIENT_ROOT / "tmp/re/tibia-sync"
 
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(MONOREPO_ROOT / "tools"))
-sys.path.insert(0, str(HERE.parent))  # standalone: tools/tibia_paths.py next to tibia-sync/
 import drift  # noqa: E402
-from tibia_paths import resolve_tibia, usage_hint  # noqa: E402
+
+FETCH = MONOREPO_ROOT / "apps/cipsoft-data/tools/fetch.py"  # private; absent in a qtclient-only checkout
 
 GENERATED = ("DRIFT.md", "MANIFEST.json")
 OPTION_ANCHOR = b"\0actionBarBottomLocked\0"
@@ -83,6 +83,14 @@ def log(msg):
 
 def run(*args):
     subprocess.run([str(a) for a in args], check=True)
+
+
+def downloaded(source: str) -> Path | None:
+    """CipSoft's current release, from the downloader when this checkout has it."""
+    if not FETCH.is_file():
+        return None
+    out = subprocess.run([sys.executable, str(FETCH), source], stdout=subprocess.PIPE, text=True, check=True)
+    return Path(out.stdout.strip().splitlines()[-1])
 
 
 def contents_dir(path: Path) -> Path:
@@ -558,7 +566,10 @@ def apply_funcmap(
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--tibia", type=Path, help="Tibia.app (or its Contents)")
+    ap.add_argument("--tibia", type=Path, default=os.environ.get("TIBIA") or None,
+                    help="Tibia.app or its Contents (default: $TIBIA, else download the current release)")
+    ap.add_argument("--launcher", type=Path, default=os.environ.get("LAUNCHER") or None,
+                    help="CipSoft's launcher .app (default: $LAUNCHER, else download it)")
     ap.add_argument("--out", type=Path, default=DEFAULT_OUT)
     ap.add_argument("--overrides", type=Path, default=None,
                     help="extra pack overrides/ root (in-tree mods + QTCLIENT_PACK + idleot-client are scanned)")
@@ -573,13 +584,10 @@ def main():
 
     if args.check:
         raise SystemExit(check(args.out, args.overrides))
-    tibia_path = args.tibia
+    tibia_path = args.tibia or downloaded("tibia")
     if not tibia_path:
-        try:
-            tibia_path = resolve_tibia()
-            log(f"using Tibia install: {tibia_path}")
-        except FileNotFoundError:
-            ap.error(usage_hint())
+        ap.error("no Tibia client given: make sync TIBIA=/path/to/Tibia.app")
+    log(f"client: {tibia_path}")
 
     contents = contents_dir(Path(tibia_path))
     client_sha = sha256(contents / "MacOS/client")
@@ -640,8 +648,7 @@ def main():
         log("protocol: regenerated client/tibia/protocol/dispatch.gen.cpp")
 
     import launcher_sync
-    launcher = Path("/Applications/Tibia.app")
-    launcher_sync.apply(launcher if launcher.is_dir() else None, contents)
+    launcher_sync.apply(args.launcher or downloaded("launcher"), contents)
     if launcher_sync.check_tree():
         log("WARN: hint images or the launcher fingerprint are incomplete; see launcher/upstream/DRIFT.md")
 

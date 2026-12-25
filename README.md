@@ -79,8 +79,8 @@ make desktop build && make desktop run
 # launcher tip: make launcher build && make launcher run
 ```
 
-`make setup` runs `make qt`, then `make sync` against the default CipSoft package
-path (override with `TIBIA=` / `MSGMAP=`). Put the assets of your licensed Tibia
+`make setup` runs `make qt`. CipSoft's files in `client/upstream/` are already in this
+repository; `make sync TIBIA=/path/to/Tibia.app` (and `MSGMAP=`) updates them. Put the assets of your licensed Tibia
 install in `data/assets/`; the asset extractor is not part of this repository.
 
 | Build | CMake |
