@@ -32,5 +32,5 @@ CipSoft material (BYO license)
 The sync tree (`client/upstream/`, `launcher/upstream/`) and extracted assets
 (`data/assets/`, sounds, `graphics_resources.rcc`) are CipSoft-derived. They
 are **not** redistributed by a public cut of this project. Obtain them from a
-licensed Tibia install via `make tibia-sync` / `make sync` and `make extract`.
+licensed Tibia install (`make tibia-sync` / `make sync` for the sync tree).
 See README.md.

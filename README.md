@@ -42,7 +42,7 @@ Public repository: **[qtclient/qtclient](https://github.com/qtclient/qtclient)**
 | Layer | Stock (this tree) | Product pack |
 |-------|-------------------|--------------|
 | CipSoft client / launcher | `client/tibia`, `launcher/src` (+ `upstream/` from sync) | — |
-| `upstream/*` / CIP assets | `make sync` + `make extract` from a licensed install | Same |
+| `upstream/*` / CIP assets | `make sync` / your own `data/assets/` from a licensed install | Same |
 | Pack SDK + default pack (`portal`) | Yes | `mod.json` + native MODULE / FS QML |
 | Product packs | Not required to build stock | Drop in `mods/<id>/` or umbrella `make qtclient desktop install` (`QTCLIENT_PACK`) |
 
@@ -61,13 +61,8 @@ export QTCLIENT_URL="https://github.com/qtclient/qtclient/releases/latest/downlo
 ./launcher
 ```
 
-4. **Offline BYO:** install official Tibia, then:
-
-```bash
-./qtclient-fetch-assets
-# or: ./qtclient-fetch-assets --tibia /path/to/Tibia.app
-./client
-```
+4. **Offline BYO:** put the `assets/` and `sounds/` folders of a licensed Tibia
+   install in `data/` next to the binary, then start `./client`.
 
 Local monorepo play starts the Dist binary (`make qtclient desktop run` from the
 umbrella). Launcher tip testing is `make qtclient launcher run`.
@@ -84,9 +79,9 @@ make desktop build && make desktop run
 # launcher tip: make launcher build && make launcher run
 ```
 
-`make setup` runs `make qt`, then `make sync` and `make extract` against the
-default CipSoft package path (override with `TIBIA=` / `MSGMAP=`). BYO licensed
-Tibia install — CipSoft blobs are never redistributed.
+`make setup` runs `make qt`, then `make sync` against the default CipSoft package
+path (override with `TIBIA=` / `MSGMAP=`). Put the assets of your licensed Tibia
+install in `data/assets/`; the asset extractor is not part of this repository.
 
 | Build | CMake |
 |-------|--------|
@@ -110,7 +105,7 @@ ln -s ~/my-mod client/mods/my_mod
 
 - **CIP Qt prefixes:** `ghcr.io/qtclient/qt5:<sha12>-<kit>`
 - **ccache** from stock (`QTCLIENT_ENABLE_MODS=OFF`) builds
-- **launcher + client + qtclient-fetch-assets** tarballs (no CIP asset blobs)
+- **launcher + client** tarballs (no CIP asset blobs)
 
 C++ deps: **vcpkg**. Qt: [qtclient/Qt5](https://github.com/qtclient/Qt5) (fork of
 CipSoft-Tibia/Qt5) kits via `make qt`. LegacyControls QML: `make sync` from the

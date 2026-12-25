@@ -19,7 +19,8 @@ ifeq ($(wildcard $(UMBRELLA_TOOLS)/tibia_paths.py),)
 else
   TOOLS_DIR := $(UMBRELLA_TOOLS)
 endif
-EXTRACT_PY := $(firstword $(wildcard $(TOOLS_DIR)/extract/cli.py $(HERE)/tools/extract/cli.py))
+# The asset extractor is private: it only exists in the umbrella checkout.
+EXTRACT_PY := $(wildcard $(UMBRELLA_TOOLS)/extract/tibia/cli.py)
 SYNC_PY := $(firstword $(wildcard $(TOOLS_DIR)/tibia-sync/sync.py $(HERE)/tools/tibia-sync/sync.py))
 
 PRODUCT ?= 0
@@ -29,7 +30,7 @@ APP_DEFAULT_COMPONENT := desktop
 
 .DEFAULT_GOAL := help
 
-.PHONY: help setup sync tibia-sync extract fetch-assets qt \
+.PHONY: help setup sync tibia-sync extract qt \
 	publish-assets cdn local-cdn tibia-dump-smoke tibia-android tibia-ios \
 	demo-pack demo-run \
 	$(APP_COMPONENTS) $(APP_LIFECYCLES) _cargo
@@ -223,7 +224,7 @@ setup:
 	@git submodule update --init third_party/Qt5LegacyControls 2>/dev/null || true
 	@$(MAKE) qt
 	@$(MAKE) sync
-	@$(MAKE) extract
+	@if [ -n "$(EXTRACT_PY)" ]; then $(MAKE) extract; else echo "[setup] put CIP assets in data/assets/ (no extractor in this checkout)"; fi
 	@echo "[setup] done — make desktop build && make desktop run (launcher: make launcher build && make launcher run)"
 
 sync tibia-sync:
@@ -233,18 +234,12 @@ sync tibia-sync:
 		$(if $(MSGMAP),--msgmap="$(MSGMAP)",)
 
 extract:
-	@test -f "$(EXTRACT_PY)" || { echo "[extract] missing $(EXTRACT_PY)"; exit 1; }
+	@test -n "$(EXTRACT_PY)" || { echo "[extract] the extractor is not part of this repository; put CIP assets in data/assets/"; exit 1; }
 	@python3 "$(EXTRACT_PY)" \
 		$(if $(TIBIA),--tibia="$(TIBIA)",) \
 		--assets-dir="$(HERE)/data/assets" \
 		$(EXTRACT_FLAGS)
 	@python3 "$(HERE)/tools/publish/cli.py" assets things 2>/dev/null || true
-
-fetch-assets:
-	@python3 "$(HERE)/tools/fetch-assets/fetch_assets.py" \
-		$(if $(TIBIA),--tibia="$(TIBIA)",) \
-		--out="$(HERE)" \
-		$(ARGS)
 
 qt:
 	@bash "$(HERE)/tools/qt/install-qt.sh" \

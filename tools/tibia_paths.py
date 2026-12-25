@@ -1,6 +1,6 @@
 """Locate an official CipSoft Tibia install (BYO license).
 
-Used by extract, tibia-sync, qtclient-fetch-assets, and resolve-tibia.sh.
+Used by extract, tibia-sync, and resolve-tibia.sh.
 """
 from __future__ import annotations
 
@@ -92,8 +92,7 @@ def resolve_tibia(explicit: str | Path | None = None) -> Path:
         "Tibia install not found. Install the official CipSoft client, or set:\n"
         "  export TIBIA=/path/to/Tibia.app   # or Tibia package / Contents\n"
         "  make sync TIBIA=/path/to/Tibia.app\n"
-        "  make extract TIBIA=/path/to/Tibia.app\n"
-        "  qtclient-fetch-assets --tibia /path/to/Tibia.app"
+        "  make extract TIBIA=/path/to/Tibia.app"
     )
 
 
@@ -101,8 +100,7 @@ def usage_hint() -> str:
     return (
         "[tibia] install not found. Install the official client, or:\n"
         "  make sync TIBIA=/path/to/Tibia.app\n"
-        "  make extract TIBIA=/path/to/Tibia.app\n"
-        "  qtclient-fetch-assets --tibia /path/to/Tibia.app"
+        "  make extract TIBIA=/path/to/Tibia.app"
     )
 
 
