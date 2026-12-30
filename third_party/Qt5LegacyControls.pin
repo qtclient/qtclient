@@ -1,0 +1,4 @@
+# Last CipSoft-Tibia/Qt5LegacyControls commit that built qtclient.
+# Builds use the latest `main`; this commit is the fallback.
+# A successful local build updates it. See tools/qt/README.md.
+d4cbf798625cc577b75e12d33fd0a2fb495e3e4a

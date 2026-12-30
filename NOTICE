@@ -1,0 +1,38 @@
+qtclient (CipSoft-compatible Qt/QML client)
+==========================================
+
+Not affiliated with, or endorsed by, CipSoft GmbH. It is **not** an official
+Tibia product. "Tibia" and related marks are trademarks of CipSoft
+GmbH; use of those names here is descriptive only.
+
+Origin of the code: the C++ of `client/tibia/` and `launcher/src/` is a port of
+CipSoft's client and launcher. It was written by studying CipSoft's released
+binaries, decompiled, class by class, and keeps CipSoft's class names. It was not
+made independently of CipSoft's programs.
+
+MIT (this repository)
+---------------------
+Copyright (c) 2024-2026 qtclient contributors. See LICENSE. The contributors license
+their own work. They cannot license, and do not claim to license, any right CipSoft
+GmbH holds in the programs that work was ported from.
+
+OTClient (MIT)
+--------------
+The project began on OTClient (https://github.com/edubart/otclient and
+https://github.com/mehah/otclient), Copyright (c) 2010-2026 OTClient, MIT License. Its
+code was replaced file by file with the port; a few accessor names of its may remain.
+
+Qt
+--
+Builds link against Qt 6 (typically LGPL). Redistributors of binaries must
+comply with the Qt license applicable to their build (LGPL or commercial).
+Qt is not shipped in this repository; install with `make qt`.
+
+CipSoft's files (not included)
+------------------------------
+CipSoft's QML, texts, shaders, images, sounds and other assets, and the
+descriptions read from its binaries, are not in this repository and not
+redistributed by it. The build reads them from a folder you provide
+(cmake/CipSoftDir.cmake); obtain them from a licensed Tibia install.
+A client built with them contains them: do not redistribute it without
+CipSoft's permission.

@@ -1,0 +1,190 @@
+---
+# Publishes the Mod SDK (client-sdk, client-sdk-wasm) keyed by SHA, on main pushes
+# and on a Mod's release repo's workflow_dispatch at the qtclient pin.
+#
+# The client itself is not built here: the build needs CipSoft's files, which are not
+# in this repository, and a built client contains them, so its artifacts must not be
+# public. A Mod's release repo builds the client with its own copy.
+name: 'Client: ci'
+
+run-name: >-
+  Client:ci ${{ github.event_name == 'workflow_dispatch' && inputs.release_id != '' && inputs.release_id || github.sha }}
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      release_id:
+        description: Correlation id from a Mod's release repo (for dispatch-and-wait)
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+  packages: write
+  actions: write
+
+concurrency:
+  group: ci-client-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  REGISTRY: ghcr.io/${{ github.repository_owner }}
+  # main pushes and Release-owned dispatches publish the SDK; PRs never do.
+  PUBLISH_CLIENT: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch' }}
+
+jobs:
+  sdk:
+    name: sdk
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: false
+      - uses: lukka/get-cmake@v4.3.4
+      # The SDK records the Qt kit Mods must build with (QtClientSdkConfig: version,
+      # static/shared); it configures against the kit and compiles nothing.
+      - name: Resolve CIP Qt SHA
+        id: cip
+        shell: bash
+        run: |
+          set -euo pipefail
+          # shellcheck source=tools/qt/qt-version.sh
+          source tools/qt/qt-version.sh
+          SHA="$(qt_resolve_cip_sha)"
+          [[ -n "$SHA" ]] || { echo "no qt5-cip SHA" >&2; exit 1; }
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+      - name: Pull CIP Qt (SDK records the kit)
+        shell: bash
+        env:
+          QT_ROOT: ${{ runner.temp }}/Qt
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          QT_CIP_SHA: ${{ steps.cip.outputs.sha }}
+          QT_PULL_ONLY: '1'
+          QT_PULL_WAIT_SECS: '7200'
+          QT_PULL_INTERVAL_SECS: '90'
+        run: bash tools/qt/ci-setup.sh --pull-only
+      - name: Package client-sdk (QtClientSdk)
+        env:
+          QT_ROOT: ${{ runner.temp }}/Qt
+          QTCLIENT_BUILD_ID: ${{ github.sha }}
+          SOURCE_COMMIT: ${{ github.sha }}
+          PACKAGE_KIND: sdk
+          PACKAGE_OUT: ${{ runner.temp }}/client-sdk
+        run: bash scripts/lifecycle/package/sdk.sh
+      - name: Upload client-sdk artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: client-sdk-${{ github.sha }}
+          path: ${{ runner.temp }}/client-sdk
+          retention-days: 30
+      - uses: oras-project/setup-oras@v1
+        if: env.PUBLISH_CLIENT == 'true'
+      - name: Push client-sdk to GHCR
+        if: env.PUBLISH_CLIENT == 'true'
+        env:
+          QTCLIENT_BUILD_ID: ${{ github.sha }}
+          SOURCE_COMMIT: ${{ github.sha }}
+          PACKAGE_KIND: sdk
+          PACKAGE_OUT: ${{ runner.temp }}/client-sdk
+          REGISTRY: ${{ env.REGISTRY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_ACTOR: ${{ github.actor }}
+        run: bash scripts/lifecycle/publish/sdk.sh
+
+  # Wasm Mod SDK (static-ABI Mods). Published in parallel with desktop SDK so
+  # a Mod's release pipelines can skip a local sdk.sh --wasm.
+  sdk-wasm:
+    name: sdk-wasm
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: false
+      - uses: lukka/get-cmake@v4.3.4
+      - name: Resolve CIP Qt SHA
+        id: cip
+        shell: bash
+        run: |
+          set -euo pipefail
+          source tools/qt/qt-version.sh
+          SHA="$(qt_resolve_cip_sha)"
+          [[ -n "$SHA" ]] || { echo "no qt5-cip SHA" >&2; exit 1; }
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+      - name: Pull CIP Qt wasm (SDK records the kit)
+        shell: bash
+        env:
+          QT_ROOT: ${{ runner.temp }}/Qt
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          QT_CIP_SHA: ${{ steps.cip.outputs.sha }}
+          QT_PULL_ONLY: '1'
+          QT_PULL_WAIT_SECS: '7200'
+          QT_PULL_INTERVAL_SECS: '90'
+        run: bash tools/qt/ci-setup.sh --wasm --pull-only
+      - name: Package client-sdk-wasm (QtClientSdk)
+        env:
+          QT_ROOT: ${{ runner.temp }}/Qt
+          QTCLIENT_BUILD_ID: ${{ github.sha }}
+          SOURCE_COMMIT: ${{ github.sha }}
+          PACKAGE_KIND: sdk
+          PACKAGE_OUT: ${{ runner.temp }}/client-sdk-wasm
+          COMP: wasm
+        run: bash scripts/lifecycle/package/sdk.sh
+      - name: Upload client-sdk-wasm artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: client-sdk-wasm-${{ github.sha }}
+          path: ${{ runner.temp }}/client-sdk-wasm
+          retention-days: 30
+      - uses: oras-project/setup-oras@v1
+        if: env.PUBLISH_CLIENT == 'true'
+      - name: Push client-sdk-wasm to GHCR
+        if: env.PUBLISH_CLIENT == 'true'
+        env:
+          QTCLIENT_BUILD_ID: ${{ github.sha }}
+          SOURCE_COMMIT: ${{ github.sha }}
+          PACKAGE_KIND: sdk
+          PACKAGE_OUT: ${{ runner.temp }}/client-sdk-wasm
+          COMP: wasm
+          REGISTRY: ${{ env.REGISTRY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_ACTOR: ${{ github.actor }}
+        run: bash scripts/lifecycle/publish/sdk.sh
+
+  # The kit's network layer on the web (qtclient/Qt5: fetch QNetworkReply,
+  # browser QWebSocket, JSPI event delivery) against a local server in
+  # headless Chromium. Guards every Qt kit bump.
+  qt-network:
+    name: Qt network contract (headless Chromium)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: false
+      - uses: lukka/get-cmake@v4.3.4
+      - uses: oras-project/setup-oras@v1
+      - name: Pull CIP Qt wasm
+        shell: bash
+        env:
+          QT_ROOT: ${{ runner.temp }}/Qt
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          QT_PULL_ONLY: '1'
+          QT_PULL_WAIT_SECS: '7200'
+          QT_PULL_INTERVAL_SECS: '90'
+        run: |
+          set -euo pipefail
+          source tools/qt/qt-version.sh
+          QT_CIP_SHA="$(qt_resolve_cip_sha)"
+          export QT_CIP_SHA
+          bash tools/qt/ci-setup.sh --wasm --pull-only --with-deps
+      - name: Build and run
+        env:
+          QT_ROOT: ${{ runner.temp }}/Qt
+        run: |
+          set -euo pipefail
+          bash tests/browser/qt-network/build.sh
+          cd tests/browser/qt-network
+          npm install --no-save --no-package-lock playwright@1.64.1 ws@8.18.3
+          npx playwright install --with-deps chromium
+          node run.mjs out

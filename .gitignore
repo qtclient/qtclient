@@ -1,0 +1,219 @@
+#################
+## Editors / IDEs
+#################
+*.suo
+*.user
+*.sln.docstates
+.idea/
+.vscode/
+*.code-workspace
+*.iml
+.lvimrc
+.clang_complete
+LOCALTODO
+tags
+*~
+.*.swp
+.*.swo
+*.kate-swap
+*.autosave
+*.bak
+
+#################
+## Build / deps
+#################
+vcpkg_installed/
+[Dd]ebug/
+[Rr]elease*/
+x64/
+# Root build tree only — bare `build/` also matches scripts/lifecycle/build/*.sh.
+/build/
+# Fetched by tools/qt/legacycontrols.py
+/third_party/Qt5LegacyControls/
+static/
+[Bb]in/
+[Oo]bj/
+cmake-build-*/
+vc17/
+vc18/
+/build-emscripten-web/
+/build-emscripten/
+/bin/
+CMakeLists.txt.user
+CMakeCache.txt
+CMakeFiles
+CMakeScripts
+Testing
+cmake_install.cmake
+install_manifest.txt
+compile_commands.json
+CTestTestfile.cmake
+_deps
+CMakeUserPresets.json
+
+# CMake also emits a Makefile — keep the root one
+Makefile
+!/Makefile
+
+*.o
+*.gch
+*.a
+*.kdev*
+*.cbp
+*.ilk
+*.meta
+*.obj
+*.pch
+*.pdb
+*.pgc
+*.pgd
+*.rsp
+*.sbr
+*.tlb
+*.tli
+*.tlh
+*.tmp
+*.tmp_proj
+*.vspscc
+*.vssscc
+.builds
+*.pidb
+*.scc
+*.dll
+*.exe
+*.exp
+*.lib
+
+# Protobuf generated
+*.pb.cc
+*.pb.h
+
+# Visual C++ cache
+ipch/
+*.aps
+*.ncb
+*.opensdf
+*.sdf
+*.cachefile
+*.VC.db
+*.VC.VC.opendb
+*.psess
+*.vsp
+*.vspx
+*.sap
+
+#################
+## Extract / build data (generated; not committed)
+#################
+# CipSoft dump (or QTCLIENT_CIPSOFT_DIR)
+/cipsoft/
+
+/data/sounds/*/
+!/data/sounds/qtclient/
+!/data/sounds/qtclient/**
+/data/sounds/catalog-sound.json
+/data/sounds/sound-*.ogg
+/data/sounds/sounds-*.dat
+/data/assets/
+/data/aac/
+/local.env.sh
+/dist/
+/.cache/
+/data/storeimages/
+# Qt QML plugins come from `make qt`, not this tree
+/data/qml/
+# Per-player runtime data the client writes next to its package data
+/data/characterdata/
+/data/conf/
+/data/cache/
+/data/minimap/
+
+# Bare tracks default Mods only. Mods STATIC-link via
+# QTCLIENT_MOD_PREFIXES and stage installed mods/<id>/ at build time.
+/client/mods/*
+!/client/mods/README.md
+!/client/mods/portal/
+!/client/mods/portal/**
+/launcher/mods/*
+!/launcher/mods/.gitkeep
+
+#################
+## Android (experimental scaffold)
+#################
+android/.gradle/
+android/**/build/
+.gradle/
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+output.json
+*.jks
+*.keystore
+google-services.json
+*.hprof
+android/app/libs
+android/app/src/main/assets
+android/app/build/
+android/app/.cxx/
+android/build/
+
+#################
+## Tests / node / python
+#################
+[Tt]est[Rr]esult*/
+[Bb]uild[Ll]og.*
+.coverage
+.tox
+.pytest_cache/
+**/__pycache__/
+*.pyc
+out/
+node_modules/
+*.mo
+
+#################
+## OS / logs / local tooling
+#################
+.DS_Store
+$RECYCLE.BIN/
+pip-log.txt
+/aqtinstall.log
+/*.log
+/QtClient.app/
+/qtclient*.app/
+/Tibia.app/
+
+# Local CMake SDK downloads
+cmake-*.tar.gz
+tools/cmake-*-osx/
+
+# Local Rust/Qt experiment tree (multi-GB build artifacts)
+tools/rust-qt-spikes/
+
+# Local reverse-engineering / tibia-sync work: CipSoft-derived, never committed.
+/tmp/
+
+# Session recordings (fixtures live under testdata/)
+/records/*
+!/records/README.md
+
+# Sublime / Package Control noise
+*.tmlanguage.cache
+*.tmPreferences.cache
+*.stTheme.cache
+*.sublime-workspace
+sftp-config.json
+sftp-config-alt*.json
+Package Control.last-run
+Package Control.ca-list
+Package Control.ca-bundle
+Package Control.system-ca-bundle
+Package Control.cache/
+Package Control.ca-certs/
+Package Control.merged-ca-bundle
+Package Control.user-ca-bundle
+bh_unicode_properties.cache
+oscrypto-ca-bundle.crt
+GitHub.sublime-settings

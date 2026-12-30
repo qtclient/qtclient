@@ -1,0 +1,493 @@
+project(tibia)
+
+# *****************************************************************************
+# Options
+# *****************************************************************************
+
+option(TOGGLE_FRAMEWORK_PROTOBUF "Use Protobuf" ON)
+option(TOGGLE_BIN_FOLDER "Use build/bin folder for generate compilation files" OFF)
+option(DEBUG_LOG "Enable Debug Log" OFF)
+option(ASAN_ENABLED "Build this target with AddressSanitizer" OFF)
+option(BUILD_STATIC_LIBRARY "Build using static libraries" OFF)
+option(TOGGLE_PRE_COMPILED_HEADER "Use precompiled header (speed up compile)" ON)
+option(SPEED_UP_BUILD_UNITY "Compile using build unity for speed up build" ON)
+
+# cip_messages is added after TibiaPackages finds protobuf.
+
+# *****************************************************************************
+# Cmake Features
+# *****************************************************************************
+set(GNUCXX_MINIMUM_VERSION 9)
+if(MSVC)
+  set(CMAKE_CXX_STANDARD 20)
+else()
+  set(CMAKE_CXX_STANDARD 23)
+endif()
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+
+
+# Make will print more details
+set(CMAKE_VERBOSE_MAKEFILE OFF)
+
+# Generate compile_commands.json
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
+# *****************************************************************************
+# client: tibia executable
+# *****************************************************************************
+# ${PROJECT_NAME} is not created. Engine sources compile into tibia.
+
+
+# *****************************************************************************
+# Options Code
+# *****************************************************************************
+
+set(FRAMEWORK_DEFINITIONS "")
+if (TOGGLE_FRAMEWORK_PROTOBUF)
+  set(FRAMEWORK_DEFINITIONS ${FRAMEWORK_DEFINITIONS} -DFRAMEWORK_PROTOBUF)
+endif()
+
+if (ANDROID)
+  set(FRAMEWORK_DEFINITIONS ${FRAMEWORK_DEFINITIONS} -DOPENGL_ES=3)
+elseif(WASM)
+  set(FRAMEWORK_DEFINITIONS ${FRAMEWORK_DEFINITIONS} -DOPENGL_ES=2)
+endif()
+
+set(VERSION "1.0.0")
+
+# *****************************************************************************
+# Definitions code
+# *****************************************************************************
+
+# *****************************************************************************
+# Sanity Check
+# *****************************************************************************
+
+# === GCC Minimum Version ===
+if (CMAKE_COMPILER_IS_GNUCXX)
+  if (CMAKE_CXX_COMPILER_VERSION VERSION_LESS GNUCXX_MINIMUM_VERSION)
+    message(FATAL_ERROR "GCC version must be at least ${GNUCXX_MINIMUM_VERSION}!")
+  endif()
+endif()
+
+
+# Multiprocessor compiller
+if(CMake_MSVC_PARALLEL)
+  if(CMake_MSVC_PARALLEL GREATER 0)
+    add_definitions(/MP${CMake_MSVC_PARALLEL})
+  else()
+    add_definitions(/MP)
+  endif()
+endif()
+
+
+# Client options
+add_definitions(-DCLIENT)
+add_definitions(-DNOMINMAX)
+add_definitions(${FRAMEWORK_DEFINITIONS})
+add_definitions(-D"VERSION=${VERSION}")
+# === Build options ===
+message(STATUS "Build type: " ${CMAKE_BUILD_TYPE})
+add_definitions(-D"BUILD_TYPE=\\\"${CMAKE_BUILD_TYPE}\\\"")
+message(STATUS "Build commit: ${BUILD_COMMIT}")
+add_definitions(-D"BUILD_COMMIT=\\\"${BUILD_COMMIT}\\\"")
+message(STATUS "Build revision: ${BUILD_REVISION}")
+add_definitions(-D"BUILD_REVISION=\\\"${BUILD_REVISION}\\\"")
+
+
+# *****************************************************************************
+# Packages / Libs (vcpkg)
+# *****************************************************************************
+include("${CMAKE_SOURCE_DIR}/cmake/TibiaPackages.cmake")
+if(TOGGLE_FRAMEWORK_PROTOBUF)
+  add_subdirectory(tibia/protobuf)
+endif()
+
+if(APPLE)
+  find_library(FOUNDATION Foundation REQUIRED)
+  find_library(IOKIT IOKit REQUIRED)
+endif()
+if(UNIX AND NOT APPLE AND NOT ANDROID AND NOT WASM)
+  find_package(X11 REQUIRED)
+endif()
+if(APPLE AND NOT ANDROID AND NOT WASM)
+  find_library(COCOA_LIBRARY Cocoa REQUIRED)
+  find_library(COREVIDEO_LIBRARY CoreVideo REQUIRED)
+  find_library(QUARTZCORE_LIBRARY QuartzCore REQUIRED)
+  find_library(OPENGL_FRAMEWORK OpenGL REQUIRED)
+endif()
+if(WIN32)
+  find_package(DbgHelp REQUIRED)
+endif(WIN32)
+if(ANDROID)
+  set(MINIZIP_LIBRARY "")
+  find_package(game-activity REQUIRED CONFIG)
+  find_package(EGL REQUIRED)
+endif()
+
+
+# *****************************************************************************
+# Engine / qtclient source configuration
+# *****************************************************************************
+# build-linked engine TUs only (Phase 8.2). OTC leftovers (application /
+# graphicalapplication / mouse / platform windows / proxy / discord) deleted.
+set(SOURCE_FILES
+        tibia/protocol/extendedopcode.cpp
+        tibia/protocol/extendedopcode_json.cpp
+        tibia/protocol/servermessages.cpp
+        tibia/protocol/clientmessages.cpp
+        tibia/protocol/dispatch.gen.cpp
+        tibia/shared/tibiafilesystemhelper.cpp
+        tibia/appearances/appearancetype.cpp
+        tibia/assets/things.cpp
+        tibia/assets/specialappearances.cpp
+        tibia/worldmap/worldmapfield.cpp
+)
+
+
+# Engine for tibia (and wasm/mobile clients): no Lua, OTUI, HTML, modules.
+# Script hooks reach GameEvents only. qtclient is Qt (`tibia::runtime::app`).
+set(GAMECORE_SOURCES ${SOURCE_FILES})
+# Engine sources are added to `tibia` as absolute paths (see TIBIA_ENGINE_SOURCES).
+set(_dispatch_gen_abs "${CMAKE_CURRENT_SOURCE_DIR}/tibia/protocol/dispatch.gen.cpp")
+foreach(_rel IN ITEMS
+    tibia/assets/things.cpp
+    tibia/appearances/appearancetype.cpp
+    tibia/protocol/servermessages.cpp
+    tibia/protocol/clientmessages.cpp
+    tibia/protocol/dispatch.gen.cpp
+)
+  set_source_files_properties(
+    "${CMAKE_CURRENT_SOURCE_DIR}/${_rel}"
+    PROPERTIES SKIP_UNITY_BUILD_INCLUSION ON)
+endforeach()
+# dispatch.gen.cpp includes protocolmessagequeue.h; skip AUTOMOC (extra moc path).
+set_source_files_properties("${_dispatch_gen_abs}" PROPERTIES SKIP_AUTOMOC ON)
+set(_protocol_stamp "${CMAKE_CURRENT_BINARY_DIR}/protocol_dispatch.stamp")
+add_custom_command(
+  OUTPUT "${_protocol_stamp}"
+  COMMAND python3 "${CMAKE_CURRENT_SOURCE_DIR}/tibia/protocol/gen_dispatch.py"
+          --check
+          --messages "${CIPSOFT_FILES_DIR}/client/protocol/messages.json"
+          --server "${CMAKE_CURRENT_SOURCE_DIR}/tibia/protocol/servermessages.cpp"
+          --client "${CMAKE_CURRENT_SOURCE_DIR}/tibia/protocol/clientmessages.cpp"
+          --map "${CMAKE_CURRENT_SOURCE_DIR}/tibia/protocol/handler_map.json"
+          --out "${CMAKE_CURRENT_SOURCE_DIR}/tibia/protocol/dispatch.gen.cpp"
+  COMMAND "${CMAKE_COMMAND}" -E touch "${_protocol_stamp}"
+  DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/tibia/protocol/gen_dispatch.py"
+    "${CMAKE_CURRENT_SOURCE_DIR}/tibia/protocol/handler_map.json"
+    "${CMAKE_CURRENT_SOURCE_DIR}/tibia/protocol/dispatch.gen.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/tibia/protocol/servermessages.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/tibia/protocol/clientmessages.cpp"
+    "${CIPSOFT_FILES_DIR}/client/protocol/messages.json"
+  VERBATIM
+)
+add_custom_target(protocol_dispatch_check DEPENDS "${_protocol_stamp}")
+set(_tibia_engine_abs)
+foreach(_src IN LISTS GAMECORE_SOURCES)
+  list(APPEND _tibia_engine_abs "${CMAKE_CURRENT_SOURCE_DIR}/${_src}")
+endforeach()
+set(TIBIA_ENGINE_SOURCES "${_tibia_engine_abs}" PARENT_SCOPE)
+add_library(qtclient_deps INTERFACE)
+target_link_libraries(qtclient_deps INTERFACE tibia_thirdparty)
+add_dependencies(qtclient_deps protocol_dispatch_check)
+target_compile_definitions(qtclient_deps INTERFACE ${FRAMEWORK_DEFINITIONS})
+target_compile_features(qtclient_deps INTERFACE cxx_std_${CMAKE_CXX_STANDARD})
+
+if(NOT MSVC AND CMAKE_INTERPROCEDURAL_OPTIMIZATION MATCHES "^(ON|1|TRUE)$")
+  target_link_options(qtclient_deps INTERFACE -flto=auto)
+endif()
+
+# Engine sources compile into tibia. A framework PCH would also apply to Qt
+# sources (QT_NO_KEYWORDS), so headers include what they need themselves.
+message(STATUS "Use precompiled header: OFF")
+
+if(SPEED_UP_BUILD_UNITY)
+  log_option_enabled("Build unity for speed up compilation")
+endif(SPEED_UP_BUILD_UNITY)
+
+# *****************************************************************************
+# Build flags
+# *****************************************************************************
+if (NOT MSVC)
+  if (CMAKE_COMPILER_IS_GNUCXX)
+    target_compile_options(qtclient_deps INTERFACE -Wno-deprecated-declarations)
+  endif()
+endif()
+
+if(THREADS_HAVE_PTHREAD_ARG)
+  target_compile_options(qtclient_deps INTERFACE "-pthread")
+endif()
+
+if(CMAKE_BUILD_TYPE STREQUAL "Release")
+  add_definitions(-DNDEBUG)
+endif()
+
+# *****************************************************************************
+# Definitions code
+# *****************************************************************************
+
+# === ASAN ===
+if(ASAN_ENABLED)
+  log_option_enabled("asan")
+
+  if(MSVC)
+    string(REGEX REPLACE "/RTC(su|[1su])" "" CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}")
+    target_compile_options(qtclient_deps INTERFACE /fsanitize=address)
+if(TARGET ${PROJECT_NAME})
+    target_link_options(${PROJECT_NAME} PUBLIC /fsanitize=address)
+endif()
+  else()
+    target_compile_options(qtclient_deps INTERFACE -fsanitize=address)
+if(TARGET ${PROJECT_NAME})
+    target_link_options(${PROJECT_NAME} PUBLIC -fsanitize=address)
+endif()
+  endif()
+else()
+  log_option_disabled("asan")
+endif()
+
+# === DEBUG LOG ===
+# cmake -DDEBUG_LOG=ON ..
+if(CMAKE_BUILD_TYPE MATCHES Debug)
+  target_compile_definitions(qtclient_deps INTERFACE -DDEBUG_LOG=ON )
+  log_option_enabled("DEBUG LOG")
+else()
+  log_option_disabled("DEBUG LOG")
+endif(CMAKE_BUILD_TYPE MATCHES Debug)
+
+# *****************************************************************************
+# Includes and librarys
+# *****************************************************************************
+if(MSVC)
+
+  # cpp-httplib 0.43+ requires Windows 10 or later.
+  # Full windows.h (no WIN32_LEAN_AND_MEAN). rpcndr `small` is undef'd in
+  # framework/win32_platform.h after the SDK headers.
+  target_compile_definitions(qtclient_deps
+          INTERFACE
+          NTDDI_VERSION=0x0A000000
+          WINVER=0x0A00
+          _WIN32_WINNT=0x0A00
+          NOMINMAX
+  )
+
+  target_compile_definitions(qtclient_deps INTERFACE CRASH_HANDLER)
+
+  # /FS /Zf are PDB (/Zi) helpers; with /Z7 they are unnecessary and confuse
+  # cacheability checks. /MP is fine under Ninja (one TU per cl invocation).
+  target_compile_options(qtclient_deps INTERFACE /MP /EHsc /bigobj)
+
+  # Belt-and-suspenders for older CMake / CMP0141 OLD: rewrite flag strings and
+  # force Embedded so deps added later do not reintroduce /Zi.
+  set(CMAKE_MSVC_DEBUG_INFORMATION_FORMAT "Embedded" CACHE STRING
+      "MSVC debug info (/Z7) — required for ccache/sccache" FORCE)
+  foreach(_cfg DEBUG RELEASE RELWITHDEBINFO MINSIZEREL)
+    foreach(_lang C CXX)
+      set(_var "CMAKE_${_lang}_FLAGS_${_cfg}")
+      if(DEFINED ${_var})
+        string(REPLACE "/Zi" "/Z7" ${_var} "${${_var}}")
+        string(REPLACE "/ZI" "/Z7" ${_var} "${${_var}}")
+        set(${_var} "${${_var}}" CACHE STRING "" FORCE)
+      endif()
+    endforeach()
+  endforeach()
+
+  # /MD to match Qt; vcpkg triplet is x64-windows-static-md (static libs).
+  log_option_disabled("STATIC_LIBRARY (MSVC CRT is /MD)")
+  foreach(msvc_target IN ITEMS qtclient_deps)
+    if(TARGET ${msvc_target})
+      set_property(TARGET ${msvc_target} PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>DLL")
+    endif()
+  endforeach()
+
+  target_include_directories(qtclient_deps
+          INTERFACE
+          $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/>
+          $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
+          $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/tibia>
+          $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
+  )
+  target_link_libraries(qtclient_deps
+          INTERFACE
+          tibia_thirdparty
+          ${DBGHELP_LIBRARY}
+          Threads::Threads
+          winmm.lib
+          bcrypt.lib
+  )
+
+  if (TOGGLE_FRAMEWORK_PROTOBUF)
+      target_link_libraries(qtclient_deps
+          INTERFACE
+          protobuf::libprotobuf
+          protobuf
+      )
+  endif()
+elseif(ANDROID)
+  target_include_directories(qtclient_deps
+          INTERFACE
+          $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/>
+          $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
+          $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/tibia>
+          $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
+          ${EGL_INCLUDE_DIR}
+  )
+  target_link_libraries(qtclient_deps
+          INTERFACE
+          tibia_thirdparty
+          ${EGL_LIBRARY}
+          ${MINIZIP_LIBRARY}
+          Threads::Threads
+          OpenSLES
+          game-activity::game-activity
+          GLESv3
+          android
+          log
+  )
+
+  if (TOGGLE_FRAMEWORK_PROTOBUF)
+      target_link_libraries(qtclient_deps
+          INTERFACE
+          protobuf::libprotobuf protobuf
+      )
+  endif()
+
+elseif(WASM)
+  # Client file system OPFS uses EM_ASYNC_JS + JSPI. That needs native wasm EH (SJLJ +
+  # JSPI SuspendError on Safari). Qt wasm kit must be built with
+  # -feature-wasm-exceptions -feature-wasm-jspi (the qtclient/Qt5 wasm kit is).
+  option(WASM_USE_WASM_EXCEPTIONS "Use native WebAssembly exception handling" ON)
+
+  # Linked build: Mods STATIC into tibia (no MAIN_MODULE / host_exports).
+  # Link flags live with the targets (client/tibia, launcher/src).
+  set(_WASM_CXX_FLAGS "-O3 -ffast-math -msimd128 -frtti -pthread")
+  if(WASM_USE_WASM_EXCEPTIONS)
+    string(APPEND _WASM_CXX_FLAGS " -fwasm-exceptions")
+  else()
+    string(APPEND _WASM_CXX_FLAGS " -fexceptions")
+  endif()
+
+  # Match desktop qtclient_deps: PROJECT_SOURCE_DIR (launcher/…), client/,
+  # client/tibia (framework/ + later client/).
+  target_include_directories(qtclient_deps
+          INTERFACE
+          ${PROJECT_SOURCE_DIR}
+          ${CMAKE_CURRENT_SOURCE_DIR}
+          ${CMAKE_SOURCE_DIR}/client/tibia
+          ${CMAKE_CURRENT_SOURCE_DIR}/tibia
+  )
+  target_link_libraries(qtclient_deps
+          INTERFACE
+          tibia_thirdparty
+          Threads::Threads
+  )
+
+  if (TOGGLE_FRAMEWORK_PROTOBUF)
+      target_link_libraries(qtclient_deps
+          INTERFACE
+          protobuf::libprotobuf protobuf
+      )
+  endif()
+
+
+  if(CMAKE_BUILD_TYPE STREQUAL "Debug")
+    target_compile_options(qtclient_deps
+            INTERFACE
+            -Wall -Wextra -Wpedantic
+    )
+    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -g")
+  endif()
+
+  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${_WASM_CXX_FLAGS}")
+
+  set(CMAKE_EXECUTABLE_SUFFIX ".html")
+
+else() # Linux / macOS
+  target_include_directories(qtclient_deps
+          INTERFACE
+          $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/>
+          $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
+          $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/tibia>
+          $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
+  )
+  target_link_libraries(qtclient_deps
+          INTERFACE
+          tibia_thirdparty
+          Threads::Threads
+          $<$<AND:$<PLATFORM_ID:Linux>,$<NOT:$<BOOL:${ANDROID}>>>:X11::X11>
+  )
+
+  if (TOGGLE_FRAMEWORK_PROTOBUF)
+      target_link_libraries(qtclient_deps
+          INTERFACE
+          protobuf::libprotobuf protobuf
+      )
+  endif()
+
+  if(APPLE AND NOT ANDROID AND NOT WASM)
+    target_link_libraries(qtclient_deps
+            INTERFACE
+            ${COCOA_LIBRARY}
+            ${COREVIDEO_LIBRARY}
+            ${QUARTZCORE_LIBRARY}
+            ${OPENGL_FRAMEWORK}
+    )
+  endif()
+
+  if(CMAKE_BUILD_TYPE STREQUAL "Debug")
+    target_compile_options(qtclient_deps
+            INTERFACE
+            -Wall -Wextra -Wpedantic
+    )
+  endif()
+
+endif()
+
+# macOS bundle identity lives on the `tibia` target (client/tibia/CMakeLists.txt).
+# Mods under client/mods/*/ override MACOSX_BUNDLE_* there.
+
+# *****************************************************************************
+# Enable debug console only for debug build
+# *****************************************************************************
+if(WIN32)
+if(TARGET ${PROJECT_NAME})
+  set_target_properties(${PROJECT_NAME}
+          PROPERTIES
+          LINK_FLAGS_DEBUG "/SUBSYSTEM:CONSOLE"
+          LINK_FLAGS_RELEASE "/SUBSYSTEM:windows /ENTRY:mainCRTStartup"
+          LINK_FLAGS_RELWITHDEBINFO "/SUBSYSTEM:windows /ENTRY:mainCRTStartup"
+          LINK_FLAGS_MINSIZEREL "/SUBSYSTEM:windows /ENTRY:mainCRTStartup"
+  )
+endif()
+endif(WIN32)
+
+if(ANDROID)
+  set(CMAKE_SHARED_LINKER_FLAGS "-fuse-ld=lld")
+  set(CMAKE_EXE_LINKER_FLAGS "-fuse-ld=lld")
+endif()
+
+# *****************************************************************************
+# Link compilation files folder
+# *****************************************************************************
+
+## Link compilation files to build/bin folder, else link to the main dir
+if (TOGGLE_BIN_FOLDER)
+if(TARGET ${PROJECT_NAME})
+  set_target_properties(${PROJECT_NAME}
+          PROPERTIES
+          RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
+  )
+endif()
+else()
+if(TARGET ${PROJECT_NAME})
+  set_target_properties(${PROJECT_NAME}
+          PROPERTIES
+          RUNTIME_OUTPUT_DIRECTORY "${CMAKE_SOURCE_DIR}/"
+  )
+endif()
+endif()
+

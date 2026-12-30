@@ -1,0 +1,48 @@
+#pragma once
+
+// Classic wire → protobuf for the world map messages (CIP:
+// TProtobufServerMessageTranslator's map, object and creature readers): the
+// fields of an area with their objects and creatures, read in the server's
+// order into CipSoft's map message layout.
+
+#include "protocol/protocolclassicwire.h"
+#include "worldmap/coordinates.h"
+
+namespace tibia::protobuf::protocol {
+class AppearanceInstance;
+class CreatureData;
+class GameserverMessage;
+class MapField;
+class Outfit;
+}
+
+namespace tibia::protocol {
+
+/// CIP's outfit reader: u16 look type; non-zero -> four colours (`colors`; left
+/// out when all are zero) and u8 addons (`addons`; left out when zero); zero ->
+/// u16 object type (`object`).
+bool readOutfit(ClassicReader& r, protobuf::protocol::Outfit* out, bool colors, bool addons, bool object);
+/// A creature after its u16 kind: new (0x61), known (0x62) or turned (0x63).
+bool readCreature(ClassicReader& r, protobuf::protocol::CreatureData* out, uint16_t kind);
+/// The extra data of the object `out` names, by the first appearance kind it belongs to.
+bool readObjectExtraData(ClassicReader& r, protobuf::protocol::AppearanceInstance* out);
+/// An object or a creature (u16 id first unless `id` is given).
+bool readMapObject(ClassicReader& r, protobuf::protocol::AppearanceInstance* out, uint16_t id = 0);
+/// A field's objects up to its end marker; its low byte is the field's skip count.
+bool readMapField(ClassicReader& r, protobuf::protocol::MapField* out);
+
+/// Fill a world map message (FullMap, the four slices, TopFloor, BottomFloor,
+/// FieldData, CreateOnMap, ChangeOnMap, DeleteOnMap); 0 when the body is short.
+/// The fill moves `CentralPosition` (the translator's central position) like the message does.
+size_t fillMapMessage(protobuf::protocol::GameserverMessage& msg, int opcode, ClassicReader& r,
+                      worldmap::TWorldMapCentralPosition& CentralPosition);
+bool isMapMessage(int opcode);
+/// Fill a creature message (InspectionState, CreatureUpdate, CreatureHealth,
+/// CreatureLight, CreatureOutfit, CreatureSpeed, CreatureSkull, CreatureParty,
+/// CreatureUnpass, CreatureMarks, CreatureType, SnapBack, Wait); 0 when the
+/// body is short. The single-value creature messages carry the known creature's
+/// data with that value.
+size_t fillCreatureMessage(protobuf::protocol::GameserverMessage& msg, int opcode, ClassicReader& r);
+bool isCreatureMessage(int opcode);
+
+}

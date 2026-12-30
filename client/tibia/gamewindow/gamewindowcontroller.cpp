@@ -1,0 +1,807 @@
+#include "gamewindowcontroller.h"
+#include "appearances/appearanceinstance.h"
+
+#include "platform/platform.h"
+
+#include <QQmlComponent>
+#include <QQmlEngine>
+
+#include "app/bootstrap.h"
+#include "app/clientoptions.h"
+#include "config/clientoptions.h"
+#include "input/eventfiltermanager.h"
+#include "randomhints.h"
+#include "app/launcherenv.h"
+#include "game/boostedcreaturerequestuploader.h"
+#include "game/liveinformationrequestuploader.h"
+#include "game/showoffrequestuploader.h"
+#include "cyclopedia/cyclopediaciptypes.h"
+#include "gamewindow/markerevents.h"
+#include "gamewindow/mousecursorcontroller.h"
+#include "gamewindow/statusbarcontroller.h"
+#include "input/gameaction.h"
+
+#include "news/eventqmlentry.h"
+#include "news/eventsuploader.h"
+#include "renderer/renderdriver.h"
+#include "clockservice.h"
+#include "jsondocumenthttppostsender.h"
+#include "shared/tibiafilesystemhelper.h"
+
+#include <QColor>
+#include <QCoreApplication>
+#include <QDir>
+#include <QNetworkAccessManager>
+#include <QNetworkReply>
+#include <QNetworkRequest>
+
+#include <algorithm>
+#include <atomic>
+#include <map>
+#include <QDateTime>
+#include <QJsonArray>
+#include <QJsonObject>
+#include <QKeyEvent>
+#include <QKeySequence>
+#include <QQuickItem>
+#include <QQuickWindow>
+#include <QTime>
+#include <QTimeZone>
+
+namespace tibia::gamewindow {
+
+namespace {
+
+using EResizingMode = cip::tibia::qmlcomponents::enums::EGameWindowResizingMode;
+using A = input::EGameAction;
+
+constexpr auto UpperPaneHeight = "gameWindowUpperPaneHeight";
+constexpr auto LowerPaneHeight = "gameWindowLowerPaneHeight";
+constexpr auto ResizingMode = "gameWindowResizingMode";
+constexpr auto LoginEmail = "loginEmailAddress";
+/// CIP conf option (same bit the login mask checkbox must drive).
+constexpr auto RememberEmail = "rememberLoginEmail";
+/// CIP option showEMailAsPlainText (0x80).
+constexpr auto ShowEmailAsPlainText = "showEMailAsPlainText";
+
+/// The OS Caps Lock state with a key event (CIP asks the platform).
+bool capsLockActive(const QKeyEvent* event)
+{
+    return tibia::platform::isCapsLockActive(event->nativeModifiers());
+}
+
+std::atomic_bool g_processExitAllowed{ false };
+
+/// CIP: the server save; events start and end with it.
+const QTime ServerSaveTime(10, 0);
+
+}
+
+bool TGameWindowController::eventFilter(QObject* watched, QEvent* event)
+{
+    // CIP: every key release on the start screen refreshes the Caps Lock hint.
+    if (event->type() == QEvent::KeyRelease) {
+        const bool active = capsLockActive(static_cast<QKeyEvent*>(event));
+        if (m_isCapsLockActive != active) {
+            m_isCapsLockActive = active;
+            Q_EMIT isCapsLockActiveChanged();
+        }
+    }
+    return cip::tibia::gamewindow::TGameWindowController::eventFilter(watched, event);
+}
+
+QString TGameWindowController::boostedCreatureName() const
+{
+    const QString name = cyclopedia::bossName(m_boostedCreatureRace);
+    return name.isEmpty() ? m_boostedCreatureName : name;
+}
+
+int TGameWindowController::boostedBossRace() const
+{
+    return m_boostedUploader ? m_boostedUploader->boostedCreature().bossRaceId : 0;
+}
+
+QObject* TGameWindowController::statusBarController() const
+{
+    return m_statusBarController;
+}
+
+QString TGameWindowController::boostedBossName() const
+{
+    const QString name = cyclopedia::bossName(m_boostedBossRace);
+    return name.isEmpty() ? m_boostedBossName : name;
+}
+
+void TGameWindowController::linkClicked(const QString& Url)
+{
+    Q_EMIT publishGameAction(std::make_shared<input::TGameActionOpenUrl>(Url));
+}
+
+void TGameWindowController::linkHoverChanged(const bool IsOverLink)
+{
+    if (TMouseCursorController* cursor = TMouseCursorController::instance())
+        cursor->setPointingHand(IsOverLink);
+}
+
+bool TGameWindowController::showEmailAsPlainText() const
+{
+    return app::ClientOptions::load().options().value(QLatin1String(ShowEmailAsPlainText)).toBool(false);
+}
+
+void TGameWindowController::setShowEmailAsPlainText(const bool v)
+{
+    if (showEmailAsPlainText() == v)
+        return;
+    app::ClientOptions::store(QLatin1String(ShowEmailAsPlainText), v);
+    Q_EMIT showEmailChanged();
+}
+
+TGameWindowController::TGameWindowController(std::shared_ptr<game::TGameActionRouter> GameActionRouter,
+                                             std::shared_ptr<appearances::TAppearanceInstanceFactory> AppearanceInstanceFactory,
+                                             QQmlEngine* Engine, config::TClientOptions* ClientOptions, QQuickItem* ClientWindow,
+                                             std::shared_ptr<input::TEventFilterManager> EventFilterManager,
+                                             const QUrl& HintsUrl, const QUrl& ClientServicesUrl,
+                                             std::shared_ptr<shared::TTibiaFileSystemHelper> TibiaFileSystemHelper,
+                                             std::shared_ptr<shared::IClockService> ClockService, QObject* parent)
+    : cip::tibia::gamewindow::TGameWindowController(parent)
+    , m_pGameActionRouter(std::move(GameActionRouter))
+    , m_pAppearanceInstanceFactory(std::move(AppearanceInstanceFactory))
+    , m_pEngine(Engine)
+    , m_pClientOptions(ClientOptions)
+    , m_container(ClientWindow)
+    , m_pEventFilterManager(std::move(EventFilterManager))
+    , m_pStatusBarController(std::make_unique<TStatusBarController>(ClientOptions))
+    , m_hintsUrl(HintsUrl)
+    , m_fileSystemHelper(std::move(TibiaFileSystemHelper))
+    , m_pClockService(std::move(ClockService))
+    // CIP: the live information and boosted creature uploaders ask the
+    // client services URL, each with its own sender.
+    , m_boostedUploader(std::make_unique<game::TBoostedCreatureRequestUploader>(
+          ClientServicesUrl, std::make_shared<shared::TJsonDocumentHttpPostSender>(), m_fileSystemHelper, m_pClockService))
+    , m_liveInfoUploader(std::make_unique<game::TLiveInformationRequestUploader>(
+          ClientServicesUrl, std::make_shared<shared::TJsonDocumentHttpPostSender>(), m_fileSystemHelper, m_pClockService))
+    , m_showOffUploader(std::make_unique<game::TShowOffRequestUploader>())
+{
+    // CIP: the status bar controller's game actions are the game window controller's.
+    m_statusBarController = m_pStatusBarController.get();
+    connect(m_pStatusBarController.get(), &TStatusBarController::publishGameAction, this, &TGameWindowController::publishGameAction);
+    connect(m_boostedUploader.get(), &game::TBoostedCreatureRequestUploader::boostedCreatureReceived, this,
+            &TGameWindowController::onBoostedCreatureReceived);
+    connect(m_liveInfoUploader.get(), &game::TLiveInformationRequestUploader::newLiveInformationReceived, this,
+            &TGameWindowController::onLiveInformationReceived);
+    // CIP launcher authenticates before the game window; a direct client start
+    // shows the login mask until setAuthenticated(true).
+    m_isAuthenticated = false;
+    const QJsonObject options = app::ClientOptions::load().options();
+    m_upperPaneHeight = static_cast<uint>(options.value(QLatin1String(UpperPaneHeight)).toInt());
+    m_lowerPaneHeight = static_cast<uint>(options.value(QLatin1String(LowerPaneHeight)).toInt());
+    m_resizingMode = static_cast<EResizingMode>(options.value(QLatin1String(ResizingMode)).toInt());
+    // CIP: the status bar shows while the client options' statusBarEnabled is set.
+    m_statusBarVisible = m_pClientOptions && m_pClientOptions->boolOption(config::EClientOption::statusBarEnabled);
+    if (m_pClientOptions)
+        connect(m_pClientOptions, &config::TClientOptions::statusBarEnabledChanged, this, [this] {
+            m_statusBarVisible = m_pClientOptions->boolOption(config::EClientOption::statusBarEnabled);
+            Q_EMIT statusBarVisibilityChanged();
+        });
+    // CIP rememberLoginEmail; when never stored, Misc stayLoggedInByDefault seeds it.
+    if (options.contains(QLatin1String(RememberEmail))) {
+        m_rememberEmail = options.value(QLatin1String(RememberEmail)).toBool(false);
+    } else {
+        m_rememberEmail = options.value(QLatin1String("sessionRemainLoggedIn")).toBool(true);
+        app::ClientOptions::store(QLatin1String(RememberEmail), m_rememberEmail);
+    }
+    m_initialLoginEmail = options.value(QLatin1String(LoginEmail)).toString();
+    m_showCreateAccountOption = false;
+    syncAnthemButton();
+    if (m_pClientOptions)
+        connect(m_pClientOptions, &config::TClientOptions::soundOptionsChanged, this, &TGameWindowController::syncAnthemButton);
+
+    connect(this, &TGameWindowController::newLeftAndRightStatusActionBarWidth, this, [this](const int width) {
+        if (m_container) {
+            if (QQuickWindow* window = m_container->window())
+                window->setProperty("leftAndRightStatusActionBarWidth", width);
+        }
+    });
+
+    connect(m_showOffUploader.get(), &game::TShowOffRequestUploader::showOffReceived, this,
+            &TGameWindowController::onShowOffReceived);
+    m_eventsSchedulePreviewTimer.setInterval(6000);
+    connect(&m_eventsSchedulePreviewTimer, &QTimer::timeout, this,
+            &TGameWindowController::onEventsSchedulePreviewUpdateTimerTimeout);
+    m_eventsSchedulePreviewTimer.start();
+}
+
+QString TGameWindowController::dragonLogoSource() const
+{
+    // qtclient: the qrc scheme, so Mod QML loaded from disk resolves it too.
+    return QStringLiteral("qrc:/images/skin/classic/client-dragon-logo-regular.png");
+}
+
+bool TGameWindowController::createAccountEnabled() const
+{
+    return true;
+}
+
+TGameWindowController::~TGameWindowController()
+{
+    // CIP also releases its native window helper and the keep-renderer prompt here; qtclient's
+    // prompt lives in app/sessionbootstrap and has no native helper.
+    if (m_pEventFilterManager)
+        m_pEventFilterManager->disableDiscardingUnhandledMouseButtons();
+    clearEventModels();
+}
+
+QQuickItem* TGameWindowController::gameWindowChild(const QString& name) const
+{
+    return m_gameWindowItem ? m_gameWindowItem->findChild<QQuickItem*>(name) : nullptr;
+}
+
+std::unique_ptr<QObject> TGameWindowController::createGameWindow(QQmlEngine* engine)
+{
+    QQmlComponent component(engine, QUrl(QStringLiteral("qrc:/qt/qml/qmlcomponents/qml/gamewindow.qml")));
+    if (component.isError()) {
+        qCritical().noquote() << "gamewindow.qml errors:" << component.errorString();
+        return nullptr;
+    }
+    std::unique_ptr<QObject> object(component.create());
+    auto* item = qobject_cast<QQuickItem*>(object.get());
+    if (!item) {
+        if (component.isError())
+            qCritical().noquote() << "gamewindow.qml create errors:" << component.errorString();
+        return nullptr;
+    }
+    item->setParentItem(m_container);
+    item->setProperty("controller", QVariant::fromValue<QObject*>(this));
+    if (m_container)
+        m_container->setProperty("backgroundImageVisible", true);
+    connect(this, &TGameWindowController::bindFocusToChatInput, item, [item] { QMetaObject::invokeMethod(item, "bindFocusToChatInput"); });
+    connect(this, &TGameWindowController::releaseFocusFromChatInput, item,
+            [item] { QMetaObject::invokeMethod(item, "releaseFocusFromChatInput"); });
+    setGameWindowItem(item);
+    if (m_pEventFilterManager)
+        m_pEventFilterManager->enableDiscardingUnhandledMouseButtons();
+    return object;
+}
+
+void TGameWindowController::connectToGameSession(const std::shared_ptr<game::IGameSession>& GameSession)
+{
+    m_pStatusBarController->connectToGameSession(GameSession);
+}
+
+void TGameWindowController::setGameWindowItem(QQuickItem* gameWindowItem)
+{
+    m_gameWindowItem = gameWindowItem;
+    if (m_pClientOptions)
+        connect(m_pClientOptions, &config::TClientOptions::gameWindowControllerOptionsChanged, this,
+                &TGameWindowController::onClientOptionsChangedAfterShowGameWindows, Qt::UniqueConnection);
+    onClientOptionsChangedAfterShowGameWindows();
+    if (auto* renderDriver = qobject_cast<qmlcomponents::TRenderDriver*>(gameWindowChild(QStringLiteral("renderDriver"))))
+        m_renderDriver = renderDriver;
+}
+
+void TGameWindowController::requestRenderDriverUpdate()
+{
+    if (!m_renderDriver)
+        return;
+    m_renderDriver->polish();
+    if (QQuickWindow* window = m_renderDriver->window())
+        window->requestUpdate();
+}
+
+void TGameWindowController::onClientOptionsChangedAfterShowGameWindows()
+{
+    const QJsonObject options = app::ClientOptions::load().options();
+    if (m_container)
+        m_container->setProperty("backgroundImageSmooth", options.value(QLatin1String("antialiasingMode")).toInt() == 1);
+    if (m_gameWindowItem) {
+        if (auto* cooldownBar = gameWindowChild(QStringLiteral("cooldownBar")))
+            cooldownBar->setVisible(options.value(QLatin1String("cooldownBarEnabled")).toBool(true));
+    }
+    // The pane layout getters read their options.
+    m_upperPaneHeight = static_cast<uint>(options.value(QLatin1String(UpperPaneHeight)).toInt());
+    m_lowerPaneHeight = static_cast<uint>(options.value(QLatin1String(LowerPaneHeight)).toInt());
+    m_resizingMode = static_cast<EResizingMode>(options.value(QLatin1String(ResizingMode)).toInt());
+    Q_EMIT layoutChanged();
+}
+
+void TGameWindowController::configureClientServices(const QUrl& url, const QString& clientRevision)
+{
+    const QUrl service = url.isEmpty() ? QUrl() : url;
+    m_showOffUploader->setServiceUrl(service);
+    m_showOffUploader->setClientRevision(clientRevision);
+    requestStartScreenServices();
+}
+
+void TGameWindowController::requestStartScreenServices()
+{
+    // CipSoft GameWindowController starts these on the start screen (boosted /
+    // live info / showoff); the client's events uploader follows
+    // startScreenNowDisplayed.
+    loadHints();
+    if (m_liveInfoUploader)
+        m_liveInfoUploader->requestUpdateAndStartTimer(600000);
+    if (m_boostedUploader)
+        m_boostedUploader->requestUpdate();
+    m_showOffUploader->requestUpdate();
+}
+
+void TGameWindowController::loadHints()
+{
+    const app::LauncherEnv env = app::LauncherEnv::load(QDir::currentPath());
+    // qtclient: the hints' images are under the asset base.
+    m_cdnBase = env.assetBase.toString();
+    m_websiteUrl = env.loginBase;
+    m_hintsDownloadedAt = 0;
+    updateHint();
+}
+
+void TGameWindowController::updateHint()
+{
+    const int now = static_cast<int>(QDateTime::currentDateTimeUtc().toMSecsSinceEpoch() / 1000);
+    if (static_cast<uint>(now - m_hintsDownloadedAt) < 3600) {
+        selectRandomHintFromCache();
+        return;
+    }
+    // CIP queues the download in its TDownloadPool.
+    auto* net = new QNetworkAccessManager(this);
+    QNetworkReply* reply = net->get(QNetworkRequest(m_hintsUrl));
+    const QUrl url = m_hintsUrl;
+    connect(reply, &QNetworkReply::finished, this, [this, reply, net, url] {
+        if (reply->error() == QNetworkReply::NoError)
+            onHintDownloadSuccess(url, reply->readAll());
+        else
+            onHintDownloadFailed(url);
+        reply->deleteLater();
+        net->deleteLater();
+    });
+}
+
+void TGameWindowController::onHintDownloadSuccess(const QUrl& Url, const QByteArray& Data)
+{
+    if (Url != m_hintsUrl)
+        return;
+    m_hints = tibia::shared::parseHints(Data);
+    selectRandomHintFromCache();
+    m_hintsDownloadedAt = static_cast<int>(QDateTime::currentDateTimeUtc().toMSecsSinceEpoch() / 1000);
+}
+
+void TGameWindowController::onHintDownloadFailed(const QUrl& url)
+{
+    if (url != m_hintsUrl)
+        return;
+    setHintAreaRichText(QString());
+    setHintAreaTitle(QString());
+}
+
+void TGameWindowController::selectRandomHintFromCache()
+{
+    const std::optional<tibia::shared::Hint> selected = tibia::shared::selectHint(m_hints, QDateTime::currentDateTimeUtc());
+    if (!selected)
+        return;
+    // qtclient: the hint names this deployment, like the client's strings.
+    const tibia::shared::Hint hint =
+        tibia::shared::withDeployment(*selected, QCoreApplication::applicationName(), app::companyName(), m_websiteUrl);
+    setHintAreaTitle(hint.title);
+    // qtclient: hint images are served from our CDN.
+    setHintAreaRichText(tibia::shared::hintHtml(hint, m_cdnBase));
+}
+
+void TGameWindowController::setHintAreaTitle(const QString& title)
+{
+    const QString value = title.isEmpty() ? qtTrId("hint_area_title") : title;
+    if (value == m_hintAreaTitle)
+        return;
+    m_hintAreaTitle = value;
+    Q_EMIT hintAreaTitleChanged();
+}
+
+void TGameWindowController::setHintAreaRichText(const QString& richText)
+{
+    const QString value = richText.isEmpty() ? qtTrId("default_hint") : richText;
+    if (value == m_hintAreaRichText)
+        return;
+    m_hintAreaRichText = value;
+    Q_EMIT hintAreaRichTextChanged();
+}
+
+void TGameWindowController::onBoostedCreatureReceived()
+{
+    const game::TBoostedCreatureInformation& boosted = m_boostedUploader->boostedCreature();
+    const int race = boosted.creatureRaceId;
+    const QString name;
+    const int bossRace = boosted.bossRaceId;
+    const QString bossName;
+    if (race == m_boostedCreatureRace && name == m_boostedCreatureName && bossRace == m_boostedBossRace && bossName == m_boostedBossName)
+        return;
+    m_boostedCreatureRace = race;
+    m_boostedCreatureName = name;
+    m_boostedBossRace = bossRace;
+    m_boostedBossName = bossName;
+    Q_EMIT boostedCreatureRaceChanged();
+}
+
+void TGameWindowController::onLiveInformationReceived()
+{
+    const game::TLiveInformation& live = m_liveInfoUploader->liveInformation();
+    const int players = live.playersOnline;
+    const int twitchStreams = live.twitchStreams;
+    const int twitchViewers = live.twitchViewers;
+    const int youTubeStreams = live.gamingYouTubeStreams;
+    const int youTubeViewers = live.gamingYouTubeViewers;
+    if (players == m_onlinePlayerCount && twitchStreams == m_twitchStreamCount && twitchViewers == m_twitchViewerCount
+        && youTubeStreams == m_youTubeStreamCount && youTubeViewers == m_youTubeViewerCount)
+        return;
+    m_onlinePlayerCount = players;
+    m_twitchStreamCount = twitchStreams;
+    m_twitchViewerCount = twitchViewers;
+    m_youTubeStreamCount = youTubeStreams;
+    m_youTubeViewerCount = youTubeViewers;
+    Q_EMIT liveInformationChanged();
+}
+
+void TGameWindowController::onShowOffReceived()
+{
+}
+
+void TGameWindowController::clearEventModels()
+{
+    const QList<QObject*> current = m_eventsScheduleCurrent;
+    const QList<QObject*> upcoming = m_eventsScheduleUpcoming;
+    m_eventsScheduleCurrent.clear();
+    m_eventsScheduleUpcoming.clear();
+    m_eventsScheduleCurrentMarkerEvents.clear();
+    m_eventsScheduleUpcomingMarkerEvents.clear();
+    Q_EMIT eventScheduleChanged();
+    qDeleteAll(current);
+    qDeleteAll(upcoming);
+}
+
+void TGameWindowController::onEventScheduleUpdated(const std::vector<news::TEventInformation>& events)
+{
+    clearEventModels();
+    if (&m_events != &events)
+        m_events = events;
+    m_newEventToday = false;
+    const QDateTime now = QDateTime::currentDateTimeUtc().toTimeZone(news::serverTimeZone());
+    const QDate today = now.date();
+    const bool afterServerSave = ServerSaveTime <= now.time();
+    const QString format = QStringLiteral("<u>%1:</u><br>\n%2");
+    // Marker events (an event with a marker type) show as an icon per marker
+    // type instead of a calendar row; their tooltips are grouped by type.
+    std::map<int, QStringList> currentMarkerEvents;
+    std::map<int, QStringList> upcomingMarkerEvents;
+    QString current;
+    QString upcoming;
+    const auto append = [&format](QString& tooltip, const news::TEventInformation& event) {
+        if (!tooltip.isEmpty())
+            tooltip.append(QStringLiteral("<br><br>\n"));
+        tooltip.append(format.arg(event.name).arg(event.description));
+    };
+
+    QDate nextStart;
+    for (const news::TEventInformation& event : m_events) {
+        if (afterServerSave && event.startDate == today)
+            m_newEventToday = true;
+        // An event starting today runs from the server save on.
+        const bool started = event.startDate != today || afterServerSave;
+        if ((today < event.startDate || !started) && (!nextStart.isValid() || nextStart == event.startDate)) {
+            nextStart = event.startDate;
+            if (!event.markerType) {
+                append(upcoming, event);
+                m_eventsScheduleUpcoming.append(new news::TEventQMLEntry(event, false));
+            } else {
+                upcomingMarkerEvents[*event.markerType].append(format.arg(event.name).arg(event.description));
+            }
+        }
+        const bool ended = event.endDate == today && afterServerSave;
+        if (!started || ended)
+            continue;
+        for (QDate day = event.startDate; day <= event.endDate; day = day.addDays(1)) {
+            if (day != today)
+                continue;
+            if (!event.markerType) {
+                append(current, event);
+                m_eventsScheduleCurrent.append(new news::TEventQMLEntry(event, false));
+            } else {
+                currentMarkerEvents[*event.markerType].append(format.arg(event.name).arg(event.description));
+            }
+        }
+    }
+
+    const auto byPriority = [](const QObject* left, const QObject* right) {
+        return news::TEventQMLEntry::lessThan(static_cast<const news::TEventQMLEntry*>(left),
+                                              static_cast<const news::TEventQMLEntry*>(right));
+    };
+    std::sort(m_eventsScheduleUpcoming.begin(), m_eventsScheduleUpcoming.end(), byPriority);
+    std::sort(m_eventsScheduleCurrent.begin(), m_eventsScheduleCurrent.end(), byPriority);
+    m_eventsScheduleCurrentMarkerEvents = buildMarkerEvents(currentMarkerEvents);
+    m_eventsScheduleUpcomingMarkerEvents = buildMarkerEvents(upcomingMarkerEvents);
+    m_eventsScheduleCurrentTooltip = current;
+    m_eventsScheduleUpcomingTooltip = upcoming;
+    Q_EMIT eventScheduleChanged();
+}
+
+void TGameWindowController::onEventsSchedulePreviewUpdateTimerTimeout()
+{
+    const QTime time = QDateTime::currentDateTimeUtc().toTimeZone(news::serverTimeZone()).time();
+    if (ServerSaveTime <= time && m_beforeServerSave)
+        onEventScheduleUpdated(m_events);
+    m_beforeServerSave = time < ServerSaveTime;
+}
+
+void TGameWindowController::requestOpenCalendar()
+{
+    Q_EMIT publishGameAction(input::makeGameAction(A::OPEN_CALENDAR_DIALOG));
+}
+
+void TGameWindowController::setAuthenticated(const bool authenticated)
+{
+    if (m_isAuthenticated == authenticated)
+        return;
+    m_isAuthenticated = authenticated;
+    Q_EMIT authenticatedStateChanged();
+}
+
+void TGameWindowController::showGameScreen()
+{
+    // In game the live numbers stop refreshing; an already shown game screen
+    // keeps its state.
+    if (m_liveInfoUploader)
+        m_liveInfoUploader->stopUpdateTimer();
+    if (m_gameWindowState != QLatin1String("INGAME")) {
+        if (m_pEventFilterManager) {
+            m_pEventFilterManager->enableKeyboardShortcuts();
+            m_pEventFilterManager->enableMovementKeys();
+        }
+        setScreen(QStringLiteral("INGAME"), false, Qt::black);
+    }
+    // CIP: the start screen's key filter goes; the game screen is announced.
+    QCoreApplication::instance()->removeEventFilter(this);
+    // CIP: the looping sounds play again.
+    Q_EMIT publishGameAction(std::make_shared<input::gameactions::TGameActionSoundTrigger>(false));
+    Q_EMIT gameScreenNowDisplayed();
+}
+
+void TGameWindowController::showStartScreen()
+{
+    // A cached hint while the hints are under an hour old, else a new download.
+    updateHint();
+    // The live numbers refresh every 10 minutes; the boosted creature now.
+    if (m_liveInfoUploader)
+        m_liveInfoUploader->requestUpdateAndStartTimer(600000);
+    if (m_boostedUploader)
+        m_boostedUploader->requestUpdate();
+    // An already shown start screen keeps its state.
+    if (!m_gameWindowState.isEmpty()) {
+        if (m_container)
+            m_container->setProperty("backgroundImageVisible", true);
+        if (m_pEventFilterManager) {
+            m_pEventFilterManager->disableKeyboardShortcuts();
+            m_pEventFilterManager->disableMovementKeys();
+        }
+        m_gameWindowState = QString();
+        if (m_container) {
+            if (QQuickWindow* window = m_container->window())
+                window->setColor(QColor(QStringLiteral("#041020")));
+        }
+        Q_EMIT gameWindowStateChanged();
+    }
+    // The Caps Lock hint starts from the keyboard's state; the key filter keeps it.
+    const bool capsLockActive = tibia::platform::isCapsLockActive();
+    if (m_isCapsLockActive != capsLockActive) {
+        m_isCapsLockActive = capsLockActive;
+        Q_EMIT isCapsLockActiveChanged();
+    }
+    QCoreApplication::instance()->installEventFilter(this);
+    // CIP: the looping sounds pause.
+    Q_EMIT publishGameAction(std::make_shared<input::gameactions::TGameActionSoundTrigger>(true));
+    Q_EMIT startScreenNowDisplayed();
+}
+
+void TGameWindowController::setScreen(const QString& state, const bool backgroundImageVisible, const QColor& windowColor)
+{
+    if (m_container) {
+        m_container->setProperty("backgroundImageVisible", backgroundImageVisible);
+        if (QQuickWindow* window = m_container->window())
+            window->setColor(windowColor);
+    }
+    if (m_gameWindowState == state)
+        return;
+    m_gameWindowState = state;
+    Q_EMIT gameWindowStateChanged();
+}
+
+void TGameWindowController::leftAndRightStatusActionBarWidthChanged(const int newWidth)
+{
+    Q_EMIT newLeftAndRightStatusActionBarWidth(newWidth);
+}
+
+void TGameWindowController::setUpperPaneHeight(const uint height)
+{
+    if (m_upperPaneHeight == height)
+        return;
+    m_upperPaneHeight = height;
+    app::ClientOptions::store(QLatin1String(UpperPaneHeight), static_cast<int>(height));
+    Q_EMIT layoutChanged();
+}
+
+void TGameWindowController::setLowerPaneHeight(const uint height)
+{
+    if (m_lowerPaneHeight == height)
+        return;
+    m_lowerPaneHeight = height;
+    app::ClientOptions::store(QLatin1String(LowerPaneHeight), static_cast<int>(height));
+    Q_EMIT layoutChanged();
+}
+
+void TGameWindowController::setResizingMode(const EResizingMode mode)
+{
+    if (m_resizingMode == mode)
+        return;
+    m_resizingMode = mode;
+    app::ClientOptions::store(QLatin1String(ResizingMode), static_cast<int>(mode));
+    Q_EMIT layoutChanged();
+}
+
+void TGameWindowController::setRememberEmail(const bool v)
+{
+    if (m_rememberEmail == v)
+        return;
+    m_rememberEmail = v;
+    app::ClientOptions::store(QLatin1String(RememberEmail), v);
+    if (!v) {
+        m_initialLoginEmail.clear();
+        app::ClientOptions::store(QLatin1String(LoginEmail), QString());
+        Q_EMIT initialLoginEmailChanged();
+    }
+    Q_EMIT rememberEmailChanged();
+}
+
+void TGameWindowController::rememberLoginEmailIfEnabled(const QString& email)
+{
+    const QString trimmed = email.trimmed();
+    if (!m_rememberEmail || trimmed.isEmpty())
+        return;
+    if (m_initialLoginEmail == trimmed)
+        return;
+    m_initialLoginEmail = trimmed;
+    app::ClientOptions::store(QLatin1String(LoginEmail), trimmed);
+    Q_EMIT initialLoginEmailChanged();
+}
+
+void TGameWindowController::loginPressed(const QString& EMailAddress, const QString& Password)
+{
+    // Persist before auth: loginWithCredentials clears loginEmailAddress when
+    // rememberLoginEmail is false; the checkbox must already agree with CIP.
+    rememberLoginEmailIfEnabled(EMailAddress);
+    Q_EMIT loginRequested(EMailAddress, Password);
+}
+
+void TGameWindowController::forgotEMailAddressOrPasswordPressed()
+{
+    Q_EMIT publishGameAction(input::makeGameAction(input::EGameAction::OPEN_URL_LOST_ACCOUNT));
+}
+
+void TGameWindowController::handleCreateNewAccount()
+{
+    Q_EMIT createAccountRequested();
+}
+
+void TGameWindowController::createNewAccountPressed()
+{
+    Q_EMIT publishGameAction(input::makeGameAction(input::EGameAction::OPEN_URL_CREATE_ACCOUNT));
+}
+
+void TGameWindowController::goToLogin()
+{
+    setShowCreateAccountOption(false);
+}
+
+void TGameWindowController::goToCreateNewAccount()
+{
+    // CIP: the create-account option goes without its change signal.
+    m_showCreateAccountOption = false;
+    Q_EMIT createAccountRequested();
+}
+
+void TGameWindowController::tibiaLogoPressed()
+{
+    Q_EMIT publishGameAction(input::makeGameAction(input::EGameAction::OPEN_URL_TIBIA_PAGE));
+}
+
+void TGameWindowController::cipSoftLogoPressed()
+{
+    Q_EMIT publishGameAction(input::makeGameAction(input::EGameAction::OPEN_URL_CIPSOFT));
+}
+
+void TGameWindowController::twitchLogoPressed()
+{
+    Q_EMIT publishGameAction(input::makeGameAction(input::EGameAction::OPEN_URL_TWITCH_TIBIA));
+}
+
+void TGameWindowController::youTubeLogoPressed()
+{
+    Q_EMIT publishGameAction(input::makeGameAction(input::EGameAction::OPEN_URL_YOUTUBE_TIBIA));
+}
+
+void TGameWindowController::closeOpenMultiActionButtons()
+{
+    Q_EMIT publishGameAction(std::make_shared<input::TGameActionCloseAllMultiActionButtons>());
+}
+
+void TGameWindowController::onGameWindowClosed()
+{
+    Q_EMIT gameWindowClosed();
+}
+
+void TGameWindowController::onRequestBindFocusToChatInput()
+{
+    Q_EMIT bindFocusToChatInput();
+}
+
+void TGameWindowController::onRequestReleaseFocusFromChatInput()
+{
+    Q_EMIT releaseFocusFromChatInput();
+}
+
+void TGameWindowController::setShowCreateAccountOption(const bool show)
+{
+    if (m_showCreateAccountOption == show)
+        return;
+    m_showCreateAccountOption = show;
+    Q_EMIT showCreateAccountOptionChanged();
+}
+
+void TGameWindowController::allowProcessExit()
+{
+    g_processExitAllowed.store(true, std::memory_order_relaxed);
+}
+
+bool TGameWindowController::processExitAllowed()
+{
+    return g_processExitAllowed.load(std::memory_order_relaxed);
+}
+
+void TGameWindowController::syncAnthemButton()
+{
+    const QJsonObject options = app::ClientOptions::load().options();
+    // CIP: anthemMuted is !soundAnthemEnabled; musicMuted is a master or music volume of 0.
+    const bool anthemMuted = !options.value(QLatin1String("soundAnthemEnabled")).toBool(true);
+    const bool musicMuted = options.value(QLatin1String("soundMasterVolume")).toInt(100) == 0
+                         || options.value(QLatin1String("soundMusicVolume")).toInt(50) == 0;
+    if (anthemMuted == m_anthemMuted && musicMuted == m_musicMuted)
+        return;
+    m_anthemMuted = anthemMuted;
+    m_musicMuted = musicMuted;
+    Q_EMIT anthemEnabledChanged();
+}
+
+void TGameWindowController::muteAnthemPressed()
+{
+    // CIP: the login screen's anthem button toggles soundAnthemEnabled (musicMuted disables it).
+    const bool enabled = app::ClientOptions::load().options().value(QLatin1String("soundAnthemEnabled")).toBool(true);
+    app::ClientOptions::store(QStringLiteral("soundAnthemEnabled"), !enabled);
+}
+
+void TGameWindowController::manageAccountPressed()
+{
+    Q_EMIT publishGameAction(input::makeGameAction(input::EGameAction::OPEN_URL_ACCESS_ACCOUNT));
+}
+
+void TGameWindowController::manageClientsPressed()
+{
+    Q_EMIT openLauncherRequested();
+}
+
+void TGameWindowController::quitPressed()
+{
+    Q_EMIT gameExitRequested();
+}
+
+void TGameWindowController::optionsPressed()
+{
+    auto action = std::make_shared<input::TGameActionOpenOptionsMenuDialog>(0);
+    Q_EMIT publishGameAction(action);
+}
+
+}

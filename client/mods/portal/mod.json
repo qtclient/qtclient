@@ -1,0 +1,31 @@
+{
+  "id": "portal",
+  "name": "portal login",
+  "version": "1.0.0",
+  "autoload": true,
+  "priority": 50,
+  "QTCLIENT_MOD_API": 1,
+  "description": "Default Mod — qtclient/portal at http://127.0.0.1:5173. Pages keep their CipSoft paths on loginBase. Other Mods replace its urls (lower priority).",
+  "urls": {
+    "loginBase": "http://127.0.0.1:5173",
+    "loginPath": "/clientservices/loginservice.php",
+    "clientServicesPath": "/clientservices/clientservices.php",
+    "createAccountPath": "/clientservices/accountcreationclientservices.php",
+    "crashReportPath": "/clientservices/crashreceiver.php"
+  },
+  "launchersettings": {
+    "URLS": {
+      "systemSurvey": "http://127.0.0.1:5173/clientservices/hardwarereceiver.php",
+      "clientRevision": "{cdn}/latest/release.json"
+    },
+    "TIMING": {
+      "downloadErrorTimeout": 10000
+    },
+    "OPTIONS": {
+      "ipV4Mode": true,
+      "configurationTransportTimeOut": 750,
+      "chunkTransportTimeOut": 120000,
+      "retries": 5
+    }
+  }
+}

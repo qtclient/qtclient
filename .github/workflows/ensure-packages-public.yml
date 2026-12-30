@@ -1,0 +1,34 @@
+---
+# The Mod SDK packages are public so a Mod's release repo can wait/pull without
+# cross-org package ACL (Mod images stay private).
+name: 'Client: ensure-packages-public'
+
+on:
+  workflow_dispatch:
+
+permissions:
+  packages: write
+
+jobs:
+  ensure-public:
+    name: Ensure SDK packages public
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Set visibility=public
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          set -euo pipefail
+          for pkg in \
+            client-sdk \
+            client-sdk-wasm \
+            vcpkg-cache
+          do
+            echo "→ $OWNER/$pkg"
+            gh api --method PATCH \
+              -H "Accept: application/vnd.github+json" \
+              "/orgs/${OWNER}/packages/container/${pkg}" \
+              -f visibility=public \
+              || echo "::warning::could not set ${pkg} public (missing package or ACL)"
+          done
