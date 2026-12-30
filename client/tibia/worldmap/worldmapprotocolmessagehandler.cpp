@@ -24,6 +24,7 @@
 #include <tibia/schedule/schedule.h>
 #include <protocol.pb.h>
 
+#include <cmath>
 #include <cstdlib>
 #include <stdexcept>
 

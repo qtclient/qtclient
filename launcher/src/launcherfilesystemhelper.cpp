@@ -10,6 +10,8 @@
 #include <QJsonDocument>
 #include <QStandardPaths>
 
+#include <algorithm>
+
 namespace launcher {
 
 namespace {

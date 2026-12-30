@@ -17,6 +17,8 @@
 #include <QNetworkRequest>
 #include <QSysInfo>
 
+#include <algorithm>
+
 namespace tibia::gamewindow {
 
 namespace {

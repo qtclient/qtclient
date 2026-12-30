@@ -4,6 +4,7 @@
 #include <QList>
 
 #include <algorithm>
+#include <cmath>
 #include <cstdlib>
 #include <unordered_map>
 

@@ -6,6 +6,7 @@
 #include "creatures/creaturestorage.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstdlib>
 #include <limits>
 

@@ -11,6 +11,7 @@
 
 
 #include <algorithm>
+#include <cmath>
 #include <cstdlib>
 
 namespace tibia::creatures {

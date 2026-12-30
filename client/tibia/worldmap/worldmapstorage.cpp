@@ -3,6 +3,7 @@
 #include "appearances/appearancecategory.h"
 #include "worldmap/coordinates.h"
 #include <algorithm>
+#include <cmath>
 #include <sstream>
 #include <stdexcept>
 #include <typeinfo>

@@ -14,6 +14,7 @@
 #include <QQuickWindow>
 #include <QSGTexture>
 
+#include <algorithm>
 #include <cmath>
 #include <utility>
 

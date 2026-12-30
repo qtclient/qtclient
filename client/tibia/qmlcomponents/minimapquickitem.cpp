@@ -10,6 +10,7 @@
 #include <QSGRendererInterface>
 #include <QSGTransformNode>
 
+#include <algorithm>
 #include <cmath>
 
 namespace tibia::qmlcomponents {

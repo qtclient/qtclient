@@ -8,6 +8,7 @@
 #include <tibia/appearances/appearancetype.h>
 #include <tibia/assets/things.h>
 #include "container/containerciptypes.h"
+#include <iterator>
 #include <optional>
 
 #include <algorithm>

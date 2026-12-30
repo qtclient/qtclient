@@ -19,6 +19,7 @@
 #include <QSaveFile>
 
 #include <array>
+#include <string_view>
 #include <vector>
 
 #include <algorithm>

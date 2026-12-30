@@ -330,7 +330,7 @@ TQmlMonsterRace::TQmlMonsterRace(cyclopedia::TMonsterRace race, QList<TCharm> ch
     if (m_race.rating) {
         const std::vector<cyclopedia::TMonsterRace::Loot>& loot = m_race.rating->loot;
         for (int rarity = 0; rarity < 5; ++rarity) {
-            if (std::ranges::contains(loot, rarity, &cyclopedia::TMonsterRace::Loot::rarity))
+            if (std::ranges::find(loot, rarity, &cyclopedia::TMonsterRace::Loot::rarity) != loot.end())
                 m_monsterLoot.append(new TQmlLootOfRarity(rarity, loot));
         }
     }

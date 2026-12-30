@@ -20,6 +20,7 @@
 
 #include <algorithm>
 #include <array>
+#include <iterator>
 #include <tibia/game/gamenotify.h>
 #include "game/currentgamesession.h"
 #include "protocol/clientmessages.h"

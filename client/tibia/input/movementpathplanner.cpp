@@ -2,6 +2,7 @@
 
 #include "worldmap/coordinates.h"
 #include <algorithm>
+#include <cmath>
 #include <cstdlib>
 #include <limits>
 #include <utility>
